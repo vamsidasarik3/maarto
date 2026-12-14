@@ -23,9 +23,16 @@ set -euo pipefail
 RELEASES_DIR="${base_path}/releases"
 CURRENT_LINK="${base_path}/current"
 
-[[ -L "\${CURRENT_LINK}" ]] || { echo "No active 'current' symlink in ${base_path}" >&2; exit 1; }
-ACTIVE_TARGET=\$(readlink "\${CURRENT_LINK}")
-ACTIVE_NAME=\$(basename "\${ACTIVE_TARGET}")
+ACTIVE_NAME=""
+if [[ -L "\${CURRENT_LINK}" ]]; then
+    ACTIVE_TARGET=\$(readlink "\${CURRENT_LINK}")
+    ACTIVE_NAME=\$(basename "\${ACTIVE_TARGET}")
+elif [[ -f "${base_path}/.current_release" ]]; then
+    ACTIVE_NAME=\$(cat "${base_path}/.current_release")
+else
+    echo "No active release found in ${base_path}" >&2
+    exit 1
+fi
 
 # Find previous release (sorted newest-first, skipping active release)
 PREV_NAME=""
@@ -40,7 +47,11 @@ done < <(ls -1t "\${RELEASES_DIR}")
 PREV_PATH="\${RELEASES_DIR}/\${PREV_NAME}"
 [[ -d "\${PREV_PATH}" ]] || { echo "Previous release directory missing: \${PREV_PATH}" >&2; exit 1; }
 
+if [[ -d "\${CURRENT_LINK}" && ! -L "\${CURRENT_LINK}" ]]; then
+    rm -rf "\${CURRENT_LINK}"
+fi
 ln -sfn "\${PREV_PATH}" "\${CURRENT_LINK}"
+printf '%s' "\${PREV_NAME}" > "${base_path}/.current_release"
 cd "\${CURRENT_LINK}"
 "${DEPLOY_PHP_BIN}" artisan optimize:clear --no-ansi >/dev/null
 "${DEPLOY_PHP_BIN}" artisan config:cache --no-ansi >/dev/null

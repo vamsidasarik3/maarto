@@ -1,0 +1,8 @@
+./deploy.sh list
+./deploy.sh help
+./deploy.sh plan authentication
+./deploy.sh deploy authentication
+./deploy.sh deploy payments-wallet
+./deploy.sh deploy orders-bookings
+./deploy.sh status
+./deploy.sh rollback

@@ -29,7 +29,7 @@ EOF
 }
 
 cmd_list() {
-    "${DEPLOY_PHP_BIN}" "${DEPLOY_ROOT}/artisan" deploy:modules list --no-ansi
+    "${DEPLOY_PHP_BIN}" "$(php_path "${DEPLOY_ROOT}/artisan")" deploy:modules list --no-ansi
 }
 
 cmd_plan() {
@@ -37,7 +37,7 @@ cmd_plan() {
     validate_identifier "${module}" "module"
 
     local json
-    json="$("${DEPLOY_PHP_BIN}" "${DEPLOY_ROOT}/artisan" deploy:modules validate "${module}" --json --no-ansi)" || exit 1
+    json="$("${DEPLOY_PHP_BIN}" "$(php_path "${DEPLOY_ROOT}/artisan")" deploy:modules validate "${module}" --json --no-ansi)" || exit 1
 
     "${DEPLOY_PHP_BIN}" -r '
         $d = json_decode($argv[1], true);
@@ -88,7 +88,7 @@ cmd_status() {
             echo "  Status  : {$r["status"]}" . PHP_EOL;
             echo "  Finished: {$r["finished_at"]}" . PHP_EOL;
         }
-    ' "${DEPLOY_HISTORY_FILE}"
+    ' "$(php_path "${DEPLOY_HISTORY_FILE}")"
 }
 
 cmd_logs() {
@@ -119,7 +119,7 @@ cmd_releases() {
             printf("%-22s | %-10s | %-16s | %-22s | %s\n",
                 $r["release_id"], $r["environment"], $r["module"], $r["status"], $r["finished_at"]);
         }
-    ' "${DEPLOY_HISTORY_FILE}" "${env_filter}"
+    ' "$(php_path "${DEPLOY_HISTORY_FILE}")" "${env_filter}"
 }
 
 cmd_deploy() {
@@ -128,7 +128,7 @@ cmd_deploy() {
     validate_identifier "${module}" "module"
 
     local json
-    json="$("${DEPLOY_PHP_BIN}" "${DEPLOY_ROOT}/artisan" deploy:modules validate "${module}" --json --no-ansi)" || exit 1
+    json="$("${DEPLOY_PHP_BIN}" "$(php_path "${DEPLOY_ROOT}/artisan")" deploy:modules validate "${module}" --json --no-ansi)" || exit 1
 
     local feature_branch
     feature_branch="$("${DEPLOY_PHP_BIN}" -r '$d=json_decode($argv[1],true); echo $d["branch"];' "${json}")"
@@ -153,7 +153,7 @@ cmd_deploy() {
                 }
             }
             exit(1);
-        ' "${DEPLOY_HISTORY_FILE}" "${module}")" || die "No successful staging release found for module '${module}'."
+        ' "$(php_path "${DEPLOY_HISTORY_FILE}")" "${module}")" || die "No successful staging release found for module '${module}'."
         IFS='|' read -r release_id release_branch release_commit <<< "${staged_info}"
         log_info "Promoting validated staging release '${release_id}' (${release_branch}) to production..."
         deploy_to_environment "production" "${module}" "${release_branch}" "${release_commit}" "${release_id}"

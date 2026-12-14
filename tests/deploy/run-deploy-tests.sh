@@ -16,6 +16,9 @@ assert_pass() {
 assert_fail() {
     FAIL_COUNT=$((FAIL_COUNT + 1))
     echo "[FAIL] $1" >&2
+    if [[ -f "${WORK_REPO}/storage/logs/deployments.log" ]]; then
+        tail -n 12 "${WORK_REPO}/storage/logs/deployments.log" >&2 || true
+    fi
 }
 
 # Create isolated bare remote & working clone with minimal Laravel-like structure + real config/scripts
@@ -168,9 +171,9 @@ fi
 
 # 12. Staging-only deployment + 7. Migration execution isolation
 if "${WORK_REPO}/deploy.sh" authentication --staging-only >/dev/null 2>&1 \
-   && [[ -L "${STAGING_DIR}/current" ]] \
+   && [[ -d "${STAGING_DIR}/current" ]] \
    && [[ "$(cat "${STAGING_DIR}/current/migrated_module.txt")" == "authentication" ]] \
-   && [[ ! -L "${PROD_DIR}/current" ]]; then
+   && [[ ! -e "${PROD_DIR}/current" ]]; then
     assert_pass "7 & 12. Staging-only deployment & migration isolation"
 else
     assert_fail "7 & 12. Staging-only deployment & migration isolation"
@@ -178,7 +181,7 @@ fi
 
 # 13. Production-only deployment (promotes validated staging release)
 if "${WORK_REPO}/deploy.sh" authentication --production-only >/dev/null 2>&1 \
-   && [[ -L "${PROD_DIR}/current" ]]; then
+   && [[ -d "${PROD_DIR}/current" ]]; then
     assert_pass "13. Production-only deployment"
 else
     assert_fail "13. Production-only deployment"
@@ -199,10 +202,10 @@ else
 fi
 
 # 10. Failed health-check handling (restores previous symlink)
-PREV_PROD_TARGET="$(readlink "${PROD_DIR}/current")"
+PREV_PROD_TARGET="$(cat "${PROD_DIR}/.current_release")"
 sleep 1
 if ! MOCK_HEALTH_FAIL="1" "${WORK_REPO}/deploy.sh" authentication --production-only >/dev/null 2>&1 \
-   && [[ "$(readlink "${PROD_DIR}/current")" == "${PREV_PROD_TARGET}" ]]; then
+   && [[ "$(cat "${PROD_DIR}/.current_release")" == "${PREV_PROD_TARGET}" ]]; then
     assert_pass "10. Failed health-check restores previous symlink"
 else
     assert_fail "10. Failed health-check restores previous symlink"
@@ -211,11 +214,11 @@ fi
 # Deploy a second release to production so rollback has 2 releases
 sleep 1
 "${WORK_REPO}/deploy.sh" authentication >/dev/null 2>&1
-BEFORE_ROLLBACK="$(readlink "${PROD_DIR}/current")"
+BEFORE_ROLLBACK="$(cat "${PROD_DIR}/.current_release")"
 
 # 11. Code rollback
 if "${WORK_REPO}/deploy.sh" rollback production >/dev/null 2>&1 \
-   && [[ "$(readlink "${PROD_DIR}/current")" != "${BEFORE_ROLLBACK}" ]]; then
+   && [[ "$(cat "${PROD_DIR}/.current_release")" != "${BEFORE_ROLLBACK}" ]]; then
     assert_pass "11. Code rollback"
 else
     assert_fail "11. Code rollback"

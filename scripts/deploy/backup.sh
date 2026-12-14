@@ -33,7 +33,7 @@ if [[ -f "${base_path}/shared/.env" ]]; then
 fi
 
 # 2. Application code backup (current release if present)
-if [[ -L "${base_path}/current" && -d "${base_path}/current" ]]; then
+if [[ -e "${base_path}/current" ]]; then
     tar -czf "${app_backup}" -C "${base_path}" "current" --dereference --exclude="current/storage/*" --exclude="current/vendor/*" 2>/dev/null || tar -czf "${app_backup}" -C "${base_path}" "current"
 fi
 
@@ -75,8 +75,8 @@ fi
 # Retention cleanup (never delete the newest backup)
 KEEP="${DEPLOY_KEEP_BACKUPS}"
 if [[ "\${KEEP}" -lt 1 ]]; then KEEP=1; fi
-ls -1t "${base_path}/backups/database/"*.sql.gz 2>/dev/null | tail -n +\$((KEEP + 1)) | xargs -r rm -f
-ls -1t "${base_path}/backups/application/"*.tar.gz 2>/dev/null | tail -n +\$((KEEP + 1)) | xargs -r rm -f
+ls -1t "${base_path}/backups/database/"*.sql.gz 2>/dev/null | tail -n +\$((KEEP + 1)) | xargs -r rm -f || true
+ls -1t "${base_path}/backups/application/"*.tar.gz 2>/dev/null | tail -n +\$((KEEP + 1)) | xargs -r rm -f || true
 EOF
 )
 

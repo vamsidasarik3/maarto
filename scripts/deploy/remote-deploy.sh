@@ -52,6 +52,8 @@ mkdir -p "\${RELEASES_DIR}" "\${SHARED_DIR}/storage/app/public" \
 PREV_RELEASE=""
 if [[ -L "\${CURRENT_LINK}" ]]; then
     PREV_RELEASE=\$(readlink "\${CURRENT_LINK}")
+elif [[ -f "\${BASE_DIR}/.current_release" ]]; then
+    PREV_RELEASE="\${RELEASES_DIR}/\$(cat "\${BASE_DIR}/.current_release")"
 fi
 
 # Clone release branch cleanly into new release directory
@@ -79,8 +81,12 @@ fi
 "${DEPLOY_PHP_BIN}" artisan route:cache --no-ansi >/dev/null
 "${DEPLOY_PHP_BIN}" artisan view:cache --no-ansi >/dev/null
 
-# Atomic symlink switch
+# Atomic symlink switch (with MSYS2 fallback when symlinks are copied directories)
+if [[ -d "\${CURRENT_LINK}" && ! -L "\${CURRENT_LINK}" ]]; then
+    rm -rf "\${CURRENT_LINK}"
+fi
 ln -sfn "\${NEW_RELEASE}" "\${CURRENT_LINK}"
+printf '%s' "${release_id}" > "\${BASE_DIR}/.current_release"
 
 # Restart queue workers gracefully
 "${DEPLOY_PHP_BIN}" artisan queue:restart --no-ansi >/dev/null 2>&1 || true
@@ -88,7 +94,7 @@ ln -sfn "\${NEW_RELEASE}" "\${CURRENT_LINK}"
 # Prune old releases while always keeping current + previous
 KEEP="${DEPLOY_KEEP_RELEASES}"
 if [[ "\${KEEP}" -lt 2 ]]; then KEEP=2; fi
-ls -1dt "\${RELEASES_DIR}"/*/ 2>/dev/null | tail -n +\$((KEEP + 1)) | while IFS= read -r old_dir; do
+(ls -1dt "\${RELEASES_DIR}"/*/ 2>/dev/null || true) | tail -n +\$((KEEP + 1)) | while IFS= read -r old_dir; do
     old_clean="\${old_dir%/}"
     if [[ "\${old_clean}" != "\${NEW_RELEASE}" && "\${old_clean}" != "\${PREV_RELEASE}" ]]; then
         rm -rf "\${old_clean}"
@@ -119,7 +125,11 @@ while IFS= read -r rel; do
     fi
 done < <(ls -1t "\${RELEASES_DIR}")
 if [[ -n "\${PREV_NAME}" ]]; then
+    if [[ -d "\${CURRENT_LINK}" && ! -L "\${CURRENT_LINK}" ]]; then
+        rm -rf "\${CURRENT_LINK}"
+    fi
     ln -sfn "\${RELEASES_DIR}/\${PREV_NAME}" "\${CURRENT_LINK}"
+    printf '%s' "\${PREV_NAME}" > "${base_path}/.current_release"
     cd "\${CURRENT_LINK}"
     "${DEPLOY_PHP_BIN}" artisan optimize:clear --no-ansi >/dev/null 2>&1 || true
 fi

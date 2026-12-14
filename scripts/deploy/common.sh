@@ -101,6 +101,15 @@ env_url_for() {
     fi
 }
 
+php_path() {
+    local p="$1"
+    if command -v cygpath >/dev/null 2>&1; then
+        cygpath -m "${p}"
+    else
+        printf '%s' "${p}"
+    fi
+}
+
 record_history() {
     local release_id="$1"
     local module="$2"
@@ -114,6 +123,9 @@ record_history() {
     local backup_note="${10:-}"
     local health_note="${11:-}"
     local error_note="${12:-}"
+
+    local history_win_path
+    history_win_path="$(php_path "${DEPLOY_HISTORY_FILE}")"
 
     "${DEPLOY_PHP_BIN}" -r '
         $row = [
@@ -133,7 +145,7 @@ record_history() {
         file_put_contents($argv[13], json_encode($row, JSON_UNESCAPED_SLASHES) . PHP_EOL, FILE_APPEND | LOCK_EX);
     ' "${release_id}" "${module}" "${branch}" "${commit_hash}" "${env_name}" \
       "${started_at}" "${finished_at}" "${status}" "${migrations_note}" \
-      "${backup_note}" "${health_note}" "${error_note}" "${DEPLOY_HISTORY_FILE}"
+      "${backup_note}" "${health_note}" "${error_note}" "${history_win_path}"
 }
 
 run_target_cmd() {

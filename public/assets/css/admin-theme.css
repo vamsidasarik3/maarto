@@ -1,0 +1,395 @@
+/**
+ * Maarto Admin Design System — Theme Tokens
+ *
+ * Centralizes all colors, surfaces, typography, spacing, radii, shadows,
+ * and component tokens. Switch themes via:
+ *   <html data-theme="light">  (default)
+ *   <html data-theme="dark">
+ * Switch brand color palette via:
+ *   <html data-theme="light" data-palette="emerald">
+ */
+
+:root,
+[data-theme="light"] {
+    /* Brand Colors */
+    --primary-color: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft-bg: #dbeafe;
+    --primary-soft-text: #1e40af;
+
+    --secondary-color: #64748b;
+    --secondary-hover: #475569;
+    --secondary-soft-bg: #f1f5f9;
+    --secondary-soft-text: #475569;
+
+    --accent-color: #0ea5e9;
+    --accent-soft-bg: rgba(14, 165, 233, 0.12);
+
+    /* Semantic Colors */
+    --success-color: #16a34a;
+    --success-soft-bg: #dcfce7;
+    --success-soft-text: #166534;
+
+    --danger-color: #dc2626;
+    --danger-soft-bg: #fee2e2;
+    --danger-soft-text: #991b1b;
+
+    --warning-color: #d97706;
+    --warning-soft-bg: #fef3c7;
+    --warning-soft-text: #92400e;
+
+    --info-color: #0284c7;
+    --info-soft-bg: #e0f2fe;
+    --info-soft-text: #075985;
+
+    /* Layout Surfaces */
+    --sidebar-bg: #0f172a;
+    --sidebar-hover-bg: #1e293b;
+    --sidebar-active-bg: var(--primary-color);
+    --sidebar-text: #cbd5e1;
+    --sidebar-text-active: #ffffff;
+    --sidebar-heading: #64748b;
+    --sidebar-border: rgba(255, 255, 255, 0.08);
+    --sidebar-width: 260px;
+    --sidebar-collapsed-width: 72px;
+
+    --header-bg: #ffffff;
+    --header-text: #0f172a;
+    --header-icon-color: #475569;
+    --header-icon-hover-bg: #f1f5f9;
+    --header-height: 64px;
+
+    --footer-bg: #ffffff;
+    --page-bg: #f1f5f9;
+    --page-bg-subtle: #f8fafc;
+    --card-bg: #ffffff;
+    --card-header-bg: transparent;
+    --surface-hover: #f8fafc;
+    --input-bg: #ffffff;
+    --input-muted-bg: #f8fafc;
+    --table-head-bg: #f8fafc;
+    --table-row-border: #f1f5f9;
+    --backdrop-bg: rgba(15, 23, 42, 0.5);
+
+    /* Typography */
+    --font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-size-base: 0.925rem;
+    --font-size-sm: 0.875rem;
+    --font-size-xs: 0.8125rem;
+    --font-size-2xs: 0.72rem;
+    --text-color: #0f172a;
+    --text-strong: #1e293b;
+    --muted-color: #64748b;
+    --heading-color: #0f172a;
+
+    /* Borders, Radii & Shadows */
+    --border-color: #e2e8f0;
+    --border-subtle: #eef2f6;
+    --border-radius: 12px;
+    --border-radius-sm: 8px;
+    --border-radius-lg: 14px;
+    --border-radius-pill: 999px;
+
+    --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+    --card-hover-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+    --toast-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.16);
+    --auth-card-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.25);
+    --landing-card-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    --focus-ring-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+
+    /* Sidebar Profile Surface */
+    --sidebar-profile-bg: rgba(255, 255, 255, 0.05);
+    --sidebar-profile-hover: rgba(255, 255, 255, 0.09);
+
+    /* Form Controls */
+    --input-height: 40px;
+
+    /* Buttons */
+    --btn-radius: var(--border-radius-sm);
+    --btn-primary-bg: var(--primary-color);
+    --btn-primary-hover: var(--primary-hover);
+    --btn-primary-text: #ffffff;
+
+    /* Avatar */
+    --avatar-bg: #e2e8f0;
+    --avatar-text: #1e293b;
+
+    /* Charts */
+    --chart-primary: var(--primary-color);
+    --chart-accent: var(--accent-color);
+    --chart-accent-bg: var(--accent-soft-bg);
+    --chart-success: var(--success-color);
+    --chart-danger: var(--danger-color);
+    --chart-activity: #4f46e5;
+    --chart-activity-bg: rgba(79, 70, 229, 0.1);
+    --chart-grid: rgba(100, 116, 139, 0.14);
+    --chart-tick: #64748b;
+
+    /* Bootstrap 5 Variable Bridge */
+    --bs-primary: var(--primary-color);
+    --bs-secondary: var(--secondary-color);
+    --bs-success: var(--success-color);
+    --bs-danger: var(--danger-color);
+    --bs-warning: var(--warning-color);
+    --bs-info: var(--info-color);
+    --bs-body-bg: var(--page-bg);
+    --bs-body-color: var(--text-color);
+    --bs-border-color: var(--border-color);
+    --bs-card-bg: var(--card-bg);
+    --bs-tertiary-bg: var(--page-bg-subtle);
+}
+
+/* ==========================================================================
+   Dark Theme Variant
+   ========================================================================== */
+[data-theme="dark"] {
+    --primary-color: #3b82f6;
+    --primary-hover: #2563eb;
+    --primary-soft-bg: rgba(59, 130, 246, 0.18);
+    --primary-soft-text: #93c5fd;
+
+    --secondary-color: #94a3b8;
+    --secondary-hover: #cbd5e1;
+    --secondary-soft-bg: rgba(148, 163, 184, 0.16);
+    --secondary-soft-text: #cbd5e1;
+
+    --accent-color: #38bdf8;
+    --accent-soft-bg: rgba(56, 189, 248, 0.16);
+
+    --success-color: #22c55e;
+    --success-soft-bg: rgba(34, 197, 94, 0.18);
+    --success-soft-text: #86efac;
+
+    --danger-color: #ef4444;
+    --danger-soft-bg: rgba(239, 68, 68, 0.18);
+    --danger-soft-text: #fca5a5;
+
+    --warning-color: #f59e0b;
+    --warning-soft-bg: rgba(245, 158, 11, 0.18);
+    --warning-soft-text: #fcd34d;
+
+    --info-color: #38bdf8;
+    --info-soft-bg: rgba(56, 189, 248, 0.18);
+    --info-soft-text: #7dd3fc;
+
+    /* Layout Surfaces */
+    --sidebar-bg: #020617;
+    --sidebar-hover-bg: #1e293b;
+    --sidebar-active-bg: var(--primary-color);
+    --sidebar-text: #cbd5e1;
+    --sidebar-text-active: #ffffff;
+    --sidebar-heading: #64748b;
+    --sidebar-border: rgba(255, 255, 255, 0.08);
+
+    --header-bg: #0f172a;
+    --header-text: #f1f5f9;
+    --header-icon-color: #cbd5e1;
+    --header-icon-hover-bg: #1e293b;
+
+    --footer-bg: #0f172a;
+    --page-bg: #0b1120;
+    --page-bg-subtle: #111827;
+    --card-bg: #0f172a;
+    --card-header-bg: transparent;
+    --surface-hover: #1e293b;
+    --input-bg: #1e293b;
+    --input-muted-bg: #0b1120;
+    --table-head-bg: #1e293b;
+    --table-row-border: #1e293b;
+    --backdrop-bg: rgba(2, 6, 23, 0.72);
+
+    /* Typography */
+    --text-color: #e2e8f0;
+    --text-strong: #f8fafc;
+    --muted-color: #94a3b8;
+    --heading-color: #f8fafc;
+
+    /* Borders & Shadows */
+    --border-color: #1e293b;
+    --border-subtle: #172033;
+    --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    --card-hover-shadow: 0 12px 24px rgba(0, 0, 0, 0.38);
+    --toast-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    --auth-card-shadow: 0 20px 30px rgba(0, 0, 0, 0.5);
+    --landing-card-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --focus-ring-shadow: 0 0 0 3px rgba(59, 130, 246, 0.26);
+
+    --sidebar-profile-bg: rgba(255, 255, 255, 0.04);
+    --sidebar-profile-hover: rgba(255, 255, 255, 0.08);
+
+    --avatar-bg: #1e293b;
+    --avatar-text: #e2e8f0;
+
+    --chart-activity: #818cf8;
+    --chart-activity-bg: rgba(129, 140, 248, 0.16);
+    --chart-grid: rgba(148, 163, 184, 0.16);
+    --chart-tick: #94a3b8;
+
+    /* Bootstrap 5 Variable Bridge */
+    --bs-body-bg: var(--page-bg);
+    --bs-body-color: var(--text-color);
+    --bs-border-color: var(--border-color);
+    --bs-card-bg: var(--card-bg);
+    --bs-tertiary-bg: var(--page-bg-subtle);
+    --bs-secondary-color: var(--muted-color);
+    --bs-emphasis-color: var(--text-strong);
+    --bs-link-color: #60a5fa;
+}
+
+/* ==========================================================================
+   Alternative Brand Color Palette — Emerald
+   Apply with: <html data-theme="light" data-palette="emerald">
+   ========================================================================== */
+[data-palette="emerald"] {
+    --primary-color: #059669;
+    --primary-hover: #047857;
+    --primary-soft-bg: #d1fae5;
+    --primary-soft-text: #065f46;
+
+    --accent-color: #14b8a6;
+    --accent-soft-bg: rgba(20, 184, 166, 0.14);
+
+    --sidebar-active-bg: var(--primary-color);
+    --btn-primary-bg: var(--primary-color);
+    --btn-primary-hover: var(--primary-hover);
+    --focus-ring-shadow: 0 0 0 0.2rem rgba(5, 150, 105, 0.18);
+
+    --chart-primary: var(--primary-color);
+    --chart-accent: var(--accent-color);
+    --chart-accent-bg: var(--accent-soft-bg);
+    --bs-primary: var(--primary-color);
+}
+
+/* ==========================================================================
+   Modern Blue SaaS Theme
+   Apply with: ADMIN_THEME=blue or <html data-theme="blue">
+   ========================================================================== */
+[data-theme="blue"] {
+    --primary-color: #1d4ed8;
+    --primary-hover: #1e40af;
+    --primary-soft-bg: #dbeafe;
+    --primary-soft-text: #1e3a8a;
+
+    --accent-color: #0284c7;
+    --accent-soft-bg: rgba(2, 132, 199, 0.12);
+
+    --sidebar-bg: #0b2545;
+    --sidebar-hover-bg: #133863;
+    --sidebar-active-bg: #2563eb;
+    --sidebar-text: #cfe0f5;
+    --sidebar-text-active: #ffffff;
+    --sidebar-heading: #7ea3cc;
+    --sidebar-border: rgba(255, 255, 255, 0.1);
+
+    --header-bg: #ffffff;
+    --header-text: #0b2545;
+    --footer-bg: #ffffff;
+    --page-bg: #eef4fb;
+    --page-bg-subtle: #f5f9ff;
+    --card-bg: #ffffff;
+    --surface-hover: #f0f6ff;
+    --table-head-bg: #eef4fb;
+    --table-row-border: #e2ecf8;
+
+    --text-color: #0f2942;
+    --text-strong: #0b2545;
+    --muted-color: #5b7491;
+    --heading-color: #0b2545;
+    --border-color: #d4e2f2;
+    --border-subtle: #e5eef8;
+
+    --border-radius: 14px;
+    --border-radius-sm: 10px;
+    --card-shadow: 0 2px 10px rgba(11, 37, 69, 0.06);
+    --card-hover-shadow: 0 12px 24px -6px rgba(29, 78, 216, 0.14);
+    --focus-ring-shadow: 0 0 0 3px rgba(29, 78, 216, 0.18);
+
+    --chart-primary: #1d4ed8;
+    --chart-accent: #0284c7;
+    --chart-accent-bg: rgba(2, 132, 199, 0.14);
+    --chart-activity: #0369a1;
+    --chart-activity-bg: rgba(3, 105, 161, 0.12);
+    --chart-grid: rgba(11, 37, 69, 0.1);
+    --chart-tick: #5b7491;
+
+    --bs-primary: var(--primary-color);
+    --bs-body-bg: var(--page-bg);
+    --bs-body-color: var(--text-color);
+    --bs-border-color: var(--border-color);
+    --bs-card-bg: var(--card-bg);
+}
+
+/* ==========================================================================
+   Minimal Neutral Theme
+   Apply with: ADMIN_THEME=minimal or <html data-theme="minimal">
+   ========================================================================== */
+[data-theme="minimal"] {
+    --primary-color: #18181b;
+    --primary-hover: #27272a;
+    --primary-soft-bg: #f4f4f5;
+    --primary-soft-text: #18181b;
+
+    --secondary-color: #71717a;
+    --secondary-hover: #52525b;
+    --secondary-soft-bg: #f4f4f5;
+    --secondary-soft-text: #52525b;
+
+    --accent-color: #52525b;
+    --accent-soft-bg: rgba(82, 82, 91, 0.1);
+
+    --sidebar-bg: #fafafa;
+    --sidebar-hover-bg: #f4f4f5;
+    --sidebar-active-bg: #18181b;
+    --sidebar-text: #3f3f46;
+    --sidebar-text-active: #ffffff;
+    --sidebar-heading: #71717a;
+    --sidebar-border: #e4e4e7;
+    --sidebar-profile-bg: #f4f4f5;
+    --sidebar-profile-hover: #e4e4e7;
+
+    --header-bg: #ffffff;
+    --header-text: #18181b;
+    --header-icon-color: #52525b;
+    --header-icon-hover-bg: #f4f4f5;
+    --footer-bg: #ffffff;
+    --page-bg: #ffffff;
+    --page-bg-subtle: #fafafa;
+    --card-bg: #ffffff;
+    --surface-hover: #fafafa;
+    --input-bg: #ffffff;
+    --input-muted-bg: #fafafa;
+    --table-head-bg: #fafafa;
+    --table-row-border: #f4f4f5;
+
+    --text-color: #18181b;
+    --text-strong: #09090b;
+    --muted-color: #71717a;
+    --heading-color: #09090b;
+    --border-color: #e4e4e7;
+    --border-subtle: #f4f4f5;
+
+    --border-radius: 8px;
+    --border-radius-sm: 6px;
+    --card-shadow: none;
+    --card-hover-shadow: 0 4px 12px rgba(9, 9, 11, 0.05);
+    --focus-ring-shadow: 0 0 0 3px rgba(24, 24, 27, 0.12);
+
+    --avatar-bg: #f4f4f5;
+    --avatar-text: #18181b;
+
+    --chart-primary: #18181b;
+    --chart-accent: #71717a;
+    --chart-accent-bg: rgba(113, 113, 122, 0.12);
+    --chart-success: #15803d;
+    --chart-danger: #b91c1c;
+    --chart-activity: #3f3f46;
+    --chart-activity-bg: rgba(63, 63, 70, 0.1);
+    --chart-grid: rgba(113, 113, 122, 0.15);
+    --chart-tick: #71717a;
+
+    --bs-primary: var(--primary-color);
+    --bs-body-bg: var(--page-bg);
+    --bs-body-color: var(--text-color);
+    --bs-border-color: var(--border-color);
+    --bs-card-bg: var(--card-bg);
+}

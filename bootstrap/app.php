@@ -4,9 +4,11 @@ use App\Http\Middleware\AdminAuthenticate;
 use App\Http\Middleware\AdminGuest;
 use App\Http\Middleware\CustomerAuthenticate;
 use App\Http\Middleware\CustomerGuest;
+use App\Http\Middleware\EnsureCustomerVerified;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
@@ -18,11 +20,24 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->trustProxies(
+            at: ['127.0.0.1', '::1'],
+            headers: Request::HEADER_X_FORWARDED_FOR |
+                Request::HEADER_X_FORWARDED_HOST |
+                Request::HEADER_X_FORWARDED_PORT |
+                Request::HEADER_X_FORWARDED_PROTO
+        );
+
+        $middleware->validateCsrfTokens(except: [
+            'webhooks/razorpay',
+        ]);
+
         $middleware->alias([
             'admin.auth' => AdminAuthenticate::class,
             'admin.guest' => AdminGuest::class,
             'customer.auth' => CustomerAuthenticate::class,
             'customer.guest' => CustomerGuest::class,
+            'customer.verified' => EnsureCustomerVerified::class,
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,

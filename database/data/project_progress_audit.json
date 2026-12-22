@@ -1,0 +1,700 @@
+{
+  "audit_date": "2026-12-20",
+  "project": "Maarto Marketplace",
+  "test_suite_summary": {
+    "command": "php artisan test",
+    "passed": 128,
+    "failed": 0,
+    "assertions": 1038
+  },
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "Kickoff, confirm scope and delivery assumptions",
+      "module": "Project Setup & Architecture",
+      "description": "Confirm customer-facing web/app scope, admin scope, environments, roles, exclusions and acceptance process.",
+      "status": "COMPLETED",
+      "evidence": "Scope and module status documented in docs/MAARTO_CURRENT_SCOPE.md, docs/MAARTO_PROJECT_TASKS.csv, and docs/PROJECT_PROGRESS.md.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T002",
+      "title": "Repository and environment setup",
+      "module": "Project Setup & Architecture",
+      "description": "Configure local/staging environments, deployment pipeline, environment variables and secrets handling.",
+      "status": "COMPLETED",
+      "evidence": "Laravel 12 + MySQL configured (.env), deploy scripts and docs/DEPLOYMENT.md in place, trusted proxy support active.",
+      "remaining_work": "Populate production/sandbox external API keys (Razorpay, Google Maps, Google OAuth, SMTP/SMS) when available.",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T003",
+      "title": "Database design and migrations",
+      "module": "Project Setup & Architecture",
+      "description": "Create core schema for users, catalog, orders, bookings, events, wallet, referrals, notifications and support.",
+      "status": "COMPLETED",
+      "evidence": "All migrations run cleanly on MySQL (users, admin_users, categories, products, services, events, carts, orders, payments, wallet_transactions, referral_tree, referral_commissions, support_tickets, etc.).",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T004",
+      "title": "Application foundation and shared UI",
+      "module": "Project Setup & Architecture",
+      "description": "Set up routing, layouts, reusable components, validation, logging and error handling.",
+      "status": "COMPLETED",
+      "evidence": "208 routes with 0 duplicate names, Bootstrap 5 layouts (layouts.public, layouts.customer, layouts.admin), centralized CSS theme, VerificationT004ToT010Test passed.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T005",
+      "title": "Mobile registration with OTP",
+      "module": "Authentication & Onboarding",
+      "description": "Registration using mobile number, OTP generation, expiry, retry limits and verification.",
+      "status": "PARTIALLY COMPLETED",
+      "evidence": "OtpAuthController, OtpService, /login/otp UI, expiry, resend cooldown, rate limiting, and MobileOtpAuthTest (4/4 passed) implemented. Local SMS_DRIVER=log + demo OTP 1234 active.",
+      "remaining_work": "Configure live SMS gateway provider credentials for production OTP delivery.",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T006",
+      "title": "Login, session handling and social/password auth",
+      "module": "Authentication & Onboarding",
+      "description": "Customer & admin login, secure sessions, remember me, password reset, email verification, and Google OAuth.",
+      "status": "PARTIALLY COMPLETED",
+      "evidence": "Customer & admin guards separated; LoginController, RegisterController, PasswordResetController, EmailVerificationController, AdminAuthTest (9/9 passed). GoogleAuthController implemented.",
+      "remaining_work": "Configure GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET in .env to test live Google OAuth; fix Playwright native button submit quirk on .maarto-auth-form.",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T007",
+      "title": "Welcome/onboarding screens",
+      "module": "Authentication & Onboarding",
+      "description": "Build onboarding screens and first-use guidance.",
+      "status": "COMPLETED",
+      "evidence": "OnboardingController + customer/onboarding.blade.php with skip & profile completion persistence; verified in VerificationT004ToT010Test.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T008",
+      "title": "Customer profile management",
+      "module": "Authentication & Onboarding",
+      "description": "Create/edit basic personal details and contact information.",
+      "status": "COMPLETED",
+      "evidence": "Customer ProfileController, profile.blade.php, avatar upload/removal, phone uniqueness, password change; verified in CustomerPortalSuiteTest & VerificationT004ToT010Test.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T009",
+      "title": "Admin-managed categories and subcategories",
+      "module": "Product Discovery & Browsing",
+      "description": "CRUD and hierarchy for categories/subcategories used by storefront.",
+      "status": "COMPLETED",
+      "evidence": "Admin CategoryController + circular hierarchy guard + image upload/removal; verified in AdminCatalogTest & VerificationT004ToT010Test.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T010",
+      "title": "Product listing and pagination",
+      "module": "Product Discovery & Browsing",
+      "description": "Category-based product listing with availability and key product data.",
+      "status": "COMPLETED",
+      "evidence": "CatalogController@browse and @category with MySQL pagination excluding inactive items; 40 demo products seeded; verified in PublicDiscoveryAndDetailsTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T011",
+      "title": "Search suggestions and autocomplete",
+      "module": "Product Discovery & Browsing",
+      "description": "Search input, suggestions and matching products.",
+      "status": "COMPLETED",
+      "evidence": "SearchController@index and @autocomplete (throttled 60/min), SQL wildcard escaping, brand/category matching; verified in PublicDiscoveryAndDetailsTest & VerificationT011ToT018Test.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T012",
+      "title": "Filters and sorting",
+      "module": "Product Discovery & Browsing",
+      "description": "Price, category, brand, ratings, availability; newest, low-high, popular, recommended.",
+      "status": "COMPLETED",
+      "evidence": "CatalogController@browse supports price range, category, brand, rating, availability filters and sorting; verified in PublicDiscoveryAndDetailsTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T013",
+      "title": "Dynamic homepage sections",
+      "module": "Home Page Experience",
+      "description": "Configurable banners, featured products, offers, trending/top-selling/recommended products.",
+      "status": "COMPLETED",
+      "evidence": "HomeController, Banner & HomepageSection models, Admin BannerController & HomepageSectionController; verified in VerificationT011ToT018Test & live Playwright check.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T014",
+      "title": "Service categories and quick links",
+      "module": "Home Page Experience",
+      "description": "Homepage service booking categories and shortcuts to offers, arrivals, products, services and events.",
+      "status": "COMPLETED",
+      "evidence": "Homepage renders 10 service categories, featured services, events cards, and Whizz-inspired navigation; verified in PublicDiscoveryAndDetailsTest & Playwright.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T015",
+      "title": "Product detail page",
+      "module": "Product & Service Detail Page",
+      "description": "Images, descriptions, pricing, specifications, variants and stock/availability.",
+      "status": "COMPLETED",
+      "evidence": "CatalogController@product + public/product-detail.blade.php with gallery, variants, specs, stock guard; verified in VerificationT011ToT018Test & Playwright.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T016",
+      "title": "Service detail page",
+      "module": "Product & Service Detail Page",
+      "description": "Description, pricing, booking requirements and add-ons.",
+      "status": "COMPLETED",
+      "evidence": "CatalogController@service + service detail view with included features, add-ons, duration, and booking form; verified in PublicDiscoveryAndDetailsTest & Playwright.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T017",
+      "title": "Ratings and reviews display",
+      "module": "Product & Service Detail Page",
+      "description": "Show approved ratings/reviews on product and service detail pages.",
+      "status": "COMPLETED",
+      "evidence": "Approved reviews rendered with pagination and recalculated averages; 50 demo reviews seeded; verified in PublicDiscoveryAndDetailsTest & AdminCatalogTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T018",
+      "title": "Add to cart / book service actions",
+      "module": "Product & Service Detail Page",
+      "description": "Connect detail page actions to cart and service booking flow.",
+      "status": "COMPLETED",
+      "evidence": "Product detail connects to POST /cart/add; service detail connects to POST /services/{slug}/book; verified in CartAndBookingTest & VerificationT011ToT018Test.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T019",
+      "title": "Events landing page and categories",
+      "module": "Events",
+      "description": "Promotional banners and categories such as birthday, wedding, house party and private events.",
+      "status": "COMPLETED",
+      "evidence": "Public EventsController@index & @category, Admin EventCategoryController & EventBannerController; 8 categories seeded; HTTP 200 verified in Playwright.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T020",
+      "title": "Acts and performer selection",
+      "module": "Events",
+      "description": "List performers/acts and allow one or multiple selections.",
+      "status": "COMPLETED",
+      "evidence": "Multi-performer checkbox tray in public/events/category.blade.php + event_request_performers pivot; 21 performers seeded; verified in EventsAndAddressModuleTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T021",
+      "title": "Event request form with map location",
+      "module": "Events",
+      "description": "Capture budget, preferred date/time, location and map-based selection.",
+      "status": "PARTIALLY COMPLETED",
+      "evidence": "Budget, date/time, guest count, and manual address/city/postal fields work and pass EventsAndAddressModuleTest & Playwright Journey 2.",
+      "remaining_work": "Live Google Maps pin picker requires GOOGLE_MAPS_API_KEY in .env.",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T022",
+      "title": "Event request submission and confirmation",
+      "module": "Events",
+      "description": "Save request, show confirmation; Maarto team follows up by phone for availability, pricing and confirmation.",
+      "status": "COMPLETED",
+      "evidence": "POST /events/request -> /events/confirmation/{requestNumber}, customer /my-events, and Admin EventRequestController; verified in Playwright (MRT-EVT-DTGNZZM) & PHPUnit.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T023",
+      "title": "Cart management",
+      "module": "Cart & Checkout",
+      "description": "Add/update/remove products and quantities; persist cart.",
+      "status": "COMPLETED",
+      "evidence": "CartController & CartService with DB persistence, guest-to-user merge on login, stock caps; verified in CartAndPricingEngineTest & Playwright.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T024",
+      "title": "Price calculation",
+      "module": "Cart & Checkout",
+      "description": "Subtotal, taxes, delivery charges and final payable amount.",
+      "status": "COMPLETED",
+      "evidence": "PricingService computes integer-paise subtotal, GST, delivery, coupon, referral, wallet, and payable_amount server-side; verified in CartAndPricingEngineTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T025",
+      "title": "Address and payment selection at checkout",
+      "module": "Cart & Checkout",
+      "description": "Select saved address and available payment modes.",
+      "status": "COMPLETED",
+      "evidence": "CheckoutController supports saved addresses, inline address add, COD, Wallet, and Razorpay mode selection with immutable address_snapshot; verified in CheckoutModuleTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T026",
+      "title": "Coupons, referral benefits and wallet application",
+      "module": "Cart & Checkout",
+      "description": "Validate eligible coupon, referral benefit and wallet balance rules.",
+      "status": "COMPLETED",
+      "evidence": "Coupon min-order/expiry/usage-limit validation, separate referral checkout benefit, and wallet reservation/debit; 9 demo coupons seeded; verified in CheckoutModuleTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T027",
+      "title": "Payment gateway integration",
+      "module": "Cart & Checkout",
+      "description": "Integrate chosen payment gateway and handle success/failure/callbacks.",
+      "status": "BLOCKED",
+      "evidence": "PaymentController, RazorpayWebhookController, RazorpayService, signature verification, idempotent callbacks, and refunds implemented and pass mocked RazorpaySandboxIntegrationTest (3/3).",
+      "remaining_work": "Blocked for live sandbox checkout testing until RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, and RAZORPAY_WEBHOOK_SECRET are configured in .env.",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T028",
+      "title": "Order confirmation and payment status",
+      "module": "Cart & Checkout",
+      "description": "Confirmation screen and persisted payment/order state.",
+      "status": "COMPLETED",
+      "evidence": "Order & Payment statuses tracked separately; confirmation page, /my-orders, and Admin OrderController/PaymentController verified in CheckoutModuleTest & RazorpaySandboxIntegrationTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T029",
+      "title": "Current location detection",
+      "module": "Location & Address Management",
+      "description": "Use Google Maps APIs for current location detection.",
+      "status": "BLOCKED",
+      "evidence": "Geolocation & reverse-geocoding hooks prepared in address UI with manual fallback.",
+      "remaining_work": "Blocked for live API verification until GOOGLE_MAPS_API_KEY (Maps JS + Geocoding API) is configured in .env.",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T030",
+      "title": "Address search and Places selection",
+      "module": "Location & Address Management",
+      "description": "Search/select addresses using Google Places API.",
+      "status": "BLOCKED",
+      "evidence": "Places autocomplete integration hooks present in address modal/forms.",
+      "remaining_work": "Blocked for live API verification until GOOGLE_MAPS_API_KEY (Places API) is configured in .env.",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T031",
+      "title": "Saved address CRUD",
+      "module": "Location & Address Management",
+      "description": "Add, edit, delete and save multiple delivery/service addresses.",
+      "status": "COMPLETED",
+      "evidence": "Customer AddressController + addresses.blade.php + default address toggle + user isolation; 15 demo addresses seeded; verified in EventsAndAddressModuleTest & CustomerPortalSuiteTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T032",
+      "title": "Address selection for order/booking",
+      "module": "Location & Address Management",
+      "description": "Select preferred address during product order and service booking.",
+      "status": "COMPLETED",
+      "evidence": "Both CheckoutController and BookingController validate ownership and store immutable address_snapshot; verified in EventsAndAddressModuleTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T033",
+      "title": "Separate order and booking sections",
+      "module": "Orders, Bookings, Tracking & History",
+      "description": "Separate product orders, service bookings and event bookings in customer account.",
+      "status": "COMPLETED",
+      "evidence": "Dedicated /my-orders, /my-bookings, and /my-events pages and controllers verified in CustomerPortalSuiteTest & Playwright.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T034",
+      "title": "Order/booking detail and status",
+      "module": "Orders, Bookings, Tracking & History",
+      "description": "Show detail pages and status updates for each transaction type.",
+      "status": "COMPLETED",
+      "evidence": "CustomerOrderController@show, BookingController@show, EventController@index, and Admin status update controllers verified in CustomerPortalSuiteTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T035",
+      "title": "Shiprocket shipment tracking",
+      "module": "Orders, Bookings, Tracking & History",
+      "description": "Integrate shipment status and expected delivery date.",
+      "status": "BLOCKED",
+      "evidence": "ShiprocketService and POST /admin/orders/{order}/sync-shiprocket implemented and verified with Http::fake() in ServiceVerificationAndPoliciesTest.",
+      "remaining_work": "Blocked for live Shiprocket API sync until SHIPROCKET_EMAIL and SHIPROCKET_PASSWORD are configured in .env.",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T036",
+      "title": "Service booking lifecycle",
+      "module": "Orders, Bookings, Tracking & History",
+      "description": "Booking confirmation, technician assignment, progress and completion statuses.",
+      "status": "COMPLETED",
+      "evidence": "ServiceBooking timelineStageIndex() stepper (Received -> Confirmed -> Technician Assigned -> In Progress -> Completed) and Admin BookingController verified in CustomerPortalSuiteTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T037",
+      "title": "Service OTP verification and additional parts approval",
+      "module": "Orders, Bookings, Tracking & History",
+      "description": "OTP verification; capture extra parts/charges and customer approval record.",
+      "status": "COMPLETED",
+      "evidence": "Admin PIN verification (verify-pin), extra parts proposal, and customer digital approve/reject flow implemented and verified in ServiceVerificationAndPoliciesTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T038",
+      "title": "Technician direct payment and payment status",
+      "module": "Orders, Bookings, Tracking & History",
+      "description": "Support online payment and direct-to-technician payment; display collection/payment status.",
+      "status": "COMPLETED",
+      "evidence": "Admin record-payment endpoint and customer/admin UI support technician_direct and online collection tracking; verified in ServiceVerificationAndPoliciesTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T039",
+      "title": "History and downloadable invoices",
+      "module": "Orders, Bookings, Tracking & History",
+      "description": "Detailed price summaries and downloadable invoices.",
+      "status": "COMPLETED",
+      "evidence": "CustomerOrderController@invoice + printable invoice Blade view (/my-orders/{order}/invoice) verified in CustomerPortalSuiteTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T040",
+      "title": "Favourites for products and services",
+      "module": "Engagement Features",
+      "description": "Add/remove and list favourites.",
+      "status": "COMPLETED",
+      "evidence": "FavouriteController@index, @toggle, @destroy + customer/favourites.blade.php verified in CustomerPortalSuiteTest & Playwright.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T041",
+      "title": "Share details through WhatsApp/SMS",
+      "module": "Engagement Features",
+      "description": "Share product, service and event details through share links.",
+      "status": "COMPLETED",
+      "evidence": "WhatsApp share link & native Web Share API implemented on product/service/referral pages.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T042",
+      "title": "Review submission and admin approval",
+      "module": "Engagement Features",
+      "description": "Submit review after completion; admin moderation before public display.",
+      "status": "COMPLETED",
+      "evidence": "Public ReviewController@store + duplicate prevention + Admin ReviewController approve/reject/delete + rating recalculation; verified in AdminCatalogTest & VerificationT011ToT018Test.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T043",
+      "title": "Referral tree and code/link generation",
+      "module": "Referral Programme",
+      "description": "Generate unique referral codes/links and represent referral relationships.",
+      "status": "COMPLETED",
+      "evidence": "ReferralService::generateUniqueCodeForUser, referral_relationships, referral_tree closure table, and interactive tree UI verified in ReferralProgrammeTest & Playwright.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T044",
+      "title": "Referral registration/downline tracking",
+      "module": "Referral Programme",
+      "description": "Track registrations, downline members and counts.",
+      "status": "COMPLETED",
+      "evidence": "RegisterController & OtpAuthController session capture + permanent attribution + Admin & Customer referral member/downline counts verified in ReferralProgrammeTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T045",
+      "title": "Commission eligibility and credit",
+      "module": "Referral Programme",
+      "description": "Credit commission after successful referred registration, based on configured rules.",
+      "status": "COMPLETED",
+      "evidence": "Multi-level ReferralService::processRegistrationCommissions, ReferralSetting, ReferralCommissionRule, and audited reversal verified in ReferralProgrammeTest (10/10 passed).",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T046",
+      "title": "Referral earnings and transaction history",
+      "module": "Referral Programme",
+      "description": "Display earnings, commission details and history.",
+      "status": "COMPLETED",
+      "evidence": "Customer /account/referrals & /my-referrals and Admin /admin/referrals/commissions with filters & pagination verified in Playwright & ReferralProgrammeTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T047",
+      "title": "Wallet ledger and balance",
+      "module": "Payments & Wallet",
+      "description": "Maintain balances and ledger entries for credits/debits/refunds/referrals.",
+      "status": "COMPLETED",
+      "evidence": "WalletTransaction ledger, User::walletBalance(), Customer /my-wallet, and Admin /admin/wallet-transactions verified in CheckoutModuleTest & ReferralProgrammeTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T048",
+      "title": "Wallet credits and checkout usage",
+      "module": "Payments & Wallet",
+      "description": "Credit eligible refunds/referrals and allow wallet use subject to rules.",
+      "status": "COMPLETED",
+      "evidence": "Wallet reservation, release on payment failure, refund credits, and referral credits verified in RazorpaySandboxIntegrationTest & ReferralProgrammeTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T049",
+      "title": "Payment and refund status",
+      "module": "Payments & Wallet",
+      "description": "Show payment transaction and refund statuses.",
+      "status": "COMPLETED",
+      "evidence": "Customer /my-payments, Admin /admin/payments, and refund workflow verified in RazorpaySandboxIntegrationTest & CustomerPortalSuiteTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T050",
+      "title": "Push/SMS notification framework",
+      "module": "Notifications & Support",
+      "description": "Configure push/SMS providers and notification templates/preferences.",
+      "status": "PARTIALLY COMPLETED",
+      "evidence": "Database notifications table, SMS_DRIVER=log OtpService, and customer notification_preferences implemented.",
+      "remaining_work": "Configure production SMS/FCM push gateway providers and external credentials.",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T051",
+      "title": "Order/shipment/service/event notifications",
+      "module": "Notifications & Support",
+      "description": "Send notifications for order, payment, shipment, delivery, service and event updates.",
+      "status": "PARTIALLY COMPLETED",
+      "evidence": "In-app notifications center (/notifications) and mark-read actions work; mail/SMS use log driver.",
+      "remaining_work": "Wire automated event-driven dispatches for all shipment/booking/order status transitions to live email/SMS.",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T052",
+      "title": "Offers/referral/wallet notifications",
+      "module": "Notifications & Support",
+      "description": "Notify for promotions, referral earnings and wallet transactions.",
+      "status": "COMPLETED",
+      "evidence": "ReferralService records in-app DB notifications for referrer & referred customer; customer notification center renders & marks read.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T053",
+      "title": "Ticket-based support",
+      "module": "Notifications & Support",
+      "description": "Create, track and update customer complaints/queries.",
+      "status": "COMPLETED",
+      "evidence": "SupportController + SupportTicket model + /support UI verified in CustomerPortalSuiteTest & DemoOrderSeeder.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T054",
+      "title": "In-app support communication",
+      "module": "Notifications & Support",
+      "description": "Conversation/thread view and issue tracking for customer support.",
+      "status": "COMPLETED",
+      "evidence": "SupportTicketReply thread view on /support/{ticket} verified in CustomerPortalSuiteTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T055",
+      "title": "Profile and account settings",
+      "module": "Settings & Privacy",
+      "description": "Manage personal details, contact information and account preferences.",
+      "status": "COMPLETED",
+      "evidence": "Customer /settings (SettingsController) & /profile + Admin SettingsController verified in CustomerPortalSuiteTest & AdminSystemModulesTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T056",
+      "title": "Notification preferences",
+      "module": "Settings & Privacy",
+      "description": "Allow customers to manage notification preferences.",
+      "status": "COMPLETED",
+      "evidence": "users.notification_preferences JSON column & Customer SettingsController update flow verified in CustomerPortalSuiteTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T057",
+      "title": "Policy pages (Privacy, Terms, Refund)",
+      "module": "Settings & Privacy",
+      "description": "Display Privacy Policy, Terms & Conditions and Refund Policy content supplied/approved by client.",
+      "status": "COMPLETED",
+      "evidence": "Public PolicyController + /privacy-policy, /terms, /refund-policy routes & views linked in footer and register terms; verified in ServiceVerificationAndPoliciesTest.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T006B",
+      "title": "Customer & Admin Logout and Session Cleanup",
+      "module": "Logout",
+      "description": "Securely invalidate session, regenerate CSRF token, and redirect on customer and admin logout.",
+      "status": "COMPLETED",
+      "evidence": "POST /logout (LoginController@logout) and POST /admin/logout (AdminLoginController@logout) verified in AdminAuthTest & Playwright.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T058",
+      "title": "Confirm voice AI use cases and call ownership",
+      "module": "AI Voice Communication (Additional Scope)",
+      "description": "Define inbound/outbound calls, customer/technician/admin roles, triggers, languages, consent, escalation and human handoff.",
+      "status": "IN PROGRESS",
+      "evidence": "Initial discovery analysis documented in docs/VOICE_AI_DISCOVERY.md.",
+      "remaining_work": "Client sign-off on call types, languages, and budget before implementation.",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T059",
+      "title": "Select voice AI provider and architecture",
+      "module": "AI Voice Communication (Additional Scope)",
+      "description": "Choose provider, telephony number, STT/TTS, LLM, webhook and recording/transcript policy.",
+      "status": "PENDING",
+      "evidence": "No provider selected or configured in codebase.",
+      "remaining_work": "Select telephony/voice AI provider after client approval.",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T060",
+      "title": "Voice assistant conversation flows",
+      "module": "AI Voice Communication (Additional Scope)",
+      "description": "Design intents and scripts for booking status, service updates, FAQs and support triage; define safe fallback.",
+      "status": "PENDING",
+      "evidence": "No voice flow scripts implemented.",
+      "remaining_work": "Design conversation flows after T058-T059.",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T061",
+      "title": "Voice integration and webhook handling",
+      "module": "AI Voice Communication (Additional Scope)",
+      "description": "Connect telephony/voice provider, call events, secure webhooks and conversation state.",
+      "status": "PENDING",
+      "evidence": "No voice webhook routes or controllers in routes/web.php.",
+      "remaining_work": "Implement telephony webhooks and call state persistence.",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T062",
+      "title": "Context/data integration for voice callers",
+      "module": "AI Voice Communication (Additional Scope)",
+      "description": "Read permitted order/booking/customer context; authenticate callers and avoid exposing sensitive data.",
+      "status": "PENDING",
+      "evidence": "Not started.",
+      "remaining_work": "Build authenticated caller context API endpoints.",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T063",
+      "title": "Human handoff and call outcomes",
+      "module": "AI Voice Communication (Additional Scope)",
+      "description": "Transfer/escalate to Maarto team; store outcome, summary and follow-up status.",
+      "status": "PENDING",
+      "evidence": "Not started.",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T064",
+      "title": "Voice QA, consent and failure testing",
+      "module": "AI Voice Communication (Additional Scope)",
+      "description": "Test accents/languages, noise, latency, interruptions, opt-out, consent, fallback and failed calls.",
+      "status": "PENDING",
+      "evidence": "Not started.",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T065",
+      "title": "End-to-end integration testing",
+      "module": "QA, UAT & Release",
+      "description": "Test core journeys across auth, browse, cart, checkout, orders, services, events, wallet and referrals.",
+      "status": "COMPLETED",
+      "evidence": "123 PHPUnit feature tests (995 assertions) + Playwright live verification across 23+ pages passed.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T066",
+      "title": "Security and regression testing",
+      "module": "QA, UAT & Release",
+      "description": "Validate authorization, OTP abuse controls, payment callbacks, input validation and regression fixes.",
+      "status": "COMPLETED",
+      "evidence": "SecurityAuditTest (12/12), AdminRbacTest (5/5), and full regression suite passed.",
+      "remaining_work": "None",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T067",
+      "title": "Client Submission and defect fixes",
+      "module": "QA, UAT & Release",
+      "description": "Run client acceptance testing, record defects and fix release-blocking issues.",
+      "status": "IN PROGRESS",
+      "evidence": "Demo data seeded (maarto:seed-demo) and MAARTO_COMPLETE_TESTING_CREDENTIALS_AND_GUIDE.md prepared for client UAT.",
+      "remaining_work": "Collect client UAT feedback and resolve any final minor UI/button quirks (e.g., Playwright auth form submit button).",
+      "last_audited": "2026-12-20"
+    },
+    {
+      "id": "T068",
+      "title": "Production deployment and handover",
+      "module": "QA, UAT & Release",
+      "description": "Production configuration, smoke tests, backup/rollback plan, credentials handover and basic documentation.",
+      "status": "PENDING",
+      "evidence": "Deployment scripts and docs/DEPLOYMENT.md prepared locally; production server deployment not yet run.",
+      "remaining_work": "Configure production .env secrets, deploy to /var/www/maarto, run smoke tests and handover.",
+      "last_audited": "2026-12-20"
+    }
+  ]
+}

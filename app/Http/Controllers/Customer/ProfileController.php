@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Auth\OtpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -22,13 +23,18 @@ class ProfileController extends Controller
         return view('customer.profile', compact('customer'));
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request, OtpService $otpService): RedirectResponse
     {
         /** @var User $customer */
         $customer = $request->user('web');
 
+        $normalizedPhone = $request->filled('phone')
+            ? $otpService->normalizePhone((string) $request->input('phone'))
+            : null;
+
         $request->merge([
             'email' => Str::lower(trim((string) $request->input('email'))),
+            'phone' => $normalizedPhone,
         ]);
 
         $validated = $request->validate([
@@ -40,9 +46,26 @@ class ProfileController extends Controller
                 'max:255',
                 Rule::unique('users', 'email')->ignore($customer->id),
             ],
-            'phone' => ['nullable', 'string', 'max:25', 'regex:/^[0-9+\-\s()]{7,25}$/'],
+            'phone' => [
+                'nullable',
+                'string',
+                'max:25',
+                'regex:/^[0-9+\-\s()]{7,25}$/',
+                Rule::unique('users', 'phone')->ignore($customer->id),
+            ],
+            'date_of_birth' => ['nullable', 'date', 'before:today'],
+            'gender' => ['nullable', 'in:male,female,other,prefer_not_to_say'],
+            'default_city' => ['nullable', 'string', 'max:120'],
             'profile_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_profile_image' => ['nullable', 'boolean'],
         ]);
+
+        if ($request->boolean('remove_profile_image') && ! $request->hasFile('profile_image')) {
+            if ($customer->profile_image && Storage::disk('public')->exists($customer->profile_image)) {
+                Storage::disk('public')->delete($customer->profile_image);
+            }
+            $customer->profile_image = null;
+        }
 
         if ($request->hasFile('profile_image')) {
             if ($customer->profile_image && Storage::disk('public')->exists($customer->profile_image)) {
@@ -52,13 +75,21 @@ class ProfileController extends Controller
         }
 
         $emailChanged = $customer->email !== $validated['email'];
+        $phoneChanged = ($customer->phone ?: null) !== ($validated['phone'] ?: null);
 
         $customer->name = $validated['name'];
         $customer->email = $validated['email'];
         $customer->phone = $validated['phone'] ?? null;
+        $customer->date_of_birth = $validated['date_of_birth'] ?? null;
+        $customer->gender = $validated['gender'] ?? null;
+        $customer->default_city = $validated['default_city'] ?? $customer->default_city;
 
         if ($emailChanged) {
             $customer->email_verified_at = null;
+        }
+
+        if ($phoneChanged) {
+            $customer->phone_verified_at = null;
         }
 
         $customer->save();
@@ -70,7 +101,11 @@ class ProfileController extends Controller
                 ->with('warning', 'Your email address was updated. Please verify your new email address.');
         }
 
-        return back()->with('success', 'Your profile has been updated successfully.');
+        $message = $phoneChanged && $customer->phone
+            ? 'Your profile was updated. Your mobile number verification status has been reset until verified.'
+            : 'Your profile has been updated successfully.';
+
+        return back()->with('success', $message);
     }
 
     public function updatePassword(Request $request): RedirectResponse

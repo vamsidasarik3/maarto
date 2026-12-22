@@ -1,0 +1,85 @@
+.w-webflow-badge{display: none !important;}
+.tooltipster-sidetip .tooltipster-content {
+  color: #293f4f;
+  font-size: 12px;
+  line-height: 10px;
+  padding: 4px 10px;
+
+  }
+
+.tooltipster-sidetip.tooltipster-borderless .tooltipster-box {
+	border: none;
+	background: #f6fcff;
+	background: rgba(246, 252, 255, 1);;
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+}
+
+.tooltipster-sidetip.tooltipster-borderless.tooltipster-bottom .tooltipster-box {
+	margin-top: 8px;
+}
+
+.tooltipster-sidetip.tooltipster-borderless.tooltipster-left .tooltipster-box {
+	margin-right: 8px;
+}
+
+.tooltipster-sidetip.tooltipster-borderless.tooltipster-right .tooltipster-box {
+	margin-left: 8px;
+}
+
+.tooltipster-sidetip.tooltipster-borderless.tooltipster-top .tooltipster-box {
+	margin-bottom: 8px;
+}
+
+.tooltipster-sidetip.tooltipster-borderless .tooltipster-arrow {
+	height: 8px;
+	margin-left: -8px;
+	width: 16px;
+}
+
+.tooltipster-sidetip.tooltipster-borderless.tooltipster-left .tooltipster-arrow,
+.tooltipster-sidetip.tooltipster-borderless.tooltipster-right .tooltipster-arrow {
+	height: 16px;
+	margin-left: 0;
+	margin-top: -8px;
+	width: 8px;
+}
+
+.tooltipster-sidetip.tooltipster-borderless .tooltipster-arrow-background {
+	display: none;
+}
+
+.tooltipster-sidetip.tooltipster-borderless .tooltipster-arrow-border {
+	border: 8px solid transparent;
+}
+
+.tooltipster-sidetip.tooltipster-borderless.tooltipster-bottom .tooltipster-arrow-border {
+	border-bottom-color: #f6fcff;
+	border-bottom-color: rgba(246, 252, 255, 1);;
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+}
+
+.tooltipster-sidetip.tooltipster-borderless.tooltipster-left .tooltipster-arrow-border {
+	border-left-color: #f6fcff;
+	border-left-color: rgba(246, 252, 255, 1);;
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+}
+
+.tooltipster-sidetip.tooltipster-borderless.tooltipster-right .tooltipster-arrow-border {
+	border-right-color: #f6fcff;
+	border-right-color: rgba(246, 252, 255, 1);;
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+}
+
+.tooltipster-sidetip.tooltipster-borderless.tooltipster-top .tooltipster-arrow-border {
+	border-top-color: #f6fcff;
+	border-top-color: rgba(246, 252, 255, 1);;
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+}
+
+.tooltipster-sidetip.tooltipster-borderless.tooltipster-bottom .tooltipster-arrow-uncropped {
+	top: -8px;
+}
+
+.tooltipster-sidetip.tooltipster-borderless.tooltipster-right .tooltipster-arrow-uncropped {
+	left: -8px;
+}

@@ -12,6 +12,9 @@ class DatabaseSeeder extends Seeder
             PermissionSeeder::class,
             AdminUserSeeder::class,
             SettingSeeder::class,
+            CatalogSeeder::class,
+            EventModuleSeeder::class,
+            DemoCustomerSeeder::class,
         ]);
     }
 }

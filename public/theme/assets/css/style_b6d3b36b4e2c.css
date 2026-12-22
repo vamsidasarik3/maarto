@@ -1,0 +1,13 @@
+@font-face  {
+  font-family: 'entypo-fontello';
+  font-weight: normal;
+  font-style: normal;
+  src: url("fonts/font_00fe586a55d5.eot");
+  src: url("fonts/font_00fe586a55d5.eot") format('embedded-opentype'), url("fonts/font_75e801b453bd.woff") format('woff'), url("fonts/font_4e361a0a9fe3.ttf") format('truetype'), url("../images/img_709c2953ffa2.svg") format('svg');
+  
+}
+
+#top .avia-font-entypo-fontello, body .avia-font-entypo-fontello, html body [data-av_iconfont='entypo-fontello']:before {
+  font-family: 'entypo-fontello';
+  
+}

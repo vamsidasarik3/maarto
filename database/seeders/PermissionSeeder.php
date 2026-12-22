@@ -29,6 +29,63 @@ class PermissionSeeder extends Seeder
         'customers.update_status',
         'customers.reset_password',
 
+        // Catalog & Content Management
+        'categories.view',
+        'categories.create',
+        'categories.edit',
+        'categories.delete',
+
+        'services.view',
+        'services.create',
+        'services.edit',
+        'services.delete',
+
+        'products.view',
+        'products.create',
+        'products.edit',
+        'products.delete',
+
+        'banners.view',
+        'banners.create',
+        'banners.edit',
+        'banners.delete',
+
+        'reviews.view',
+        'reviews.moderate',
+
+        // Brands
+        'brands.view',
+        'brands.create',
+        'brands.edit',
+        'brands.delete',
+
+        // Inventory
+        'inventory.view',
+        'inventory.adjust',
+
+        // Homepage Sections
+        'homepage_sections.view',
+        'homepage_sections.create',
+        'homepage_sections.edit',
+        'homepage_sections.delete',
+
+        // Bookings & Orders
+        'bookings.view',
+        'bookings.update_status',
+        'orders.view',
+        'orders.update_status',
+        'coupons.view',
+        'coupons.manage',
+        'wallet.view',
+        'payments.view',
+        'payments.refund',
+        'payments.reconcile',
+
+        // Customer Addresses & Events
+        'addresses.view',
+        'events.view',
+        'events.manage',
+
         // Roles
         'roles.view',
         'roles.create',
@@ -128,6 +185,51 @@ class PermissionSeeder extends Seeder
             'dashboard.view',
             'profile.view',
             'profile.edit',
+        ]);
+
+        // Catalog Manager
+        $catalogManager = Role::firstOrCreate([
+            'name' => 'Catalog Manager',
+            'guard_name' => 'admin',
+        ]);
+        $catalogManager->syncPermissions([
+            'dashboard.view',
+            'categories.view', 'categories.create', 'categories.edit',
+            'brands.view', 'brands.create', 'brands.edit',
+            'products.view', 'products.create', 'products.edit',
+            'services.view', 'services.create', 'services.edit',
+            'inventory.view', 'inventory.adjust',
+            'homepage_sections.view', 'homepage_sections.edit',
+            'banners.view', 'banners.create', 'banners.edit',
+            'reviews.view', 'reviews.moderate',
+            'profile.view', 'profile.edit',
+        ]);
+
+        // Order Manager
+        $orderManager = Role::firstOrCreate([
+            'name' => 'Order Manager',
+            'guard_name' => 'admin',
+        ]);
+        $orderManager->syncPermissions([
+            'dashboard.view',
+            'orders.view', 'orders.update_status',
+            'bookings.view', 'bookings.update_status',
+            'customers.view',
+            'profile.view', 'profile.edit',
+        ]);
+
+        // Customer Support
+        $customerSupport = Role::firstOrCreate([
+            'name' => 'Customer Support',
+            'guard_name' => 'admin',
+        ]);
+        $customerSupport->syncPermissions([
+            'dashboard.view',
+            'customers.view',
+            'bookings.view',
+            'orders.view',
+            'reviews.view',
+            'profile.view', 'profile.edit',
         ]);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();

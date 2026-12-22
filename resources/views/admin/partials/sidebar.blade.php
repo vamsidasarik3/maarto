@@ -4,11 +4,7 @@
 @endphp
 <aside class="admin-sidebar" id="adminSidebar">
     <a href="{{ route('admin.dashboard') }}" class="sidebar-brand">
-        <span class="brand-icon"><i class="fa-solid fa-store"></i></span>
-        <span class="d-flex flex-column lh-sm">
-            <span>{{ config('app.name', 'Maarto') }}</span>
-            <span class="fw-normal opacity-75 text-meta">Admin Console</span>
-        </span>
+        <x-maarto-logo variant="light" size="sm" tagline="Admin Console" />
     </a>
 
     <nav class="sidebar-nav" aria-label="Primary admin navigation">
@@ -18,6 +14,11 @@
                class="sidebar-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                 <i class="fa-solid fa-gauge-high"></i>
                 <span>Dashboard</span>
+            </a>
+            <a href="{{ route('admin.project-progress.index') }}"
+               class="sidebar-link {{ request()->routeIs('admin.project-progress.*') ? 'active' : '' }}">
+                <i class="fa-solid fa-list-check"></i>
+                <span>Project Progress</span>
             </a>
         @endcan
 
@@ -35,6 +36,136 @@
                    class="sidebar-link {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}">
                     <i class="fa-solid fa-users"></i>
                     <span>Customers</span>
+                </a>
+            @endcan
+            @can('addresses.view')
+                <a href="{{ route('admin.addresses.index') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.addresses.*') ? 'active' : '' }}">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span>Customer Addresses</span>
+                </a>
+            @endcan
+        @endif
+
+        @if($admin && ($admin->can('categories.view') || $admin->can('brands.view') || $admin->can('services.view') || $admin->can('products.view') || $admin->can('inventory.view') || $admin->can('homepage_sections.view') || $admin->can('banners.view') || $admin->can('reviews.view') || $admin->can('bookings.view')))
+            <div class="sidebar-section-title">Catalog &amp; Operations</div>
+            @can('categories.view')
+                <a href="{{ route('admin.categories.index') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>Categories</span>
+                </a>
+            @endcan
+            @can('brands.view')
+                <a href="{{ route('admin.brands.index') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.brands.*') ? 'active' : '' }}">
+                    <i class="fa-solid fa-copyright"></i>
+                    <span>Brands</span>
+                </a>
+            @endcan
+            @can('services.view')
+                <a href="{{ route('admin.services.index') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.services.*') ? 'active' : '' }}">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                    <span>Services</span>
+                </a>
+            @endcan
+            @can('products.view')
+                <a href="{{ route('admin.products.index') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.products.*') ? 'active' : '' }}">
+                    <i class="fa-solid fa-box-open"></i>
+                    <span>Products</span>
+                </a>
+            @endcan
+            @can('inventory.view')
+                <a href="{{ route('admin.inventory.index') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.inventory.*') ? 'active' : '' }}">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                    <span>Product Inventory</span>
+                </a>
+            @endcan
+            @can('bookings.view')
+                <a href="{{ route('admin.bookings.index') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}">
+                    <i class="fa-regular fa-calendar-check"></i>
+                    <span>Service Bookings</span>
+                </a>
+            @endcan
+            @can('orders.view')
+                <a href="{{ route('admin.orders.index') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}">
+                    <i class="fa-solid fa-receipt"></i>
+                    <span>Customer Orders</span>
+                </a>
+            @endcan
+            @can('payments.view')
+                <a href="{{ route('admin.payments.index') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.payments.*') ? 'active' : '' }}">
+                    <i class="fa-solid fa-credit-card"></i>
+                    <span>Payments</span>
+                </a>
+            @endcan
+            @can('coupons.view')
+                <a href="{{ route('admin.coupons.index') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.coupons.*') ? 'active' : '' }}">
+                    <i class="fa-solid fa-ticket"></i>
+                    <span>Coupons</span>
+                </a>
+            @endcan
+            @can('wallet.view')
+                <a href="{{ route('admin.wallet.index') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.wallet.*') ? 'active' : '' }}">
+                    <i class="fa-solid fa-wallet"></i>
+                    <span>Wallet Transactions</span>
+                </a>
+                <a href="{{ route('admin.referrals.index') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.referrals.*') ? 'active' : '' }}">
+                    <i class="fa-solid fa-diagram-project"></i>
+                    <span>Referral Programme</span>
+                </a>
+            @endcan
+            @if($admin && ($admin->can('events.view') || $admin->can('events.manage')))
+                <div class="sidebar-section-title">Events Management</div>
+                <a href="{{ route('admin.events.requests.index') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.events.requests.*') ? 'active' : '' }}">
+                    <i class="fa-solid fa-champagne-glasses"></i>
+                    <span>Event Requests</span>
+                </a>
+                <a href="{{ route('admin.events.categories.index') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.events.categories.*') ? 'active' : '' }}">
+                    <i class="fa-solid fa-icons"></i>
+                    <span>Event Categories</span>
+                </a>
+                <a href="{{ route('admin.events.performers.index') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.events.performers.*') ? 'active' : '' }}">
+                    <i class="fa-solid fa-microphone-lines"></i>
+                    <span>Event Performers</span>
+                </a>
+                <a href="{{ route('admin.events.banners.index') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.events.banners.*') ? 'active' : '' }}">
+                    <i class="fa-regular fa-image"></i>
+                    <span>Event Banners</span>
+                </a>
+            @endif
+            @can('homepage_sections.view')
+                <a href="{{ route('admin.homepage-sections.index') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.homepage-sections.*') ? 'active' : '' }}">
+                    <i class="fa-solid fa-table-columns"></i>
+                    <span>Homepage Sections</span>
+                </a>
+            @endcan
+            @can('banners.view')
+                <a href="{{ route('admin.banners.index') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.banners.*') ? 'active' : '' }}">
+                    <i class="fa-regular fa-images"></i>
+                    <span>Banners</span>
+                </a>
+            @endcan
+            @can('reviews.view')
+                <a href="{{ route('admin.reviews.index') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}">
+                    <i class="fa-regular fa-star"></i>
+                    <span>Reviews</span>
                 </a>
             @endcan
         @endif

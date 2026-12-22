@@ -109,7 +109,7 @@ class AdminSystemModulesTest extends TestCase
         $this->seed(PermissionSeeder::class);
         $this->seed(SettingSeeder::class);
 
-        $this->assertDatabaseCount('roles', 4);
+        $this->assertDatabaseCount('roles', 7);
         $this->assertDatabaseCount('permissions', count(PermissionSeeder::PERMISSIONS));
     }
 }

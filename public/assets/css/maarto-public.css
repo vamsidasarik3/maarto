@@ -1,0 +1,1194 @@
+/**
+ * Maarto Public & Customer Design System
+ * Palette: Brand Teal (#0F5F57), Action Yellow (#F8CF45), Dark Text/Footer (#10272E), Pale Surface (#F3F7F6).
+ */
+
+:root {
+    --maarto-brand: #0F5F57;
+    --maarto-brand-hover: #0B4A44;
+    --maarto-action: #F8CF45;
+    --maarto-action-hover: #EBC032;
+    --maarto-dark-text: #10272E;
+    --maarto-muted-text: #51666D;
+    --maarto-pale: #F3F7F6;
+    --maarto-white: #FFFFFF;
+}
+
+html,
+body {
+    height: auto !important;
+    min-height: 100%;
+    font-family: var(--maarto-body-font);
+    color: var(--maarto-dark-text);
+    background-color: var(--maarto-white);
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+    font-family: var(--maarto-heading-font);
+    color: var(--maarto-dark-text);
+    letter-spacing: -0.02em;
+}
+
+.maarto-container {
+    max-width: 1160px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+/* Continuous Brand Teal Header + Full-Bleed Hero with Left Overlay */
+.maarto-hero-wrap {
+    background-color: var(--maarto-brand);
+    background-position: right center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.maarto-hero-wrap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        90deg,
+        rgba(15, 95, 87, 0.96) 0%,
+        rgba(15, 95, 87, 0.86) 36%,
+        rgba(15, 95, 87, 0.35) 60%,
+        rgba(15, 95, 87, 0.0) 82%
+    );
+    z-index: 0;
+    pointer-events: none;
+}
+
+.maarto-hero-wrap > * {
+    position: relative;
+    z-index: 1;
+}
+
+.maarto-navbar {
+    background-color: var(--maarto-brand);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    min-height: 76px;
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    flex-shrink: 0;
+}
+
+body.is-homepage .maarto-navbar {
+    background-color: var(--maarto-brand);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    position: sticky;
+    top: 0;
+}
+
+.maarto-navbar .auth-brand {
+    color: #ffffff;
+    font-family: var(--maarto-heading-font);
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.maarto-navbar .auth-brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.14);
+    color: var(--maarto-action);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.maarto-logo-svg {
+    transition: transform 0.22s ease;
+}
+
+a:hover .maarto-logo-svg {
+    transform: translateY(-1px) scale(1.03);
+}
+
+.maarto-hero-search-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.maarto-hero-search-btn:hover {
+    transform: translateY(-1px) scale(1.04);
+    box-shadow: 0 8px 20px rgba(16, 39, 46, 0.18);
+}
+
+@media (max-width: 575.98px) {
+    .maarto-hero-search-btn {
+        width: 100%;
+        border-radius: 50px;
+    }
+}
+
+.maarto-nav-link {
+    font-family: var(--maarto-heading-font);
+    font-weight: 500;
+    font-size: 0.925rem;
+    color: rgba(255, 255, 255, 0.9);
+    padding: 0.5rem 0.85rem;
+    transition: color 0.18s ease;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.maarto-nav-link:hover,
+.maarto-nav-link.active {
+    color: var(--maarto-action);
+}
+
+.maarto-navbar .navbar-toggler {
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+}
+
+.maarto-navbar .navbar-toggler-icon {
+    filter: invert(1);
+}
+
+/* Header Search */
+.maarto-search-group {
+    border-radius: 50px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background-color: rgba(255, 255, 255, 0.12);
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.maarto-search-group:focus-within {
+    background-color: #ffffff;
+    border-color: #ffffff;
+}
+
+.maarto-search-group .form-control {
+    border: 0;
+    background: transparent;
+    color: #ffffff;
+    box-shadow: none;
+    font-size: 0.875rem;
+}
+
+.maarto-search-group .form-control::placeholder {
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.maarto-search-group:focus-within .form-control {
+    color: var(--maarto-dark-text);
+}
+
+.maarto-search-group:focus-within .form-control::placeholder {
+    color: var(--maarto-muted-text);
+}
+
+.maarto-search-group .input-group-text {
+    border: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.85);
+    box-shadow: none;
+}
+
+.maarto-search-group:focus-within .input-group-text {
+    color: var(--maarto-brand);
+}
+
+.maarto-search-btn {
+    border: 0;
+    border-radius: 50px !important;
+    background-color: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    font-weight: 600;
+    padding: 0.3rem 0.8rem;
+    margin: 3px;
+}
+
+.maarto-search-group:focus-within .maarto-search-btn {
+    background-color: var(--maarto-brand);
+    color: #ffffff;
+}
+
+/* Buttons: Yellow #F8CF45 strictly for Main Action */
+.btn-pill {
+    border-radius: 50px;
+    padding: 0.78rem 1.85rem;
+    font-family: var(--maarto-heading-font);
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-pill:hover {
+    transform: translateY(-1px);
+}
+
+.btn-pill-sm {
+    border-radius: 50px;
+    padding: 0.5rem 1.25rem;
+    font-family: var(--maarto-heading-font);
+    font-weight: 600;
+    font-size: 0.86rem;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-main-yellow {
+    background-color: var(--maarto-action);
+    border-color: var(--maarto-action);
+    color: var(--maarto-dark-text);
+}
+
+.btn-main-yellow:hover {
+    background-color: var(--maarto-action-hover);
+    border-color: var(--maarto-action-hover);
+    color: var(--maarto-dark-text);
+    box-shadow: 0 10px 24px rgba(16, 39, 46, 0.16);
+}
+
+.btn-brand-teal {
+    background-color: var(--maarto-brand);
+    border-color: var(--maarto-brand);
+    color: #ffffff;
+}
+
+.btn-brand-teal:hover {
+    background-color: var(--maarto-brand-hover);
+    border-color: var(--maarto-brand-hover);
+    color: #ffffff;
+}
+
+.btn-hero-outline {
+    background-color: transparent;
+    border: 1.5px solid rgba(255, 255, 255, 0.5);
+    color: #ffffff;
+}
+
+.btn-hero-outline:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+    border-color: #ffffff;
+    color: #ffffff;
+}
+
+/* Hero Section */
+.maarto-hero {
+    padding: 4.5rem 0 5rem;
+    min-height: 540px;
+    display: flex;
+    align-items: center;
+}
+
+.maarto-hero-title {
+    font-family: var(--maarto-heading-font);
+    font-weight: 700;
+    font-size: clamp(2.25rem, 4.1vw, 3.3rem);
+    line-height: 1.12;
+    color: #ffffff;
+    margin-bottom: 1.15rem;
+}
+
+.maarto-hero-subtitle {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.88);
+    margin-bottom: 1.75rem;
+    max-width: 520px;
+}
+
+.maarto-hero-search-bar {
+    background-color: #ffffff;
+    border-radius: 16px;
+    padding: 0.5rem;
+    box-shadow: 0 16px 40px rgba(16, 39, 46, 0.22);
+}
+
+.maarto-hero-search-bar .form-control {
+    border: 0;
+    box-shadow: none;
+    color: var(--maarto-dark-text);
+    font-size: 0.925rem;
+}
+
+.maarto-hero-photo-single {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 24px;
+    box-shadow: 0 22px 48px rgba(16, 39, 46, 0.28);
+    display: block;
+}
+
+/* Light Alternating Sections (#FFFFFF and #F3F7F6) */
+.maarto-section {
+    padding: 4.25rem 0;
+    background-color: var(--maarto-white);
+}
+
+.maarto-section--pale {
+    background-color: var(--maarto-pale);
+}
+
+.maarto-section-title {
+    font-family: var(--maarto-heading-font);
+    font-weight: 700;
+    font-size: clamp(1.65rem, 2.7vw, 2.2rem);
+    line-height: 1.2;
+    color: var(--maarto-dark-text);
+    margin-bottom: 0.5rem;
+}
+
+.maarto-section-subtitle {
+    color: var(--maarto-muted-text);
+    max-width: 580px;
+    font-size: 0.98rem;
+}
+
+/* Categories: Pop-Out Cut-Out Card (rising slightly above card top edge, no overflow clip) */
+.maarto-cat-grid {
+    padding-top: 2rem;
+}
+
+.maarto-cat-card {
+    background-color: var(--maarto-pale);
+    border: 1px solid #e1e9e7;
+    border-radius: 26px;
+    overflow: visible;
+    height: 100%;
+    min-height: 280px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.25rem;
+    transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.maarto-cat-card--tint-1 { background-color: #e6f4f2; }
+.maarto-cat-card--tint-2 { background-color: #fdf6dc; }
+.maarto-cat-card--tint-3 { background-color: #f4f1ea; }
+
+.maarto-cat-card:hover {
+    border-color: var(--maarto-brand);
+    box-shadow: 0 18px 40px rgba(16, 39, 46, 0.1);
+}
+
+.maarto-cat-stage {
+    position: relative;
+    height: 210px;
+    margin-top: -34px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.maarto-cat-circle {
+    position: absolute;
+    bottom: 8px;
+    width: 168px;
+    height: 168px;
+    border-radius: 50%;
+    background-color: rgba(15, 95, 87, 0.1);
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.35s ease;
+    z-index: 1;
+}
+
+.maarto-cat-card--tint-2 .maarto-cat-circle { background-color: rgba(248, 207, 69, 0.32); }
+.maarto-cat-card--tint-3 .maarto-cat-circle { background-color: rgba(15, 95, 87, 0.08); }
+
+.maarto-cat-card:hover .maarto-cat-circle {
+    transform: scale(1.14);
+}
+
+.maarto-cat-cutout {
+    position: relative;
+    z-index: 2;
+    height: 112%;
+    max-height: 245px;
+    width: auto;
+    max-width: 92%;
+    object-fit: contain;
+    object-position: bottom center;
+    display: block;
+    filter: drop-shadow(0 12px 22px rgba(16, 39, 46, 0.16));
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.maarto-cat-card:hover .maarto-cat-cutout {
+    transform: translateY(-9px) scale(1.05);
+}
+
+.maarto-cat-label {
+    position: relative;
+    z-index: 3;
+    background-color: var(--maarto-white);
+    border-radius: 16px;
+    padding: 0.8rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    box-shadow: 0 6px 18px rgba(16, 39, 46, 0.06);
+}
+
+/* Services: 3D Tilt + Cursor Glow + Rounded Full Photo + Duration Pill */
+.maarto-svc-card {
+    background-color: var(--maarto-white);
+    border: 1px solid #e1e9e7;
+    border-radius: 26px;
+    padding: 0.75rem;
+    height: 100%;
+    position: relative;
+    box-shadow: 0 12px 34px rgba(15, 95, 87, 0.08);
+    transition: transform 0.22s ease, box-shadow 0.3s ease, border-color 0.25s ease;
+}
+
+.maarto-svc-card:hover {
+    border-color: var(--maarto-brand);
+    box-shadow: 0 26px 54px rgba(15, 95, 87, 0.18);
+}
+
+.maarto-svc-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(240px at var(--x, 50%) var(--y, 50%), rgba(248, 207, 69, 0.2), transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.maarto-svc-card:hover::after {
+    opacity: 1;
+}
+
+.maarto-svc-media-wrap {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #dcebe8, #eef5f4);
+}
+
+.maarto-svc-media {
+    width: 100%;
+    aspect-ratio: 720 / 440;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.4s ease;
+}
+
+.maarto-svc-card:hover .maarto-svc-media,
+.maarto-svc-card:focus-within .maarto-svc-media {
+    transform: scale(1.08);
+}
+
+.maarto-duration-pill {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background-color: rgba(255, 255, 255, 0.94);
+    color: var(--maarto-dark-text);
+    border-radius: 50px;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    z-index: 2;
+}
+
+/* Events: Expanding Flex Panels (1000x900) */
+.maarto-evs {
+    display: flex;
+    gap: 14px;
+    height: 400px;
+}
+
+.maarto-ev {
+    flex: 1;
+    position: relative;
+    border-radius: 26px;
+    overflow: hidden;
+    background-color: var(--maarto-brand);
+    color: #ffffff;
+    transition: flex 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.maarto-ev:hover,
+.maarto-ev:focus-visible {
+    flex: 2.35;
+}
+
+.maarto-ev img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+    transition: transform 3.5s ease-out;
+}
+
+.maarto-ev:hover img,
+.maarto-ev:focus-visible img {
+    transform: scale(1.08) translateX(-1.5%);
+}
+
+.maarto-ev-overlay {
+    position: relative;
+    position: absolute;
+    inset: auto 0 0;
+    padding: 4.5rem 1.5rem 1.35rem;
+    background: linear-gradient(transparent, rgba(16, 39, 46, 0.9));
+    z-index: 2;
+}
+
+.maarto-ev-overlay h3 {
+    color: #ffffff;
+    margin: 0 0 0.35rem;
+    font-size: 1.3rem;
+}
+
+.maarto-ev-overlay p {
+    color: rgba(255, 255, 255, 0.86);
+    margin: 0;
+    font-size: 0.9rem;
+    max-width: 320px;
+}
+
+@media (max-width: 767.98px) {
+    .maarto-evs {
+        flex-direction: column;
+        height: auto;
+    }
+
+    .maarto-ev {
+        flex: none;
+        height: 230px;
+    }
+
+    .maarto-ev:hover,
+    .maarto-ev:focus-visible {
+        flex: none;
+    }
+}
+
+/* Standard Cards (Services, Products, Events, Steps, Reviews) */
+.maarto-card {
+    background-color: var(--maarto-white);
+    border: 1px solid #e1e9e7;
+    border-radius: 18px;
+    padding: 1.35rem;
+    height: 100%;
+    box-shadow: 0 6px 20px rgba(16, 39, 46, 0.04);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.maarto-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--maarto-brand);
+    box-shadow: 0 16px 36px rgba(16, 39, 46, 0.09);
+}
+
+.maarto-card-media-wrap {
+    overflow: hidden;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+}
+
+.maarto-card-media {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.45s ease;
+    background-color: var(--maarto-pale);
+}
+
+.maarto-card:hover .maarto-card-media {
+    transform: scale(1.04);
+}
+
+.maarto-icon-well {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background-color: var(--maarto-pale);
+    color: var(--maarto-brand);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    margin-bottom: 0.9rem;
+}
+
+.maarto-step-badge {
+    width: 64px;
+    height: 64px;
+    border-radius: 22px;
+    background-color: var(--maarto-brand);
+    color: #ffffff;
+    font-family: var(--maarto-heading-font);
+    font-size: 1.3rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    box-shadow: 0 0 0 6px var(--maarto-pale);
+    position: relative;
+    z-index: 2;
+    transform: rotate(-6deg);
+    transition: transform 0.3s ease, background-color 0.3s ease, color 0.3s ease;
+}
+
+.maarto-step-item:hover .maarto-step-badge {
+    transform: rotate(6deg);
+    background-color: var(--maarto-action);
+    color: var(--maarto-dark-text);
+}
+
+/* Dark Footer (#10272E) */
+.maarto-footer {
+    background-color: var(--maarto-dark-text);
+    color: #c7d4d8;
+    padding: 3.75rem 0 2rem;
+    flex-shrink: 0;
+}
+
+.maarto-footer-heading {
+    font-family: var(--maarto-heading-font);
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: #ffffff;
+    margin-bottom: 0.85rem;
+}
+
+.maarto-footer-link {
+    color: #9bb0b7;
+    text-decoration: none;
+    font-size: 0.875rem;
+    display: inline-block;
+    padding: 0.25rem 0;
+    transition: color 0.15s ease;
+}
+
+.maarto-footer-link:hover {
+    color: var(--maarto-action);
+}
+
+.maarto-footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 2.5rem;
+    padding-top: 1.35rem;
+    font-size: 0.8rem;
+    color: #849ca3;
+}
+
+@media (max-width: 991.98px) {
+    .maarto-hero-wrap {
+        background-position: 75% center;
+    }
+
+    .maarto-hero-wrap::before {
+        background: linear-gradient(
+            180deg,
+            rgba(15, 95, 87, 0.92) 0%,
+            rgba(15, 95, 87, 0.78) 65%,
+            rgba(15, 95, 87, 0.52) 100%
+        );
+    }
+
+    .maarto-hero {
+        min-height: 440px;
+        padding: 3rem 0 3.5rem;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .maarto-hero {
+        padding: 2.25rem 0 2.75rem;
+    }
+
+    .maarto-section {
+        padding: 3rem 0;
+    }
+}
+
+/* ============================================================
+   Maarto Customer Auth Pages & Demo Customer Card
+   ============================================================ */
+.maarto-auth-section {
+    padding: 3.5rem 0 4.5rem;
+    background: linear-gradient(180deg, rgba(15, 95, 87, 0.05) 0%, var(--maarto-pale) 100%);
+    min-height: calc(100vh - 220px);
+}
+
+.maarto-auth-card {
+    background-color: var(--maarto-white);
+    border: 1px solid rgba(16, 39, 46, 0.08);
+    border-radius: 22px;
+    padding: 2.25rem 2rem;
+    box-shadow: 0 18px 45px rgba(16, 39, 46, 0.07);
+}
+
+.maarto-auth-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background-color: rgba(15, 95, 87, 0.1);
+    color: var(--maarto-brand);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+}
+
+.maarto-auth-card .form-label {
+    font-family: var(--maarto-heading-font);
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--maarto-dark-text);
+    margin-bottom: 0.4rem;
+}
+
+.maarto-auth-input-group .form-control,
+.maarto-auth-card .maarto-auth-control {
+    border-radius: 12px;
+    border: 1.5px solid rgba(16, 39, 46, 0.14);
+    padding: 0.72rem 0.95rem;
+    font-size: 0.95rem;
+    color: var(--maarto-dark-text);
+    background-color: var(--maarto-white);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.maarto-auth-input-group {
+    border-radius: 12px;
+    border: 1.5px solid rgba(16, 39, 46, 0.14);
+    background-color: var(--maarto-white);
+    overflow: hidden;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.maarto-auth-input-group:focus-within,
+.maarto-auth-card .maarto-auth-control:focus {
+    border-color: var(--maarto-brand);
+    box-shadow: 0 0 0 4px rgba(15, 95, 87, 0.12);
+}
+
+.maarto-auth-input-group .input-group-text,
+.maarto-auth-input-group .form-control,
+.maarto-auth-input-group .btn {
+    border: 0 !important;
+    box-shadow: none !important;
+    background: transparent;
+}
+
+.maarto-auth-input-group .input-group-text {
+    color: var(--maarto-muted-text);
+    padding-left: 0.95rem;
+    padding-right: 0.4rem;
+}
+
+.maarto-auth-input-group .form-control {
+    padding: 0.72rem 0.75rem;
+}
+
+.maarto-auth-input-group .toggle-password {
+    color: var(--maarto-muted-text);
+    padding: 0 0.95rem;
+}
+
+.maarto-auth-input-group .toggle-password:hover {
+    color: var(--maarto-brand);
+}
+
+.maarto-auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    color: var(--maarto-muted-text);
+    font-size: 0.82rem;
+    margin: 1.25rem 0;
+}
+
+.maarto-auth-divider::before,
+.maarto-auth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background-color: rgba(16, 39, 46, 0.1);
+}
+
+.maarto-btn-social {
+    border-radius: 50px;
+    padding: 0.65rem 1.25rem;
+    font-family: var(--maarto-heading-font);
+    font-weight: 600;
+    font-size: 0.9rem;
+    border: 1.5px solid rgba(16, 39, 46, 0.14);
+    background-color: var(--maarto-white);
+    color: var(--maarto-dark-text);
+    transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.maarto-btn-social:hover {
+    transform: translateY(-1px);
+    border-color: var(--maarto-brand);
+    background-color: var(--maarto-pale);
+    color: var(--maarto-dark-text);
+}
+
+/* Password strength bar */
+.maarto-pw-meter {
+    margin-top: 0.5rem;
+}
+
+.maarto-pw-track {
+    height: 6px;
+    border-radius: 999px;
+    background-color: rgba(16, 39, 46, 0.08);
+    overflow: hidden;
+}
+
+.maarto-pw-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background-color: var(--maarto-brand);
+    transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.maarto-pw-fill.is-weak { background-color: #dc2626; }
+.maarto-pw-fill.is-fair { background-color: #d97706; }
+.maarto-pw-fill.is-good { background-color: var(--maarto-brand); }
+.maarto-pw-fill.is-strong { background-color: #15803d; }
+
+/* Demo Customer Card (strictly demo_mode enabled) */
+.maarto-demo-card {
+    background-color: var(--maarto-white);
+    border: 1.5px dashed rgba(15, 95, 87, 0.35);
+    border-radius: 22px;
+    padding: 1.75rem;
+    box-shadow: 0 12px 32px rgba(15, 95, 87, 0.06);
+}
+
+.maarto-demo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.32rem 0.85rem;
+    border-radius: 999px;
+    background-color: rgba(248, 207, 69, 0.24);
+    color: var(--maarto-dark-text);
+    font-family: var(--maarto-heading-font);
+    font-weight: 700;
+    font-size: 0.76rem;
+    letter-spacing: 0.02em;
+}
+
+.maarto-demo-row {
+    background-color: var(--maarto-pale);
+    border: 1px solid rgba(16, 39, 46, 0.08);
+    border-radius: 12px;
+    padding: 0.65rem 0.85rem;
+}
+
+.maarto-demo-value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--maarto-dark-text);
+    word-break: break-all;
+}
+
+@media (max-width: 767.98px) {
+    .maarto-auth-section {
+        padding: 2rem 0 3rem;
+    }
+
+    .maarto-auth-card,
+    .maarto-demo-card {
+        padding: 1.5rem 1.25rem;
+        border-radius: 18px;
+    }
+}
+
+/* ============================================================
+   Maarto Customer Account Portal (Website Continuation)
+   ============================================================ */
+.maarto-portal-section {
+    padding: 2.25rem 0 4rem;
+    background-color: var(--maarto-pale);
+    min-height: calc(100vh - 240px);
+}
+
+.maarto-portal-sidebar {
+    background-color: var(--maarto-white);
+    border: 1px solid rgba(16, 39, 46, 0.08);
+    border-radius: 20px;
+    padding: 1.35rem;
+    box-shadow: 0 12px 32px rgba(16, 39, 46, 0.05);
+}
+
+@media (min-width: 992px) {
+    .maarto-portal-sidebar-sticky {
+        position: sticky;
+        top: 1.25rem;
+    }
+}
+
+.maarto-portal-user {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding-bottom: 1.1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid rgba(16, 39, 46, 0.08);
+}
+
+.maarto-portal-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: rgba(15, 95, 87, 0.12);
+    color: var(--maarto-brand);
+    font-family: var(--maarto-heading-font);
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.maarto-portal-group {
+    font-family: var(--maarto-heading-font);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--maarto-muted-text);
+    margin: 1rem 0 0.4rem 0.6rem;
+}
+
+.maarto-portal-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: 0.62rem 0.85rem;
+    border-radius: 12px;
+    color: var(--maarto-dark-text);
+    font-family: var(--maarto-heading-font);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.maarto-portal-link i {
+    width: 18px;
+    text-align: center;
+    color: var(--maarto-brand);
+    transition: color 0.18s ease;
+}
+
+.maarto-portal-link:hover {
+    background-color: rgba(15, 95, 87, 0.08);
+    color: var(--maarto-brand);
+}
+
+.maarto-portal-link.active {
+    background-color: var(--maarto-brand);
+    color: var(--maarto-white);
+    box-shadow: 0 8px 18px rgba(15, 95, 87, 0.22);
+}
+
+.maarto-portal-link.active i {
+    color: var(--maarto-action);
+}
+
+.maarto-portal-card {
+    background-color: var(--maarto-white);
+    border: 1px solid rgba(16, 39, 46, 0.08);
+    border-radius: 20px;
+    padding: 1.5rem;
+    box-shadow: 0 10px 28px rgba(16, 39, 46, 0.045);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.maarto-portal-card--hover:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 36px rgba(16, 39, 46, 0.085);
+}
+
+.maarto-stat-tile {
+    background-color: var(--maarto-white);
+    border: 1px solid rgba(16, 39, 46, 0.08);
+    border-radius: 18px;
+    padding: 1.2rem 1.25rem;
+    box-shadow: 0 8px 22px rgba(16, 39, 46, 0.04);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    height: 100%;
+    text-decoration: none;
+    display: block;
+    color: var(--maarto-dark-text);
+}
+
+.maarto-stat-tile:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px rgba(15, 95, 87, 0.1);
+    border-color: rgba(15, 95, 87, 0.28);
+    color: var(--maarto-dark-text);
+}
+
+.maarto-stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background-color: rgba(15, 95, 87, 0.1);
+    color: var(--maarto-brand);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+}
+
+.maarto-hero-banner-mini {
+    background: linear-gradient(125deg, var(--maarto-brand) 0%, #0b4a44 100%);
+    color: var(--maarto-white);
+    border-radius: 22px;
+    padding: 1.6rem 1.75rem;
+    box-shadow: 0 14px 32px rgba(15, 95, 87, 0.18);
+}
+
+/* Booking & Order Progress Stepper */
+.maarto-stepper {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.5rem;
+    position: relative;
+}
+
+.maarto-step-item {
+    text-align: center;
+    position: relative;
+}
+
+.maarto-step-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: var(--maarto-pale);
+    border: 2px solid rgba(16, 39, 46, 0.16);
+    color: var(--maarto-muted-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+    transition: all 0.25s ease;
+}
+
+.maarto-step-item.is-done .maarto-step-dot {
+    background-color: var(--maarto-brand);
+    border-color: var(--maarto-brand);
+    color: var(--maarto-white);
+}
+
+.maarto-step-item.is-current .maarto-step-dot {
+    background-color: var(--maarto-action);
+    border-color: var(--maarto-action);
+    color: var(--maarto-dark-text);
+    box-shadow: 0 0 0 5px rgba(248, 207, 69, 0.28);
+}
+
+.maarto-step-label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--maarto-muted-text);
+    line-height: 1.25;
+}
+
+.maarto-step-item.is-done .maarto-step-label,
+.maarto-step-item.is-current .maarto-step-label {
+    color: var(--maarto-dark-text);
+}
+
+.maarto-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+    font-family: var(--maarto-heading-font);
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.maarto-status-pill--teal {
+    background-color: rgba(15, 95, 87, 0.11);
+    color: var(--maarto-brand);
+}
+
+.maarto-status-pill--yellow {
+    background-color: rgba(248, 207, 69, 0.28);
+    color: var(--maarto-dark-text);
+}
+
+.maarto-status-pill--neutral {
+    background-color: rgba(16, 39, 46, 0.08);
+    color: var(--maarto-dark-text);
+}
+
+.maarto-status-pill--danger {
+    background-color: rgba(220, 38, 38, 0.12);
+    color: #991b1b;
+}
+
+@media (max-width: 767.98px) {
+    .maarto-portal-section {
+        padding: 1.25rem 0 2.75rem;
+    }
+
+    .maarto-portal-card,
+    .maarto-hero-banner-mini {
+        padding: 1.2rem;
+        border-radius: 16px;
+    }
+
+    .maarto-stepper {
+        grid-template-columns: 1fr;
+        text-align: left;
+    }
+
+    .maarto-step-item {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        text-align: left;
+    }
+
+    .maarto-step-dot {
+        margin-bottom: 0;
+        flex-shrink: 0;
+    }
+}

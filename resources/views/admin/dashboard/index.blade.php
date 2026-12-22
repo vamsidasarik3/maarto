@@ -3,8 +3,16 @@
 @section('title', 'Dashboard')
 
 @section('content')
-    <x-admin.page-title title="Dashboard" subtitle="Overview of administrators, access control, customers, and system activity.">
+    <x-admin.page-title title="Dashboard" subtitle="Overview of administrators, catalog, bookings, customers, and system activity.">
         <x-slot:actions>
+            <form action="{{ route('admin.dashboard') }}" method="GET" class="d-inline-flex gap-1 align-items-center">
+                <select name="range" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="all" @selected(($range ?? 'all') === 'all')>All Time</option>
+                    <option value="7d" @selected(($range ?? 'all') === '7d')>Last 7 Days</option>
+                    <option value="30d" @selected(($range ?? 'all') === '30d')>Last 30 Days</option>
+                    <option value="90d" @selected(($range ?? 'all') === '90d')>Last 90 Days</option>
+                </select>
+            </form>
             @can('admin_users.create')
                 <a href="{{ route('admin.users.create') }}" class="btn btn-primary btn-sm">
                     <i class="fa-solid fa-user-plus me-1"></i>Add Administrator
@@ -67,6 +75,28 @@
         <div class="col-12 col-md-6 col-xl">
             <x-admin.stat-card label="Google Registered" :value="$stats['google_customers']" icon="fa-brands fa-google" color="primary"
                 :href="auth('admin')->user()->can('customers.view') ? route('admin.customers.index', ['auth_provider' => 'google']) : null" />
+        </div>
+    </div>
+
+    {{-- Catalog, Bookings & Revenue Cards --}}
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4 col-xl-2">
+            <x-admin.stat-card label="Categories" :value="$stats['total_categories']" icon="fa-layer-group" color="primary" />
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <x-admin.stat-card label="Services" :value="$stats['total_services']" icon="fa-screwdriver-wrench" color="info" />
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <x-admin.stat-card label="Active Products" :value="$stats['active_products']" icon="fa-box-open" color="success" />
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <x-admin.stat-card label="Service Bookings" :value="$stats['total_bookings']" icon="fa-calendar-check" color="warning" />
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <x-admin.stat-card label="Pending Bookings" :value="$stats['pending_bookings']" icon="fa-hourglass-half" color="danger" />
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <x-admin.stat-card label="Revenue" :value="'₹' . number_format($stats['total_revenue'], 0)" icon="fa-indian-rupee-sign" color="success" />
         </div>
     </div>
 

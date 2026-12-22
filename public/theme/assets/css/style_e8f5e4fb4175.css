@@ -1,0 +1,30 @@
+@media (max-width: 500px) {
+	.responsive #top.home #main {
+		padding-top: 0px !important;
+		margin-top: 116px !important;
+	}	
+}
+
+.page-id-4681 textarea {
+     background: #cecece !important;
+  height: 80px !important;
+}
+
+.page-id-4681 .get-your-quote-form-container {
+    padding-top: 70px !important;
+    padding-bottom: 70px !important;
+}
+
+.page-id-4703 p.home-new-cta:after {
+    content: 'A Whizz staff member will contact you within the next 30 minutes to discuss your cleaning requirements. Requests placed after 5pm AEST will be responded to ASAP the next morning.' !important;
+    color: #171919 !important;
+    visibility: visible;
+    text-align: left;
+    display: block !important;
+    margin-top: -50px !important;
+}
+.page-id-4703 p.home-new-cta
+{
+	visibility: hidden;
+}
+.w-webflow-badge{display: none !important}

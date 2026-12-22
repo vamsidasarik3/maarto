@@ -1,0 +1,69 @@
+Task ID,Module,Project Task,Scope / Deliverable,Priority,Duration (Days),Status,Notes / Risks
+T001,Project Setup & Architecture,"Kickoff, confirm scope and delivery assumptions","Confirm customer-facing web/app scope, admin scope, environments, roles, exclusions and acceptance process.",High,1,Not Started,
+T002,Project Setup & Architecture,Repository and environment setup,"Configure local/staging environments, deployment pipeline, environment variables and secrets handling.",High,1,Not Started,
+T003,Project Setup & Architecture,Database design and migrations,"Create core schema for users, catalog, orders, bookings, events, wallet, referrals, notifications and support.",High,2,Not Started,
+T004,Project Setup & Architecture,Application foundation and shared UI,"Set up routing, layouts, reusable components, validation, logging and error handling.",High,1,Not Started,
+T005,Authentication & Onboarding,Mobile registration with OTP,"Registration using mobile number, OTP generation, expiry, retry limits and verification.",High,1,Not Started,External access/credentials required; delay may affect 20-day delivery.
+T006,Authentication & Onboarding,"Login, logout and session handling","Login, secure sessions/tokens, auto-login, refresh and secure logout cleanup.",High,1,Not Started,
+T007,Authentication & Onboarding,Welcome/onboarding screens,Build onboarding screens and first-use guidance.,Medium,1,Not Started,
+T008,Authentication & Onboarding,Customer profile management,Create/edit basic personal details and contact information.,High,1,Not Started,
+T009,Product Discovery & Browsing,Admin-managed categories and subcategories,CRUD and hierarchy for categories/subcategories used by storefront.,High,1,Not Started,
+T010,Product Discovery & Browsing,Product listing and pagination,Category-based product listing with availability and key product data.,High,1,Not Started,
+T011,Product Discovery & Browsing,Search suggestions and autocomplete,"Search input, suggestions and matching products.",High,1,Not Started,
+T012,Product Discovery & Browsing,Filters and sorting,"Price, category, brand, ratings, availability; newest, low-high, popular, recommended.",High,1,Not Started,
+T013,Home Page Experience,Dynamic homepage sections,"Configurable banners, featured products, offers, trending/top-selling/recommended products.",High,1,Not Started,
+T014,Home Page Experience,Service categories and quick links,"Homepage service booking categories and shortcuts to offers, arrivals, products, services and events.",Medium,1,Not Started,
+T015,Product & Service Detail,Product detail page,"Images, descriptions, pricing, specifications, variants and stock/availability.",High,1,Not Started,
+T016,Product & Service Detail,Service detail page,"Description, pricing, booking requirements and add-ons.",High,1,Not Started,
+T017,Product & Service Detail,Ratings and reviews display,Show approved ratings/reviews on product and service detail pages.,Medium,1,Not Started,
+T018,Product & Service Detail,Add to cart / book service actions,Connect detail page actions to cart and service booking flow.,High,1,Not Started,
+T019,Events,Events landing page and categories,"Promotional banners and categories such as birthday, wedding, house party and private events.",Medium,1,Not Started,
+T020,Events,Acts and performer selection,List performers/acts and allow one or multiple selections.,High,1,Not Started,
+T021,Events,Event request form with map location,"Capture budget, preferred date/time, location and map-based selection.",High,1,Not Started,External access/credentials required; delay may affect 20-day delivery.
+T022,Events,Event request submission and confirmation,"Save request, show confirmation; Maarto team follows up by phone for availability, pricing and confirmation.",High,1,Not Started,
+T023,Cart & Checkout,Cart management,Add/update/remove products and quantities; persist cart.,High,1,Not Started,
+T024,Cart & Checkout,Price calculation,"Subtotal, taxes, delivery charges and final payable amount.",High,1,Not Started,
+T025,Cart & Checkout,Address and payment selection at checkout,Select saved address and available payment modes.,High,2,Not Started,
+T026,Cart & Checkout,"Coupons, referral benefits and wallet application","Validate eligible coupon, referral benefit and wallet balance rules.",High,1,Not Started,
+T027,Cart & Checkout,Payment gateway integration,Integrate chosen payment gateway and handle success/failure/callbacks.,High,2,Not Started,External access/credentials required; delay may affect 20-day delivery.
+T028,Cart & Checkout,Order confirmation and payment status,Confirmation screen and persisted payment/order state.,High,1,Not Started,
+T029,Location & Address Management,Current location detection,Use Google Maps APIs for current location detection.,Medium,1,Not Started,External access/credentials required; delay may affect 20-day delivery.
+T030,Location & Address Management,Address search and Places selection,Search/select addresses using Google Places API.,High,1,Not Started,External access/credentials required; delay may affect 20-day delivery.
+T031,Location & Address Management,Saved address CRUD,"Add, edit, delete and save multiple delivery/service addresses.",High,1,Not Started,
+T032,Location & Address Management,Address selection for order/booking,Select preferred address during product order and service booking.,High,1,Not Started,
+T033,"Orders, Bookings, Tracking & History",Separate order and booking sections,"Separate product orders, service bookings and event bookings in customer account.",High,1,Not Started,
+T034,"Orders, Bookings, Tracking & History",Order/booking detail and status,Show detail pages and status updates for each transaction type.,High,1,Not Started,
+T035,"Orders, Bookings, Tracking & History",Shiprocket shipment tracking,Integrate shipment status and expected delivery date.,High,2,Not Started,External access/credentials required; delay may affect 20-day delivery.
+T036,"Orders, Bookings, Tracking & History",Service booking lifecycle,"Booking confirmation, technician assignment, progress and completion statuses.",High,2,Not Started,
+T037,"Orders, Bookings, Tracking & History",Service OTP verification and additional parts approval,"OTP verification; capture extra parts/charges and customer approval record. Scope says verbal approval, clarify whether digital consent is also required.",High,1,Not Started,
+T038,"Orders, Bookings, Tracking & History",Technician direct payment and payment status,Support online payment and direct-to-technician payment; display collection/payment status.,High,1,Not Started,
+T039,"Orders, Bookings, Tracking & History",History and downloadable invoices,Detailed price summaries and downloadable invoices.,Medium,2,Not Started,
+T040,Engagement Features,Favourites for products and services,Add/remove and list favourites.,Medium,1,Not Started,
+T041,Engagement Features,Share details through WhatsApp/SMS,"Share product, service and event details through share links.",Medium,1,Not Started,
+T042,Engagement Features,Review submission and admin approval,Submit review after completion; admin moderation before public display.,High,1,Not Started,
+T043,Referral Programme,Referral tree and code/link generation,Generate unique referral codes/links and represent referral relationships.,High,2,Not Started,
+T044,Referral Programme,Referral registration/downline tracking,"Track registrations, downline members and counts.",High,2,Not Started,
+T045,Referral Programme,Commission eligibility and credit,"Credit commission after successful referred registration, based on configured rules.",High,2,Not Started,
+T046,Referral Programme,Referral earnings and transaction history,"Display earnings, commission details and history.",Medium,1,Not Started,
+T047,Payments & Wallet,Wallet ledger and balance,Maintain balances and ledger entries for credits/debits/refunds/referrals.,High,1,Not Started,
+T048,Payments & Wallet,Wallet credits and checkout usage,Credit eligible refunds/referrals and allow wallet use subject to rules.,High,2,Not Started,
+T049,Payments & Wallet,Payment and refund status,Show payment transaction and refund statuses.,High,1,Not Started,
+T050,Notifications & Support,Push/SMS notification framework,Configure push/SMS providers and notification templates/preferences.,High,1,Not Started,External access/credentials required; delay may affect 20-day delivery.
+T051,Notifications & Support,Order/shipment/service/event notifications,"Send notifications for order, payment, shipment, delivery, service and event updates.",High,1,Not Started,
+T052,Notifications & Support,Offers/referral/wallet notifications,"Notify for promotions, referral earnings and wallet transactions.",Medium,1,Not Started,
+T053,Notifications & Support,Ticket-based support,"Create, track and update customer complaints/queries.",High,1,Not Started,
+T054,Notifications & Support,In-app support communication,Conversation/thread view and issue tracking for customer support.,Medium,2,Not Started,
+T055,Settings & Privacy,Profile and account settings,"Manage personal details, contact information and account preferences.",Medium,1,Not Started,
+T056,Settings & Privacy,Notification preferences,Allow customers to manage notification preferences.,Medium,1,Not Started,
+T057,Settings & Privacy,Policy pages,"Display Privacy Policy, Terms & Conditions and Refund Policy content supplied/approved by client.",High,1,Not Started,
+T058,AI Voice Communication (Additional Scope),Confirm voice AI use cases and call ownership,"Define inbound/outbound calls, customer/technician/admin roles, triggers, languages, consent, escalation and human handoff. Not in attached scope; added at client request.",Critical,1,Not Started,"Additional requirement; not listed in supplied 4-page scope. Confirm budget, provider, call types and language before build."
+T059,AI Voice Communication (Additional Scope),Select voice AI provider and architecture,"Choose provider, telephony number, speech-to-text/text-to-speech, LLM, webhook and recording/transcript policy.",Critical,1,Not Started,"Additional requirement; not listed in supplied 4-page scope. Confirm budget, provider, call types and language before build."
+T060,AI Voice Communication (Additional Scope),Voice assistant conversation flows,"Design intents and scripts for booking status, service updates, FAQs and support triage; define safe fallback.",High,2,Not Started,"Additional requirement; not listed in supplied 4-page scope. Confirm budget, provider, call types and language before build."
+T061,AI Voice Communication (Additional Scope),Voice integration and webhook handling,"Connect telephony/voice provider, call events, secure webhooks and conversation state.",Critical,3,Not Started,"Additional requirement; not listed in supplied 4-page scope. Confirm budget, provider, call types and language before build."
+T062,AI Voice Communication (Additional Scope),Context/data integration,Read permitted order/booking/customer context; authenticate callers and avoid exposing sensitive data.,Critical,2,Not Started,"Additional requirement; not listed in supplied 4-page scope. Confirm budget, provider, call types and language before build."
+T063,AI Voice Communication (Additional Scope),Human handoff and call outcomes,"Transfer/escalate to Maarto team; store outcome, summary and follow-up status.",High,1,Not Started,"Additional requirement; not listed in supplied 4-page scope. Confirm budget, provider, call types and language before build."
+T064,AI Voice Communication (Additional Scope),"Voice QA, consent and failure testing","Test accents/languages, noise, latency, interruptions, opt-out, consent, fallback and failed calls.",Critical,2,Not Started,"Additional requirement; not listed in supplied 4-page scope. Confirm budget, provider, call types and language before build."
+T065,Release,End-to-end integration testing,"Test core journeys across auth, browse, cart, checkout, orders, services, events, wallet and referrals.",Critical,2,Not Started,
+T066,Release,Security and regression testing,"Validate authorization, OTP abuse controls, payment callbacks, input validation and regression fixes.",Critical,2,Not Started,
+T067,Release,Client Submission and defect fixes,"Run client acceptance testing, record defects and fix release-blocking issues.",Critical,1,Not Started,
+T068,"QA, UAT & Release",Production deployment and handover,"Production configuration, smoke tests, backup/rollback plan, credentials handover and basic documentation.",Critical,1,Not Started,

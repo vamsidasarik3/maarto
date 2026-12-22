@@ -133,6 +133,96 @@
                     </div>
                 </div>
             </div>
+
+            {{-- Commerce Pricing & Delivery --}}
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header"><i class="fa-solid fa-truck-fast me-2 text-success"></i>Commerce Pricing &amp; Delivery Rules</div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-12 col-md-3">
+                                <label for="default_tax_rate" class="form-label fw-medium">Default GST / Tax (%)</label>
+                                <input type="number" step="0.01" min="0" max="50" name="default_tax_rate" id="default_tax_rate"
+                                       value="{{ $val('default_tax_rate', '18.00') }}" class="form-control" @disabled(! $canEdit)>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <label for="default_delivery_charge" class="form-label fw-medium">Default Delivery Charge (₹)</label>
+                                <input type="number" step="0.01" min="0" name="default_delivery_charge" id="default_delivery_charge"
+                                       value="{{ $val('default_delivery_charge', '49.00') }}" class="form-control" @disabled(! $canEdit)>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <label for="free_delivery_threshold" class="form-label fw-medium">Free Delivery Above (₹)</label>
+                                <input type="number" step="0.01" min="0" name="free_delivery_threshold" id="free_delivery_threshold"
+                                       value="{{ $val('free_delivery_threshold', '999.00') }}" class="form-control" @disabled(! $canEdit)>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <label for="other_charges" class="form-label fw-medium">Other / Handling Charges (₹)</label>
+                                <input type="number" step="0.01" min="0" name="other_charges" id="other_charges"
+                                       value="{{ $val('other_charges', '0.00') }}" class="form-control" @disabled(! $canEdit)>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label for="delivery_mode" class="form-label fw-medium">Delivery Rule Mode</label>
+                                <select name="delivery_mode" id="delivery_mode" class="form-select" @disabled(! $canEdit)>
+                                    <option value="flat_or_threshold" @selected($val('delivery_mode', 'flat_or_threshold') === 'flat_or_threshold')>Flat or Free Above Threshold</option>
+                                    <option value="flat" @selected($val('delivery_mode') === 'flat')>Always Flat Delivery Charge</option>
+                                    <option value="free" @selected($val('delivery_mode') === 'free')>Always Free Delivery</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-8">
+                                <label for="pincode_delivery_rules" class="form-label fw-medium">PIN-Code Delivery Overrides (JSON)</label>
+                                <input type="text" name="pincode_delivery_rules" id="pincode_delivery_rules"
+                                       value="{{ $val('pincode_delivery_rules', '{}') }}" class="form-control font-monospace small"
+                                       placeholder='{"500033": 25, "560001": 60}' @disabled(! $canEdit)>
+                                <div class="form-text">Optional JSON map of PIN code to delivery charge in rupees.</div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+                        <h3 class="h6 fw-bold mb-3">Payment Methods &amp; Checkout Referral Benefits</h3>
+                        <div class="row g-3">
+                            <div class="col-12 col-md-4">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" name="payment_cod_enabled" id="payment_cod_enabled" value="1" @checked((string) $val('payment_cod_enabled', '1') === '1') @disabled(! $canEdit)>
+                                    <label class="form-check-label fw-medium" for="payment_cod_enabled">Enable Cash on Delivery</label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" name="payment_wallet_enabled" id="payment_wallet_enabled" value="1" @checked((string) $val('payment_wallet_enabled', '1') === '1') @disabled(! $canEdit)>
+                                    <label class="form-check-label fw-medium" for="payment_wallet_enabled">Enable Maarto Wallet Payments</label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" name="payment_razorpay_enabled" id="payment_razorpay_enabled" value="1" @checked((string) $val('payment_razorpay_enabled', '0') === '1') @disabled(! $canEdit)>
+                                    <label class="form-check-label fw-medium" for="payment_razorpay_enabled">Enable Razorpay Gateway (future phase)</label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <div class="form-check form-switch mt-2">
+                                    <input class="form-check-input" type="checkbox" role="switch" name="referral_checkout_benefit_enabled" id="referral_checkout_benefit_enabled" value="1" @checked((string) $val('referral_checkout_benefit_enabled', '1') === '1') @disabled(! $canEdit)>
+                                    <label class="form-check-label fw-medium" for="referral_checkout_benefit_enabled">Checkout Referral Benefit</label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <label class="form-label fw-medium">Benefit Type</label>
+                                <select name="referral_checkout_discount_type" class="form-select" @disabled(! $canEdit)>
+                                    <option value="fixed" @selected($val('referral_checkout_discount_type', 'fixed') === 'fixed')>Fixed (₹)</option>
+                                    <option value="percent" @selected($val('referral_checkout_discount_type') === 'percent')>Percent (%)</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <label class="form-label fw-medium">Benefit Value</label>
+                                <input type="number" step="0.01" min="0" name="referral_checkout_discount_value" value="{{ $val('referral_checkout_discount_value', '50.00') }}" class="form-control" @disabled(! $canEdit)>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <label class="form-label fw-medium">Min Order for Referral (₹)</label>
+                                <input type="number" step="0.01" min="0" name="referral_checkout_min_order" value="{{ $val('referral_checkout_min_order', '300.00') }}" class="form-control" @disabled(! $canEdit)>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         @can('settings.edit')

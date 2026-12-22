@@ -53,8 +53,12 @@ class LoginController extends Controller
         if ($user && ! $user->hasPassword()) {
             RateLimiter::hit($throttleKey, 60);
 
+            $message = $user->auth_provider === 'otp'
+                ? 'This account uses Mobile OTP Sign-In. Please sign in with OTP or use Forgot Password to set a password.'
+                : 'This account uses Google Sign-In. Please click "Continue with Google" below.';
+
             throw ValidationException::withMessages([
-                'email' => 'This account uses Google Sign-In. Please click "Continue with Google" below.',
+                'email' => $message,
             ]);
         }
 
@@ -76,6 +80,7 @@ class LoginController extends Controller
 
         /** @var User $authenticated */
         $authenticated = Auth::guard('web')->user();
+        app(\App\Services\Commerce\CartService::class)->mergeGuestCart($request, $authenticated);
         $authenticated->forceFill([
             'last_login_at' => now(),
             'last_login_ip' => $request->ip(),

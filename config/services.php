@@ -41,4 +41,28 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
 
+    'google_maps' => [
+        'api_key' => env('GOOGLE_MAPS_API_KEY'),
+        'map_id' => env('GOOGLE_MAPS_MAP_ID'),
+    ],
+
+    'sms' => [
+        'driver' => env('SMS_DRIVER', 'log'),
+        'demo_otp_enabled' => (bool) env('SMS_DEMO_OTP_ENABLED', false),
+        'demo_otp_code' => env('SMS_DEMO_OTP_CODE', '1234'),
+    ],
+
+    'razorpay' => [
+        'key_id' => env('RAZORPAY_KEY_ID', ''),
+        'key_secret' => env('RAZORPAY_KEY_SECRET', ''),
+        'webhook_secret' => env('RAZORPAY_WEBHOOK_SECRET', ''),
+        'mode' => env('RAZORPAY_MODE', 'test'),
+    ],
+
+    'shiprocket' => [
+        'email' => env('SHIPROCKET_EMAIL', ''),
+        'password' => env('SHIPROCKET_PASSWORD', ''),
+        'base_url' => env('SHIPROCKET_BASE_URL', 'https://apiv2.shiprocket.in/v1/external'),
+    ],
+
 ];

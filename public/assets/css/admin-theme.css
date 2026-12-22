@@ -11,19 +11,35 @@
 
 :root,
 [data-theme="light"] {
+    /* Whizz-Inspired Maarto Design Tokens */
+    --maarto-primary: #1a87a4;
+    --maarto-secondary: #6dc9df;
+    --maarto-cta: #47bbd0;
+    --maarto-ice: #cbf7ff;
+    --maarto-dark: #0f2b30;
+    --maarto-footer-bg: #040f1a;
+    --maarto-background: #f9fbfb;
+    --maarto-surface: #ffffff;
+    --maarto-heading-font: 'Manrope', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --maarto-body-font: 'Roboto', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --maarto-container-width: 1140px;
+    --maarto-section-spacing: 5rem;
+    --maarto-card-radius: 20px;
+    --maarto-pill-radius: 50px;
+
     /* Brand Colors */
-    --primary-color: #2563eb;
-    --primary-hover: #1d4ed8;
-    --primary-soft-bg: #dbeafe;
-    --primary-soft-text: #1e40af;
+    --primary-color: var(--maarto-primary);
+    --primary-hover: #146d85;
+    --primary-soft-bg: var(--maarto-ice);
+    --primary-soft-text: var(--maarto-dark);
 
-    --secondary-color: #64748b;
-    --secondary-hover: #475569;
-    --secondary-soft-bg: #f1f5f9;
-    --secondary-soft-text: #475569;
+    --secondary-color: #6e889a;
+    --secondary-hover: #4e6677;
+    --secondary-soft-bg: #eef4f6;
+    --secondary-soft-text: #4e6677;
 
-    --accent-color: #0ea5e9;
-    --accent-soft-bg: rgba(14, 165, 233, 0.12);
+    --accent-color: var(--maarto-secondary);
+    --accent-soft-bg: rgba(109, 201, 223, 0.16);
 
     /* Semantic Colors */
     --success-color: #16a34a;
@@ -38,71 +54,72 @@
     --warning-soft-bg: #fef3c7;
     --warning-soft-text: #92400e;
 
-    --info-color: #0284c7;
-    --info-soft-bg: #e0f2fe;
-    --info-soft-text: #075985;
+    --info-color: #1a87a4;
+    --info-soft-bg: #cbf7ff;
+    --info-soft-text: #0f2b30;
 
     /* Layout Surfaces */
-    --sidebar-bg: #0f172a;
-    --sidebar-hover-bg: #1e293b;
+    --sidebar-bg: #0f2b30;
+    --sidebar-hover-bg: #173c43;
     --sidebar-active-bg: var(--primary-color);
-    --sidebar-text: #cbd5e1;
+    --sidebar-text: #cfe2e6;
     --sidebar-text-active: #ffffff;
-    --sidebar-heading: #64748b;
+    --sidebar-heading: #7ea3aa;
     --sidebar-border: rgba(255, 255, 255, 0.08);
     --sidebar-width: 260px;
     --sidebar-collapsed-width: 72px;
 
     --header-bg: #ffffff;
-    --header-text: #0f172a;
-    --header-icon-color: #475569;
-    --header-icon-hover-bg: #f1f5f9;
-    --header-height: 64px;
+    --header-text: #0f2b30;
+    --header-icon-color: #4e6677;
+    --header-icon-hover-bg: #eef4f6;
+    --header-height: 68px;
 
     --footer-bg: #ffffff;
-    --page-bg: #f1f5f9;
-    --page-bg-subtle: #f8fafc;
-    --card-bg: #ffffff;
+    --page-bg: var(--maarto-background);
+    --page-bg-subtle: #ffffff;
+    --card-bg: var(--maarto-surface);
     --card-header-bg: transparent;
-    --surface-hover: #f8fafc;
+    --surface-hover: #f4fafb;
     --input-bg: #ffffff;
-    --input-muted-bg: #f8fafc;
-    --table-head-bg: #f8fafc;
-    --table-row-border: #f1f5f9;
-    --backdrop-bg: rgba(15, 23, 42, 0.5);
+    --input-muted-bg: #f9fbfb;
+    --table-head-bg: #f4fafb;
+    --table-row-border: #eaf1f3;
+    --backdrop-bg: rgba(15, 43, 48, 0.5);
 
     /* Typography */
-    --font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-size-base: 0.925rem;
+    --font-family-base: var(--maarto-body-font);
+    --font-family-heading: var(--maarto-heading-font);
+    --font-size-base: 0.95rem;
     --font-size-sm: 0.875rem;
     --font-size-xs: 0.8125rem;
     --font-size-2xs: 0.72rem;
-    --text-color: #0f172a;
-    --text-strong: #1e293b;
-    --muted-color: #64748b;
-    --heading-color: #0f172a;
+    --text-color: #222222;
+    --text-strong: #0f2b30;
+    --muted-color: #6e889a;
+    --heading-color: #0f2b30;
 
     /* Borders, Radii & Shadows */
-    --border-color: #e2e8f0;
-    --border-subtle: #eef2f6;
-    --border-radius: 12px;
-    --border-radius-sm: 8px;
-    --border-radius-lg: 14px;
-    --border-radius-pill: 999px;
+    --border-color: #dce7ea;
+    --border-subtle: #eaf1f3;
+    --border-radius: 14px;
+    --border-radius-sm: 10px;
+    --border-radius-lg: 20px;
+    --border-radius-pill: 50px;
 
-    --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
-    --card-hover-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
-    --toast-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.16);
-    --auth-card-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.25);
-    --landing-card-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
-    --focus-ring-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    --card-shadow: 14px 14px 40px rgba(118, 126, 173, 0.08);
+    --card-hover-shadow: 1px 1px 60px -8px rgba(161, 179, 183, 0.56);
+    --toast-shadow: 0 12px 28px -4px rgba(15, 43, 48, 0.18);
+    --auth-card-shadow: 14px 14px 50px rgba(15, 43, 48, 0.14);
+    --landing-card-shadow: 14px 14px 40px rgba(118, 126, 173, 0.12);
+    --focus-ring-shadow: 0 0 0 3px rgba(26, 135, 164, 0.18);
 
     /* Sidebar Profile Surface */
-    --sidebar-profile-bg: rgba(255, 255, 255, 0.05);
-    --sidebar-profile-hover: rgba(255, 255, 255, 0.09);
+    --sidebar-profile-bg: rgba(255, 255, 255, 0.06);
+    --sidebar-profile-hover: rgba(255, 255, 255, 0.11);
 
     /* Form Controls */
-    --input-height: 40px;
+    --input-height: 44px;
 
     /* Buttons */
     --btn-radius: var(--border-radius-sm);
@@ -111,19 +128,19 @@
     --btn-primary-text: #ffffff;
 
     /* Avatar */
-    --avatar-bg: #e2e8f0;
-    --avatar-text: #1e293b;
+    --avatar-bg: #cbf7ff;
+    --avatar-text: #0f2b30;
 
     /* Charts */
-    --chart-primary: var(--primary-color);
-    --chart-accent: var(--accent-color);
-    --chart-accent-bg: var(--accent-soft-bg);
+    --chart-primary: #1a87a4;
+    --chart-accent: #6dc9df;
+    --chart-accent-bg: rgba(109, 201, 223, 0.18);
     --chart-success: var(--success-color);
     --chart-danger: var(--danger-color);
-    --chart-activity: #4f46e5;
-    --chart-activity-bg: rgba(79, 70, 229, 0.1);
-    --chart-grid: rgba(100, 116, 139, 0.14);
-    --chart-tick: #64748b;
+    --chart-activity: #0f2b30;
+    --chart-activity-bg: rgba(15, 43, 48, 0.1);
+    --chart-grid: rgba(110, 136, 154, 0.16);
+    --chart-tick: #6e889a;
 
     /* Bootstrap 5 Variable Bridge */
     --bs-primary: var(--primary-color);

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Maarto placeholder">
+  <rect width="400" height="300" fill="#F3F7F6"/>
+  <rect x="145" y="95" width="110" height="110" rx="20" fill="#0F5F57" opacity="0.12"/>
+  <path d="M175 168l22-28 18 22 14-18 26 24H175z" fill="#0F5F57" opacity="0.55"/>
+  <circle cx="186" cy="126" r="10" fill="#F8CF45"/>
+</svg>

@@ -1,66 +1,67 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ config('theme.default', 'light') }}" data-themes="{{ implode(',', array_keys(config('theme.available', ['light' => 'Light']))) }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Dashboard') &mdash; {{ config('app.name', 'Maarto') }}</title>
-    <link rel="stylesheet" href="{{ asset('assets/plugins/bootstrap/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/plugins/fontawesome/css/all.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/admin-theme.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}">
-</head>
-<body>
-    @php $customer = auth('web')->user(); @endphp
+@extends('layouts.public')
 
-    <nav class="navbar navbar-expand-md admin-header px-3 px-md-4">
-        <div class="container">
-            <a href="{{ route('dashboard') }}" class="auth-brand fs-5">
-                <span class="auth-brand-badge"><i class="fa-solid fa-store"></i></span>
-                <span>{{ config('app.name', 'Maarto') }}</span>
-            </a>
-
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#customerNav" aria-controls="customerNav" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-
-            <div class="collapse navbar-collapse justify-content-end" id="customerNav">
-                <ul class="navbar-nav align-items-md-center gap-2 mt-2 mt-md-0">
-                    <li class="nav-item">
-                        <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'fw-semibold text-primary' : '' }}">
-                            <i class="fa-solid fa-house me-1"></i>Dashboard
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('profile.edit') }}" class="nav-link {{ request()->routeIs('profile.*') ? 'fw-semibold text-primary' : '' }}">
-                            <i class="fa-regular fa-user me-1"></i>Profile
-                        </a>
-                    </li>
-                    <li class="nav-item ms-md-2">
-                        <form action="{{ route('logout') }}" method="POST" class="d-inline">
-                            @csrf
-                            <button type="submit" class="btn btn-outline-danger btn-sm">
-                                <i class="fa-solid fa-right-from-bracket me-1"></i>Sign Out
-                            </button>
-                        </form>
-                    </li>
-                </ul>
+@section('content')
+<section class="maarto-portal-section">
+    <div class="container maarto-container">
+        {{-- Mobile collapsible menu bar --}}
+        <div class="d-lg-none mb-3">
+            <div class="d-flex justify-content-between align-items-center bg-white rounded-4 p-3 border shadow-sm">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                    <span class="maarto-stat-icon" style="width: 36px; height: 36px;">
+                        <i class="fa-regular fa-user"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="fw-bold small text-truncate">@yield('title', 'Customer Account')</div>
+                        <div class="small text-muted text-truncate">{{ auth('web')->user()?->name }}</div>
+                    </div>
+                </div>
+                <button class="btn btn-brand-teal btn-pill-sm" type="button" data-bs-toggle="collapse" data-bs-target="#mobileAccountMenu" aria-expanded="false" aria-controls="mobileAccountMenu">
+                    <i class="fa-solid fa-bars me-1"></i>Account Menu
+                </button>
+            </div>
+            <div class="collapse mt-2" id="mobileAccountMenu">
+                @include('customer.partials.sidebar')
             </div>
         </div>
-    </nav>
 
-    <main class="container py-4">
-        @include('admin.partials.flash-messages')
-        @yield('content')
-    </main>
+        <div class="row g-4 align-items-start">
+            <aside class="d-none d-lg-block col-lg-3">
+                @include('customer.partials.sidebar')
+            </aside>
 
-    <footer class="admin-footer text-center mt-auto">
-        &copy; {{ date('Y') }} <strong>{{ config('app.name', 'Maarto') }}</strong>. All rights reserved.
-    </footer>
+            <div class="col-12 col-lg-9">
+                @include('admin.partials.flash-messages')
+                @yield('portal_content')
+            </div>
+        </div>
+    </div>
+</section>
+@endsection
 
-    <script src="{{ asset('assets/plugins/jquery/jquery.min.js') }}"></script>
-    <script src="{{ asset('assets/plugins/bootstrap/bootstrap.bundle.min.js') }}"></script>
-    <script src="{{ asset('assets/js/admin.js') }}"></script>
-    @stack('scripts')
-</body>
-</html>
+@push('scripts')
+<script>
+$(function () {
+    $(document).on('click', '.maarto-copy-btn', function () {
+        var $btn = $(this);
+        var text = $btn.attr('data-copy-text') || '';
+        if (!text) return;
+
+        var showFeedback = function () {
+            var orig = $btn.data('orig-html') || $btn.html();
+            $btn.data('orig-html', orig);
+            $btn.html('<i class="fa-solid fa-check me-1"></i>Copied!');
+            setTimeout(function () { $btn.html(orig); }, 1600);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(showFeedback);
+        } else {
+            var $tmp = $('<textarea>').val(text).appendTo('body').select();
+            document.execCommand('copy');
+            $tmp.remove();
+            showFeedback();
+        }
+    });
+});
+</script>
+@endpush

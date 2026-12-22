@@ -192,4 +192,67 @@ $(function () {
             $submitBtn.prepend('<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>');
         }
     });
+
+    // Subtle reveal animation for public sections (respects prefers-reduced-motion)
+    const revealEls = document.querySelectorAll('.reveal-fade');
+    if (revealEls.length) {
+        if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const obs = new IntersectionObserver((entries, observer) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+            revealEls.forEach((el) => obs.observe(el));
+        } else {
+            revealEls.forEach((el) => el.classList.add('is-visible'));
+        }
+    }
+
+    // Global Search Autocomplete (public navbar)
+    const $searchInput = $('#globalSearchInput');
+    const $searchMenu = $('#globalSearchResults');
+    if ($searchInput.length && $searchMenu.length) {
+        let searchTimer = null;
+        $searchInput.on('input', function () {
+            clearTimeout(searchTimer);
+            const q = $(this).val().trim();
+            if (q.length < 2) {
+                $searchMenu.removeClass('show').empty();
+                return;
+            }
+            const url = $searchInput.data('autocomplete-url');
+            searchTimer = setTimeout(function () {
+                $.getJSON(url, { q: q }).done(function (data) {
+                    $searchMenu.empty();
+                    const results = (data && data.results) || [];
+                    if (!results.length) {
+                        $searchMenu.append('<div class="dropdown-item-text small text-muted">No matching results.</div>');
+                    } else {
+                        results.forEach(function (item) {
+                            const $link = $('<a class="dropdown-item d-flex justify-content-between align-items-center small"></a>')
+                                .attr('href', item.url);
+                            const $left = $('<span></span>')
+                                .append($('<span class="badge badge-soft-primary me-2"></span>').text(item.type))
+                                .append($('<span class="fw-medium"></span>').text(item.label));
+                            $link.append($left);
+                            if (item.meta) {
+                                $link.append($('<span class="text-muted ms-2"></span>').text(item.meta));
+                            }
+                            $searchMenu.append($link);
+                        });
+                    }
+                    $searchMenu.addClass('show');
+                });
+            }, 250);
+        });
+
+        $(document).on('click', function (e) {
+            if (!$(e.target).closest('#globalSearchInput, #globalSearchResults').length) {
+                $searchMenu.removeClass('show');
+            }
+        });
+    }
 });

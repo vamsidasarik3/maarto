@@ -1,30 +1,29 @@
 @extends('layouts.customer-auth')
 
 @section('title', 'Verify Email')
-@section('subtitle', 'Verify your email address to continue')
+@section('auth_icon', 'fa-envelope-open-text')
+@section('heading', 'Verify Your Email')
+@section('subtitle', 'One quick confirmation before accessing your dashboard')
 
-@section('content')
+@section('auth_content')
     <div class="text-center mb-4">
-        <span class="stat-icon bg-primary-subtle text-primary mx-auto mb-3">
-            <i class="fa-regular fa-envelope-open"></i>
-        </span>
         <p class="small text-muted mb-0">
-            Thanks for signing up! Before getting started, please verify your email address
-            by clicking the link we sent to <strong>{{ auth('web')->user()?->email }}</strong>.
+            Thanks for signing up! Please verify your email address by clicking the link we sent to
+            <strong class="text-dark">{{ auth('web')->user()?->email }}</strong>.
         </p>
     </div>
 
     <div class="d-grid gap-2">
-        <form action="{{ route('verification.send') }}" method="POST">
+        <form action="{{ route('verification.send') }}" method="POST" class="maarto-auth-form">
             @csrf
-            <button type="submit" class="btn btn-primary w-100">
+            <button type="submit" class="btn btn-main-yellow btn-pill w-100" data-loading-text="Sending email...">
                 <i class="fa-solid fa-paper-plane me-2"></i>Resend Verification Email
             </button>
         </form>
 
         <form action="{{ route('logout') }}" method="POST">
             @csrf
-            <button type="submit" class="btn btn-light border w-100">
+            <button type="submit" class="btn maarto-btn-social w-100">
                 <i class="fa-solid fa-right-from-bracket me-1"></i>Sign Out
             </button>
         </form>

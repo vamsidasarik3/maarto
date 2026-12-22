@@ -41,6 +41,10 @@ return [
 
     'debug' => (bool) env('APP_DEBUG', false),
 
+    'demo_mode' => (bool) env('MAARTO_DEMO_MODE', false),
+    'demo_customer_email' => env('MAARTO_DEMO_EMAIL', ''),
+    'demo_customer_password' => env('MAARTO_DEMO_PASSWORD', ''),
+
     /*
     |--------------------------------------------------------------------------
     | Application URL

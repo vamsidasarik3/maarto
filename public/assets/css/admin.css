@@ -13,6 +13,25 @@ body {
     background-color: var(--page-bg);
     color: var(--text-color);
     font-size: var(--font-size-base);
+    scroll-behavior: smooth;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6,
+.sidebar-brand,
+.auth-brand {
+    font-family: var(--font-family-heading, var(--font-family-base));
+    letter-spacing: -0.02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html, body {
+        scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
 }
 
 /* ==========================================================================

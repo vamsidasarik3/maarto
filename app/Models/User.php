@@ -4,10 +4,12 @@ namespace App\Models;
 
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -19,6 +21,15 @@ class User extends Authenticatable implements MustVerifyEmail
         'email',
         'google_id',
         'phone',
+        'phone_verified_at',
+        'date_of_birth',
+        'gender',
+        'default_city',
+        'referral_code',
+        'referred_by',
+        'referral_registered_at',
+        'onboarding_completed_at',
+        'notification_preferences',
         'password',
         'profile_image',
         'avatar',
@@ -38,6 +49,11 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
+            'referral_registered_at' => 'datetime',
+            'date_of_birth' => 'date',
+            'onboarding_completed_at' => 'datetime',
+            'notification_preferences' => 'array',
             'last_login_at' => 'datetime',
             'password' => 'hashed',
         ];
@@ -51,6 +67,104 @@ class User extends Authenticatable implements MustVerifyEmail
     public function hasPassword(): bool
     {
         return ! empty($this->password);
+    }
+
+    public function hasVerifiedPhone(): bool
+    {
+        return $this->phone_verified_at !== null;
+    }
+
+    public function needsOnboarding(): bool
+    {
+        return $this->onboarding_completed_at === null;
+    }
+
+    public function addresses(): HasMany
+    {
+        return $this->hasMany(CustomerAddress::class)->orderByDesc('is_default')->latest();
+    }
+
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(ServiceBooking::class)->latest();
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class)->latest();
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->latest();
+    }
+
+    public function events(): HasMany
+    {
+        return $this->hasMany(CustomerEvent::class)->latest();
+    }
+
+    public function eventRequests(): HasMany
+    {
+        return $this->hasMany(EventRequest::class)->latest();
+    }
+
+    public function walletTransactions(): HasMany
+    {
+        return $this->hasMany(WalletTransaction::class)->latest();
+    }
+
+    public function referrals(): HasMany
+    {
+        return $this->hasMany(Referral::class, 'referrer_id')->latest();
+    }
+
+    public function referrer()
+    {
+        return $this->belongsTo(User::class, 'referred_by');
+    }
+
+    public function directReferralRelationships(): HasMany
+    {
+        return $this->hasMany(ReferralRelationship::class, 'referrer_user_id')->latest('created_at');
+    }
+
+    public function referralCommissions(): HasMany
+    {
+        return $this->hasMany(ReferralCommission::class, 'beneficiary_user_id')->latest();
+    }
+
+    public function downlineTree(): HasMany
+    {
+        return $this->hasMany(ReferralTree::class, 'ancestor_id');
+    }
+
+    public function favourites(): HasMany
+    {
+        return $this->hasMany(CustomerFavourite::class)->latest();
+    }
+
+    public function supportTickets(): HasMany
+    {
+        return $this->hasMany(SupportTicket::class)->latest();
+    }
+
+    public function ensureReferralCode(): string
+    {
+        return app(\App\Services\ReferralService::class)->generateUniqueCodeForUser($this);
+    }
+
+    public function walletBalance(): float
+    {
+        $credits = (float) $this->walletTransactions()->where('type', 'credit')->where('status', 'completed')->sum('amount');
+        $debits = (float) $this->walletTransactions()->where('type', 'debit')->whereIn('status', ['completed', 'reserved'])->sum('amount');
+
+        return max(0.0, $credits - $debits);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
     }
 
     public function getAvatarUrlAttribute(): string

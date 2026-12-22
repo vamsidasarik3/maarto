@@ -108,11 +108,11 @@ class AdminRbacTest extends TestCase
     public function test_super_admin_can_create_custom_permission(): void
     {
         $this->actingAs($this->superAdmin, 'admin')
-            ->post(route('admin.permissions.store'), ['name' => 'bookings.view'])
+            ->post(route('admin.permissions.store'), ['name' => 'reports.custom_export'])
             ->assertRedirect(route('admin.permissions.index'));
 
         $this->assertDatabaseHas('permissions', [
-            'name' => 'bookings.view',
+            'name' => 'reports.custom_export',
             'guard_name' => 'admin',
         ]);
     }

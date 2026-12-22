@@ -11,149 +11,151 @@
 
 :root,
 [data-theme="light"] {
-    /* Whizz-Inspired Maarto Design Tokens */
-    --maarto-primary: #1a87a4;
-    --maarto-secondary: #6dc9df;
-    --maarto-cta: #47bbd0;
-    --maarto-ice: #cbf7ff;
-    --maarto-dark: #0f2b30;
-    --maarto-footer-bg: #040f1a;
-    --maarto-background: #f9fbfb;
-    --maarto-surface: #ffffff;
-    --maarto-heading-font: 'Manrope', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --maarto-body-font: 'Roboto', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --maarto-container-width: 1140px;
-    --maarto-section-spacing: 5rem;
-    --maarto-card-radius: 20px;
-    --maarto-pill-radius: 50px;
+    /* Official Maarto Brand Identity Tokens */
+    --maarto-primary: var(--maarto-orange, #FE760E);
+    --maarto-secondary: var(--maarto-green, #0EA019);
+    --maarto-cta: var(--maarto-orange, #FE760E);
+    --maarto-ice: var(--maarto-orange-soft, rgba(254, 118, 14, 0.10));
+    --maarto-dark: var(--maarto-text, #242424);
+    --maarto-footer-bg: var(--maarto-muted-bg, #F1F2F4);
+    --maarto-background: var(--maarto-page-bg, #F7F8FA);
+    --maarto-surface: #FFFFFF;
+    --maarto-heading-font: var(--maarto-font-sans, 'Nunito Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    --maarto-body-font: var(--maarto-font-sans, 'Nunito Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    --maarto-container-width: 1180px;
+    --maarto-section-spacing: 4.5rem;
+    --maarto-card-radius: 14px;
+    --maarto-pill-radius: 8px;
 
     /* Brand Colors */
-    --primary-color: var(--maarto-primary);
-    --primary-hover: #146d85;
-    --primary-soft-bg: var(--maarto-ice);
-    --primary-soft-text: var(--maarto-dark);
+    --primary-color: #FE760E;
+    --primary-hover: #E56506;
+    --primary-soft-bg: rgba(254, 118, 14, 0.10);
+    --primary-soft-text: #CC5804;
 
-    --secondary-color: #6e889a;
-    --secondary-hover: #4e6677;
-    --secondary-soft-bg: #eef4f6;
-    --secondary-soft-text: #4e6677;
+    --secondary-color: #737373;
+    --secondary-hover: #525252;
+    --secondary-soft-bg: #F1F2F4;
+    --secondary-soft-text: #525252;
 
-    --accent-color: var(--maarto-secondary);
-    --accent-soft-bg: rgba(109, 201, 223, 0.16);
+    --accent-color: #0EA019;
+    --accent-soft-bg: rgba(14, 160, 25, 0.10);
 
     /* Semantic Colors */
-    --success-color: #16a34a;
-    --success-soft-bg: #dcfce7;
-    --success-soft-text: #166534;
+    --success-color: #0EA019;
+    --success-soft-bg: rgba(14, 160, 25, 0.10);
+    --success-soft-text: #0B8514;
 
-    --danger-color: #dc2626;
-    --danger-soft-bg: #fee2e2;
-    --danger-soft-text: #991b1b;
+    --danger-color: #DC2626;
+    --danger-soft-bg: #FEE2E2;
+    --danger-soft-text: #991B1B;
 
-    --warning-color: #d97706;
-    --warning-soft-bg: #fef3c7;
-    --warning-soft-text: #92400e;
+    --warning-color: #D97706;
+    --warning-soft-bg: #FEF3C7;
+    --warning-soft-text: #92400E;
 
-    --info-color: #1a87a4;
-    --info-soft-bg: #cbf7ff;
-    --info-soft-text: #0f2b30;
+    --info-color: #FE760E;
+    --info-soft-bg: rgba(254, 118, 14, 0.10);
+    --info-soft-text: #CC5804;
 
-    /* Layout Surfaces */
-    --sidebar-bg: #0f2b30;
-    --sidebar-hover-bg: #173c43;
-    --sidebar-active-bg: var(--primary-color);
-    --sidebar-text: #cfe2e6;
-    --sidebar-text-active: #ffffff;
-    --sidebar-heading: #7ea3aa;
-    --sidebar-border: rgba(255, 255, 255, 0.08);
+    /* Layout Surfaces (Clean White Sidebar for crisp official logo visibility) */
+    --sidebar-bg: #FFFFFF;
+    --sidebar-hover-bg: #F7F8FA;
+    --sidebar-active-bg: rgba(254, 118, 14, 0.10);
+    --sidebar-text: #242424;
+    --sidebar-text-active: #FE760E;
+    --sidebar-heading: #737373;
+    --sidebar-border: #E8E8E8;
     --sidebar-width: 260px;
     --sidebar-collapsed-width: 72px;
 
-    --header-bg: #ffffff;
-    --header-text: #0f2b30;
-    --header-icon-color: #4e6677;
-    --header-icon-hover-bg: #eef4f6;
+    --header-bg: #FFFFFF;
+    --header-text: #242424;
+    --header-icon-color: #737373;
+    --header-icon-hover-bg: #F1F2F4;
     --header-height: 68px;
 
-    --footer-bg: #ffffff;
-    --page-bg: var(--maarto-background);
-    --page-bg-subtle: #ffffff;
-    --card-bg: var(--maarto-surface);
+    --footer-bg: #FFFFFF;
+    --page-bg: #F7F8FA;
+    --page-bg-subtle: #F1F2F4;
+    --card-bg: #FFFFFF;
     --card-header-bg: transparent;
-    --surface-hover: #f4fafb;
-    --input-bg: #ffffff;
-    --input-muted-bg: #f9fbfb;
-    --table-head-bg: #f4fafb;
-    --table-row-border: #eaf1f3;
-    --backdrop-bg: rgba(15, 43, 48, 0.5);
+    --surface-hover: #F7F8FA;
+    --input-bg: #FFFFFF;
+    --input-muted-bg: #F7F8FA;
+    --table-head-bg: #F7F8FA;
+    --table-row-border: #E8E8E8;
+    --backdrop-bg: rgba(36, 36, 36, 0.45);
 
     /* Typography */
     --font-family-base: var(--maarto-body-font);
     --font-family-heading: var(--maarto-heading-font);
-    --font-size-base: 0.95rem;
+    --font-size-base: 0.94rem;
     --font-size-sm: 0.875rem;
     --font-size-xs: 0.8125rem;
     --font-size-2xs: 0.72rem;
-    --text-color: #222222;
-    --text-strong: #0f2b30;
-    --muted-color: #6e889a;
-    --heading-color: #0f2b30;
+    --text-color: #242424;
+    --text-strong: #242424;
+    --muted-color: #737373;
+    --heading-color: #242424;
 
     /* Borders, Radii & Shadows */
-    --border-color: #dce7ea;
-    --border-subtle: #eaf1f3;
+    --border-color: #E8E8E8;
+    --border-subtle: #F1F2F4;
     --border-radius: 14px;
-    --border-radius-sm: 10px;
-    --border-radius-lg: 20px;
-    --border-radius-pill: 50px;
+    --border-radius-sm: 8px;
+    --border-radius-lg: 18px;
+    --border-radius-pill: 999px;
 
-    --card-shadow: 14px 14px 40px rgba(118, 126, 173, 0.08);
-    --card-hover-shadow: 1px 1px 60px -8px rgba(161, 179, 183, 0.56);
-    --toast-shadow: 0 12px 28px -4px rgba(15, 43, 48, 0.18);
-    --auth-card-shadow: 14px 14px 50px rgba(15, 43, 48, 0.14);
-    --landing-card-shadow: 14px 14px 40px rgba(118, 126, 173, 0.12);
-    --focus-ring-shadow: 0 0 0 3px rgba(26, 135, 164, 0.18);
+    --card-shadow: 0 2px 12px rgba(36, 36, 36, 0.04);
+    --card-hover-shadow: 0 10px 28px rgba(36, 36, 36, 0.08);
+    --toast-shadow: 0 12px 28px -4px rgba(36, 36, 36, 0.14);
+    --auth-card-shadow: 0 12px 36px rgba(36, 36, 36, 0.08);
+    --landing-card-shadow: 0 8px 24px rgba(36, 36, 36, 0.06);
+    --focus-ring-shadow: 0 0 0 3px rgba(254, 118, 14, 0.18);
 
     /* Sidebar Profile Surface */
-    --sidebar-profile-bg: rgba(255, 255, 255, 0.06);
-    --sidebar-profile-hover: rgba(255, 255, 255, 0.11);
+    --sidebar-profile-bg: #F7F8FA;
+    --sidebar-profile-hover: #F1F2F4;
 
     /* Form Controls */
     --input-height: 44px;
 
     /* Buttons */
-    --btn-radius: var(--border-radius-sm);
-    --btn-primary-bg: var(--primary-color);
-    --btn-primary-hover: var(--primary-hover);
-    --btn-primary-text: #ffffff;
+    --btn-radius: 8px;
+    --btn-primary-bg: #FE760E;
+    --btn-primary-hover: #E56506;
+    --btn-primary-text: #FFFFFF;
 
     /* Avatar */
-    --avatar-bg: #cbf7ff;
-    --avatar-text: #0f2b30;
+    --avatar-bg: rgba(254, 118, 14, 0.12);
+    --avatar-text: #CC5804;
 
     /* Charts */
-    --chart-primary: #1a87a4;
-    --chart-accent: #6dc9df;
-    --chart-accent-bg: rgba(109, 201, 223, 0.18);
-    --chart-success: var(--success-color);
-    --chart-danger: var(--danger-color);
-    --chart-activity: #0f2b30;
-    --chart-activity-bg: rgba(15, 43, 48, 0.1);
-    --chart-grid: rgba(110, 136, 154, 0.16);
-    --chart-tick: #6e889a;
+    --chart-primary: #FE760E;
+    --chart-accent: #0EA019;
+    --chart-accent-bg: rgba(14, 160, 25, 0.14);
+    --chart-success: #0EA019;
+    --chart-danger: #DC2626;
+    --chart-activity: #242424;
+    --chart-activity-bg: rgba(36, 36, 36, 0.08);
+    --chart-grid: rgba(115, 115, 115, 0.15);
+    --chart-tick: #737373;
 
     /* Bootstrap 5 Variable Bridge */
-    --bs-primary: var(--primary-color);
-    --bs-secondary: var(--secondary-color);
-    --bs-success: var(--success-color);
-    --bs-danger: var(--danger-color);
-    --bs-warning: var(--warning-color);
-    --bs-info: var(--info-color);
-    --bs-body-bg: var(--page-bg);
-    --bs-body-color: var(--text-color);
-    --bs-border-color: var(--border-color);
-    --bs-card-bg: var(--card-bg);
-    --bs-tertiary-bg: var(--page-bg-subtle);
+    --bs-primary: #FE760E;
+    --bs-primary-rgb: 254, 118, 14;
+    --bs-secondary: #737373;
+    --bs-success: #0EA019;
+    --bs-success-rgb: 14, 160, 25;
+    --bs-danger: #DC2626;
+    --bs-warning: #D97706;
+    --bs-info: #FE760E;
+    --bs-body-bg: #F7F8FA;
+    --bs-body-color: #242424;
+    --bs-border-color: #E8E8E8;
+    --bs-card-bg: #FFFFFF;
+    --bs-tertiary-bg: #F1F2F4;
 }
 
 /* ==========================================================================

@@ -1,12 +1,12 @@
-<footer class="maarto-footer">
+<footer class="maarto-footer maarto-footer--green">
     <div class="container maarto-container">
         <div class="row g-4">
             <div class="col-12 col-lg-4">
-                <a href="{{ route('home') }}" class="d-inline-flex align-items-center text-decoration-none mb-3">
-                    <x-maarto-logo variant="light" size="md" tagline="Home Services" />
+                <a href="{{ route('home') }}" class="maarto-footer-brand-plate d-inline-flex align-items-center text-decoration-none mb-3" aria-label="Maarto Home">
+                    <x-maarto-logo variant="tagline" size="md" />
                 </a>
-                <p class="small mb-0" style="color: #9bb0b7; max-width: 300px;">
-                    Book trusted home services, event acts, and everyday home essentials across India.
+                <p class="small mb-0 maarto-footer-desc">
+                    Book trusted home services, spare parts, event acts, and everyday home essentials across India.
                 </p>
             </div>
 
@@ -44,8 +44,10 @@
                 </ul>
             </div>
         </div>
+    </div>
 
-        <div class="maarto-footer-bottom d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+    <div class="maarto-footer-bottom-strip">
+        <div class="container maarto-container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
             <div>&copy; {{ date('Y') }} {{ config('app.name', 'Maarto') }}. All rights reserved.</div>
             <div>Made for Indian homes</div>
         </div>

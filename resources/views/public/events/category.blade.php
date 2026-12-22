@@ -3,7 +3,7 @@
 @section('title', $category->name . ' — Maarto Events')
 
 @section('content')
-    <section class="py-4 text-white" style="background: linear-gradient(125deg, #0F5F57 0%, #10272E 100%);">
+    <section class="py-4 text-white" style="background: linear-gradient(125deg, #242424 0%, #3A2514 100%);">
         <div class="container maarto-container">
             <nav aria-label="breadcrumb" class="mb-2">
                 <ol class="breadcrumb small mb-0">
@@ -170,7 +170,7 @@ $(function () {
         $checked.each(function () {
             const id = $(this).val();
             const name = $(this).data('name');
-            const $chip = $('<span class="badge rounded-pill d-inline-flex align-items-center gap-2 px-3 py-2" style="background-color: rgba(15,95,87,0.12); color: var(--maarto-brand);"></span>');
+            const $chip = $('<span class="badge rounded-pill d-inline-flex align-items-center gap-2 px-3 py-2" style="background-color: rgba(254,118,14,0.12); color: var(--maarto-orange);"></span>');
             $chip.append($('<span>').text(name));
             const $rm = $('<button type="button" class="btn-close" style="font-size: 0.6rem;" aria-label="Remove"></button>');
             $rm.on('click', function () {

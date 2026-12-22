@@ -42,7 +42,7 @@ h1, h2, h3, h4, h5, h6,
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--sidebar-bg);
+    background-color: var(--page-bg);
     padding: 1.5rem;
 }
 
@@ -101,6 +101,7 @@ h1, h2, h3, h4, h5, h6,
     width: var(--sidebar-width);
     background-color: var(--sidebar-bg);
     color: var(--sidebar-text);
+    border-right: 1px solid var(--sidebar-border);
     position: fixed;
     top: 0;
     left: 0;
@@ -165,7 +166,7 @@ h1, h2, h3, h4, h5, h6,
     color: var(--sidebar-text);
     text-decoration: none;
     font-size: var(--font-size-sm);
-    font-weight: 500;
+    font-weight: 600;
     margin-bottom: 0.15rem;
     transition: background-color 0.15s ease, color 0.15s ease;
     white-space: nowrap;
@@ -186,6 +187,7 @@ h1, h2, h3, h4, h5, h6,
 .sidebar-link.active {
     background-color: var(--sidebar-active-bg);
     color: var(--sidebar-text-active);
+    font-weight: 700;
 }
 
 .sidebar-footer {
@@ -201,7 +203,8 @@ h1, h2, h3, h4, h5, h6,
     padding: 0.55rem 0.65rem;
     border-radius: var(--border-radius-sm);
     background-color: var(--sidebar-profile-bg);
-    color: var(--sidebar-text-active);
+    border: 1px solid var(--sidebar-border);
+    color: var(--text-color);
     text-decoration: none;
     transition: background-color 0.15s ease;
 }

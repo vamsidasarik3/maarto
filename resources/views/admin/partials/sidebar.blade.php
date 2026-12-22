@@ -4,7 +4,7 @@
 @endphp
 <aside class="admin-sidebar" id="adminSidebar">
     <a href="{{ route('admin.dashboard') }}" class="sidebar-brand">
-        <x-maarto-logo variant="light" size="sm" tagline="Admin Console" />
+        <x-maarto-logo variant="wordmark" size="sm" tagline="Admin Console" />
     </a>
 
     <nav class="sidebar-nav" aria-label="Primary admin navigation">

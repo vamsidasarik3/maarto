@@ -4,10 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Invoice {{ $order->order_number }} &mdash; {{ config('app.name', 'Maarto') }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('assets/images/brand/maarto-favicon.png') }}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="{{ asset('assets/plugins/bootstrap/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/maarto-tokens.css') }}">
     <style>
-        body { background: #f3f7f6; color: #10272e; font-family: system-ui, -apple-system, sans-serif; }
-        .invoice-box { max-width: 820px; margin: 2rem auto; background: #fff; padding: 2.5rem; border-radius: 16px; border: 1px solid #e2e8f0; }
+        body { background: #F7F8FA; color: #242424; font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+        .invoice-box { max-width: 820px; margin: 2rem auto; background: #fff; padding: 2.5rem; border-radius: 14px; border: 1px solid #E8E8E8; }
         @media print {
             body { background: #fff; }
             .invoice-box { border: 0; margin: 0; padding: 0; }
@@ -19,8 +22,8 @@
     <div class="invoice-box">
         <div class="d-flex justify-content-between align-items-start mb-4 pb-3 border-bottom">
             <div>
-                <h1 class="h3 fw-bold mb-1" style="color: #0F5F57;">{{ config('app.name', 'Maarto') }}</h1>
-                <div class="small text-muted">Customer Tax Invoice</div>
+                <x-maarto-logo variant="tagline" size="md" />
+                <div class="small text-muted mt-2">Customer Tax Invoice</div>
             </div>
             <div class="text-end">
                 <div class="fw-bold">{{ $order->order_number }}</div>
@@ -100,7 +103,7 @@
 
         <div class="d-flex justify-content-between align-items-center no-print">
             <a href="{{ route('orders.show', $order) }}" class="btn btn-light border btn-sm">Back to Order</a>
-            <button type="button" onclick="window.print()" class="btn btn-sm text-white" style="background-color: #0F5F57;">Print / Save PDF</button>
+            <button type="button" onclick="window.print()" class="btn btn-sm btn-maarto-primary">Print / Save PDF</button>
         </div>
     </div>
 </body>

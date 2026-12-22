@@ -1,0 +1,362 @@
+/**
+ * Maarto Official Brand Identity & Global Design Tokens
+ * Single Source of Truth for colours, typography (Nunito Sans),
+ * spacing, borders, radii, shadows, buttons, forms, and cards.
+ */
+
+:root {
+    /* Official Brand Colours */
+    --maarto-orange: #FE760E;
+    --maarto-orange-rgb: 254, 118, 14;
+    --maarto-orange-hover: #E56506;
+    --maarto-orange-active: #CC5804;
+    --maarto-orange-soft: rgba(254, 118, 14, 0.10);
+    --maarto-orange-soft-border: rgba(254, 118, 14, 0.28);
+
+    --maarto-green: #0EA019;
+    --maarto-green-rgb: 14, 160, 25;
+    --maarto-green-hover: #0B8514;
+    --maarto-green-active: #086C10;
+    --maarto-green-soft: rgba(14, 160, 25, 0.10);
+    --maarto-green-soft-border: rgba(14, 160, 25, 0.28);
+
+    /* Seamless Brand Green Header & Hero Surface (anchored to logo green #0EA019) */
+    --maarto-hero-green: #0B7A16;
+    --maarto-hero-green-deep: #075810;
+    --maarto-hero-green-rgb: 11, 122, 22;
+    --maarto-green-mist: #DDF2DE;
+    --maarto-header-green: #0B7A16;
+
+    /* Supporting Neutrals */
+    --maarto-white: #FFFFFF;
+    --maarto-page-bg: #F7F8FA;
+    --maarto-card-bg: #FFFFFF;
+    --maarto-muted-bg: #F1F2F4;
+    --maarto-text: #242424;
+    --maarto-text-rgb: 36, 36, 36;
+    --maarto-text-secondary: #737373;
+    --maarto-border: #E8E8E8;
+    --maarto-border-strong: #D4D4D4;
+
+    /* Semantic Feedback */
+    --maarto-success: var(--maarto-green);
+    --maarto-danger: #DC2626;
+    --maarto-danger-soft: rgba(220, 38, 38, 0.10);
+    --maarto-warning: #D97706;
+    --maarto-warning-soft: rgba(217, 119, 6, 0.12);
+    --maarto-info: #2563EB;
+
+    /* Typography System — Nunito Sans */
+    --maarto-font-sans: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --maarto-font-heading: var(--maarto-font-sans);
+    --maarto-font-body: var(--maarto-font-sans);
+    --maarto-heading-font: var(--maarto-font-sans);
+    --maarto-body-font: var(--maarto-font-sans);
+
+    --maarto-fw-regular: 400;
+    --maarto-fw-medium: 500;
+    --maarto-fw-semibold: 600;
+    --maarto-fw-bold: 700;
+    --maarto-fw-extrabold: 800;
+    --maarto-fw-black: 900;
+
+    /* Layout & Spacing */
+    --maarto-container-max: 1180px;
+    --maarto-header-height: 74px;
+    --maarto-section-y: 4.5rem;
+    --maarto-card-pad: 1.5rem;
+
+    /* Radii */
+    --maarto-radius-sm: 6px;
+    --maarto-radius-btn: 8px;
+    --maarto-radius-input: 8px;
+    --maarto-radius-card: 14px;
+    --maarto-radius-lg: 18px;
+    --maarto-radius-pill: 999px;
+
+    /* Shadows */
+    --maarto-shadow-xs: 0 1px 2px rgba(36, 36, 36, 0.04);
+    --maarto-shadow-sm: 0 4px 14px rgba(36, 36, 36, 0.06);
+    --maarto-shadow-md: 0 10px 28px rgba(36, 36, 36, 0.08);
+    --maarto-shadow-lg: 0 18px 40px rgba(36, 36, 36, 0.12);
+    --maarto-focus-orange: 0 0 0 3px rgba(254, 118, 14, 0.18);
+    --maarto-focus-green: 0 0 0 3px rgba(14, 160, 25, 0.18);
+
+    /* Controls */
+    --maarto-btn-height: 44px;
+    --maarto-btn-height-sm: 36px;
+    --maarto-input-height: 44px;
+
+    /* Legacy Aliases (keeps existing classes & inline vars synchronized) */
+    --maarto-brand: var(--maarto-orange);
+    --maarto-brand-hover: var(--maarto-orange-hover);
+    --maarto-action: var(--maarto-orange);
+    --maarto-action-hover: var(--maarto-orange-hover);
+    --maarto-dark-text: var(--maarto-text);
+    --maarto-muted-text: var(--maarto-text-secondary);
+    --maarto-pale: var(--maarto-page-bg);
+    --maarto-bg-alt: var(--maarto-page-bg);
+    --maarto-primary: var(--maarto-orange);
+    --maarto-secondary: var(--maarto-green);
+    --maarto-cta: var(--maarto-orange);
+
+    /* Bootstrap 5 Brand Bridge */
+    --bs-primary: #FE760E;
+    --bs-primary-rgb: 254, 118, 14;
+    --bs-success: #0EA019;
+    --bs-success-rgb: 14, 160, 25;
+    --bs-body-font-family: var(--maarto-font-sans);
+    --bs-body-color: var(--maarto-text);
+    --bs-body-bg: var(--maarto-page-bg);
+    --bs-border-color: var(--maarto-border);
+    --bs-link-color: #FE760E;
+    --bs-link-color-rgb: 254, 118, 14;
+    --bs-link-hover-color: #E56506;
+    --bs-link-hover-color-rgb: 229, 101, 6;
+}
+
+/* Global Typography Base */
+html,
+body {
+    font-family: var(--maarto-font-body);
+    color: var(--maarto-text);
+    background-color: var(--maarto-page-bg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+    font-family: var(--maarto-font-heading);
+    color: var(--maarto-text);
+    font-weight: var(--maarto-fw-extrabold);
+    letter-spacing: -0.02em;
+}
+
+a {
+    transition: color 0.16s ease;
+}
+
+/* Official Logo Rendering (preserve aspect ratio, zero distortion) */
+.maarto-brand-logo-img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+.maarto-brand-logo-img--sm { height: 26px; }
+.maarto-brand-logo-img--md { height: 32px; }
+.maarto-brand-logo-img--lg { height: 42px; }
+
+.maarto-brand-logo-img--tagline.maarto-brand-logo-img--sm { height: 38px; }
+.maarto-brand-logo-img--tagline.maarto-brand-logo-img--md { height: 48px; }
+.maarto-brand-logo-img--tagline.maarto-brand-logo-img--lg { height: 58px; }
+
+@media (max-width: 575.98px) {
+    .maarto-brand-logo-img--md { height: 26px; }
+    .maarto-brand-logo-img--lg { height: 36px; }
+    .maarto-brand-logo-img--tagline.maarto-brand-logo-img--lg { height: 46px; }
+}
+
+/* Standardized Maarto Buttons (8px radius, 700 weight) */
+.btn {
+    font-family: var(--maarto-font-sans);
+    font-weight: var(--maarto-fw-bold);
+    border-radius: var(--maarto-radius-btn);
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.btn-primary,
+.btn-maarto-primary {
+    --bs-btn-bg: var(--maarto-orange);
+    --bs-btn-border-color: var(--maarto-orange);
+    --bs-btn-color: #FFFFFF;
+    --bs-btn-hover-bg: var(--maarto-orange-hover);
+    --bs-btn-hover-border-color: var(--maarto-orange-hover);
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-active-bg: var(--maarto-orange-active);
+    --bs-btn-active-border-color: var(--maarto-orange-active);
+    --bs-btn-active-color: #FFFFFF;
+    --bs-btn-disabled-bg: #FDBA8C;
+    --bs-btn-disabled-border-color: #FDBA8C;
+    --bs-btn-disabled-color: #FFFFFF;
+    background-color: var(--maarto-orange);
+    border-color: var(--maarto-orange);
+    color: #FFFFFF;
+    font-weight: var(--maarto-fw-bold);
+    border-radius: var(--maarto-radius-btn);
+}
+
+.btn-primary:hover,
+.btn-maarto-primary:hover {
+    background-color: var(--maarto-orange-hover);
+    border-color: var(--maarto-orange-hover);
+    color: #FFFFFF;
+    box-shadow: 0 6px 16px rgba(254, 118, 14, 0.24);
+}
+
+.btn-primary:focus-visible,
+.btn-maarto-primary:focus-visible {
+    box-shadow: var(--maarto-focus-orange);
+}
+
+.btn-success,
+.btn-maarto-secondary {
+    --bs-btn-bg: var(--maarto-green);
+    --bs-btn-border-color: var(--maarto-green);
+    --bs-btn-color: #FFFFFF;
+    --bs-btn-hover-bg: var(--maarto-green-hover);
+    --bs-btn-hover-border-color: var(--maarto-green-hover);
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-active-bg: var(--maarto-green-active);
+    --bs-btn-active-border-color: var(--maarto-green-active);
+    --bs-btn-active-color: #FFFFFF;
+    background-color: var(--maarto-green);
+    border-color: var(--maarto-green);
+    color: #FFFFFF;
+    font-weight: var(--maarto-fw-bold);
+    border-radius: var(--maarto-radius-btn);
+}
+
+.btn-success:hover,
+.btn-maarto-secondary:hover {
+    background-color: var(--maarto-green-hover);
+    border-color: var(--maarto-green-hover);
+    color: #FFFFFF;
+    box-shadow: 0 6px 16px rgba(14, 160, 25, 0.22);
+}
+
+.btn-outline-primary,
+.btn-maarto-outline {
+    --bs-btn-color: var(--maarto-orange);
+    --bs-btn-border-color: var(--maarto-orange);
+    --bs-btn-bg: #FFFFFF;
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-hover-bg: var(--maarto-orange);
+    --bs-btn-hover-border-color: var(--maarto-orange);
+    --bs-btn-active-color: #FFFFFF;
+    --bs-btn-active-bg: var(--maarto-orange-active);
+    --bs-btn-active-border-color: var(--maarto-orange-active);
+    background-color: #FFFFFF;
+    border: 1.5px solid var(--maarto-orange);
+    color: var(--maarto-orange);
+    font-weight: var(--maarto-fw-bold);
+    border-radius: var(--maarto-radius-btn);
+}
+
+.btn-outline-primary:hover,
+.btn-maarto-outline:hover {
+    background-color: var(--maarto-orange);
+    border-color: var(--maarto-orange);
+    color: #FFFFFF;
+}
+
+.btn-maarto-ghost {
+    background-color: transparent;
+    border: 1px solid transparent;
+    color: var(--maarto-orange);
+    font-weight: var(--maarto-fw-bold);
+    border-radius: var(--maarto-radius-btn);
+}
+
+.btn-maarto-ghost:hover {
+    background-color: var(--maarto-orange-soft);
+    color: var(--maarto-orange-hover);
+}
+
+/* Standardized Forms & Inputs */
+.form-label {
+    font-weight: var(--maarto-fw-semibold);
+    color: var(--maarto-text);
+    font-size: 0.875rem;
+}
+
+.form-control,
+.form-select {
+    font-family: var(--maarto-font-sans);
+    font-size: 0.925rem;
+    color: var(--maarto-text);
+    background-color: #FFFFFF;
+    border: 1px solid var(--maarto-border-strong);
+    border-radius: var(--maarto-radius-input);
+    padding: 0.5625rem 0.875rem;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.form-control-sm,
+.form-select-sm {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.84rem;
+    border-radius: 7px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--maarto-orange);
+    box-shadow: var(--maarto-focus-orange);
+}
+
+.form-control.is-valid,
+.form-select.is-valid {
+    border-color: var(--maarto-green);
+}
+
+.form-control.is-valid:focus,
+.form-select.is-valid:focus {
+    border-color: var(--maarto-green);
+    box-shadow: var(--maarto-focus-green);
+}
+
+.form-check-input:checked {
+    background-color: var(--maarto-orange);
+    border-color: var(--maarto-orange);
+}
+
+.form-check-input:focus {
+    border-color: var(--maarto-orange);
+    box-shadow: var(--maarto-focus-orange);
+}
+
+/* Standardized Card & Container Surface */
+.card {
+    background-color: var(--maarto-card-bg);
+    border: 1px solid var(--maarto-border);
+    border-radius: var(--maarto-radius-card);
+    box-shadow: var(--maarto-shadow-xs);
+}
+
+.card-header {
+    border-bottom: 1px solid var(--maarto-border);
+}
+
+.card-footer {
+    border-top: 1px solid var(--maarto-border);
+}
+
+/* Consistent Semantic Badges */
+.badge-maarto-orange {
+    background-color: var(--maarto-orange-soft);
+    color: var(--maarto-orange-hover);
+    border: 1px solid var(--maarto-orange-soft-border);
+}
+
+.badge-maarto-green {
+    background-color: var(--maarto-green-soft);
+    color: var(--maarto-green-hover);
+    border: 1px solid var(--maarto-green-soft-border);
+}
+
+.text-maarto-orange { color: var(--maarto-orange) !important; }
+.text-maarto-green { color: var(--maarto-green) !important; }
+.bg-maarto-orange { background-color: var(--maarto-orange) !important; }
+.bg-maarto-green { background-color: var(--maarto-green) !important; }
+.bg-maarto-muted { background-color: var(--maarto-muted-bg) !important; }
+
+/* Dark Surface Adaptation for Brand Logo (only if explicitly needed) */
+.maarto-logo-surface {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+}

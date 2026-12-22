@@ -91,7 +91,7 @@
                 email: @json($customer->email),
                 contact: @json($customer->phone ?? '')
             },
-            theme: { color: '#0F5F57' },
+            theme: { color: '#FE760E' },
             handler: function (response) {
                 showBanner('alert-info', 'Verifying payment signature with server...');
                 $.ajax({

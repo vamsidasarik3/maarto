@@ -1,16 +1,16 @@
 /**
  * Maarto Public & Customer Design System
- * Palette: Brand Teal (#0F5F57), Action Yellow (#F8CF45), Dark Text/Footer (#10272E), Pale Surface (#F3F7F6).
+ * Official Palette: Orange (#FE760E), Green (#0EA019), Text (#242424), Secondary (#737373), Borders (#E8E8E8), Surface (#F7F8FA / #F1F2F4).
  */
 
 :root {
-    --maarto-brand: #0F5F57;
-    --maarto-brand-hover: #0B4A44;
-    --maarto-action: #F8CF45;
-    --maarto-action-hover: #EBC032;
-    --maarto-dark-text: #10272E;
-    --maarto-muted-text: #51666D;
-    --maarto-pale: #F3F7F6;
+    --maarto-brand: var(--maarto-orange, #FE760E);
+    --maarto-brand-hover: var(--maarto-orange-hover, #E56506);
+    --maarto-action: var(--maarto-orange, #FE760E);
+    --maarto-action-hover: var(--maarto-orange-hover, #E56506);
+    --maarto-dark-text: var(--maarto-text, #242424);
+    --maarto-muted-text: var(--maarto-text-secondary, #737373);
+    --maarto-pale: var(--maarto-page-bg, #F7F8FA);
     --maarto-white: #FFFFFF;
 }
 
@@ -38,9 +38,9 @@ h1, h2, h3, h4, h5, h6,
     padding-right: 1rem;
 }
 
-/* Continuous Brand Teal Header + Full-Bleed Hero with Left Overlay */
+/* Full-Bleed Hero with Warm Charcoal Scrim for crisp text contrast */
 .maarto-hero-wrap {
-    background-color: var(--maarto-brand);
+    background-color: #242424;
     background-position: right center;
     background-size: cover;
     background-repeat: no-repeat;
@@ -56,10 +56,10 @@ h1, h2, h3, h4, h5, h6,
     inset: 0;
     background: linear-gradient(
         90deg,
-        rgba(15, 95, 87, 0.96) 0%,
-        rgba(15, 95, 87, 0.86) 36%,
-        rgba(15, 95, 87, 0.35) 60%,
-        rgba(15, 95, 87, 0.0) 82%
+        rgba(36, 36, 36, 0.90) 0%,
+        rgba(36, 36, 36, 0.78) 38%,
+        rgba(36, 36, 36, 0.30) 64%,
+        rgba(36, 36, 36, 0.0) 85%
     );
     z-index: 0;
     pointer-events: none;
@@ -71,26 +71,27 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .maarto-navbar {
-    background-color: var(--maarto-brand);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    min-height: 76px;
+    background-color: #FFFFFF;
+    border-bottom: 1px solid var(--maarto-border, #E8E8E8);
+    min-height: var(--maarto-header-height, 74px);
     position: sticky;
     top: 0;
     z-index: 1030;
     flex-shrink: 0;
+    box-shadow: 0 1px 6px rgba(36, 36, 36, 0.04);
 }
 
 body.is-homepage .maarto-navbar {
-    background-color: var(--maarto-brand);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    background-color: #FFFFFF;
+    border-bottom: 1px solid var(--maarto-border, #E8E8E8);
     position: sticky;
     top: 0;
 }
 
 .maarto-navbar .auth-brand {
-    color: #ffffff;
+    color: var(--maarto-text, #242424);
     font-family: var(--maarto-heading-font);
-    font-weight: 700;
+    font-weight: 800;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
@@ -101,8 +102,8 @@ body.is-homepage .maarto-navbar {
     width: 38px;
     height: 38px;
     border-radius: 10px;
-    background-color: rgba(255, 255, 255, 0.14);
-    color: var(--maarto-action);
+    background-color: var(--maarto-orange-soft, rgba(254, 118, 14, 0.10));
+    color: var(--maarto-orange, #FE760E);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -130,7 +131,7 @@ a:hover .maarto-logo-svg {
 
 .maarto-hero-search-btn:hover {
     transform: translateY(-1px) scale(1.04);
-    box-shadow: 0 8px 20px rgba(16, 39, 46, 0.18);
+    box-shadow: 0 8px 20px rgba(36, 36, 36, 0.18);
 }
 
 @media (max-width: 575.98px) {
@@ -142,9 +143,9 @@ a:hover .maarto-logo-svg {
 
 .maarto-nav-link {
     font-family: var(--maarto-heading-font);
-    font-weight: 500;
-    font-size: 0.925rem;
-    color: rgba(255, 255, 255, 0.9);
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--maarto-text, #242424);
     padding: 0.5rem 0.85rem;
     transition: color 0.18s ease;
     text-decoration: none;
@@ -153,86 +154,88 @@ a:hover .maarto-logo-svg {
 
 .maarto-nav-link:hover,
 .maarto-nav-link.active {
-    color: var(--maarto-action);
+    color: var(--maarto-orange, #FE760E);
 }
 
 .maarto-navbar .navbar-toggler {
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: #ffffff;
+    border: 1px solid var(--maarto-border, #E8E8E8);
+    color: var(--maarto-text, #242424);
 }
 
 .maarto-navbar .navbar-toggler-icon {
-    filter: invert(1);
+    filter: none;
 }
 
-/* Header Search */
+/* Header Search (Muted neutral surface -> crisp white + orange focus ring) */
 .maarto-search-group {
-    border-radius: 50px;
+    border-radius: var(--maarto-radius-input, 8px);
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    background-color: rgba(255, 255, 255, 0.12);
-    transition: background-color 0.18s ease, border-color 0.18s ease;
+    border: 1px solid var(--maarto-border, #E8E8E8);
+    background-color: var(--maarto-muted-bg, #F1F2F4);
+    transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .maarto-search-group:focus-within {
-    background-color: #ffffff;
-    border-color: #ffffff;
+    background-color: #FFFFFF;
+    border-color: var(--maarto-orange, #FE760E);
+    box-shadow: var(--maarto-focus-orange);
 }
 
 .maarto-search-group .form-control {
     border: 0;
     background: transparent;
-    color: #ffffff;
+    color: var(--maarto-text, #242424);
     box-shadow: none;
     font-size: 0.875rem;
 }
 
 .maarto-search-group .form-control::placeholder {
-    color: rgba(255, 255, 255, 0.72);
+    color: var(--maarto-text-secondary, #737373);
 }
 
 .maarto-search-group:focus-within .form-control {
-    color: var(--maarto-dark-text);
+    color: var(--maarto-text, #242424);
 }
 
 .maarto-search-group:focus-within .form-control::placeholder {
-    color: var(--maarto-muted-text);
+    color: var(--maarto-text-secondary, #737373);
 }
 
 .maarto-search-group .input-group-text {
     border: 0;
     background: transparent;
-    color: rgba(255, 255, 255, 0.85);
+    color: var(--maarto-text-secondary, #737373);
     box-shadow: none;
 }
 
 .maarto-search-group:focus-within .input-group-text {
-    color: var(--maarto-brand);
+    color: var(--maarto-orange, #FE760E);
 }
 
 .maarto-search-btn {
     border: 0;
-    border-radius: 50px !important;
-    background-color: rgba(255, 255, 255, 0.18);
-    color: #ffffff;
-    font-weight: 600;
-    padding: 0.3rem 0.8rem;
+    border-radius: 6px !important;
+    background-color: var(--maarto-orange, #FE760E);
+    color: #FFFFFF;
+    font-weight: 700;
+    padding: 0.3rem 0.78rem;
     margin: 3px;
 }
 
+.maarto-search-btn:hover,
 .maarto-search-group:focus-within .maarto-search-btn {
-    background-color: var(--maarto-brand);
-    color: #ffffff;
+    background-color: var(--maarto-orange-hover, #E56506);
+    color: #FFFFFF;
 }
 
-/* Buttons: Yellow #F8CF45 strictly for Main Action */
+/* Official Maarto Buttons (8px radius, 700 weight) */
 .btn-pill {
-    border-radius: 50px;
-    padding: 0.78rem 1.85rem;
+    border-radius: var(--maarto-radius-btn, 8px);
+    padding: 0.72rem 1.7rem;
     font-family: var(--maarto-heading-font);
-    font-weight: 600;
-    font-size: 0.95rem;
-    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    font-weight: 700;
+    font-size: 0.94rem;
+    transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .btn-pill:hover {
@@ -240,37 +243,38 @@ a:hover .maarto-logo-svg {
 }
 
 .btn-pill-sm {
-    border-radius: 50px;
-    padding: 0.5rem 1.25rem;
+    border-radius: var(--maarto-radius-btn, 8px);
+    padding: 0.45rem 1.1rem;
     font-family: var(--maarto-heading-font);
-    font-weight: 600;
-    font-size: 0.86rem;
-    transition: transform 0.2s ease, background-color 0.2s ease;
+    font-weight: 700;
+    font-size: 0.85rem;
+    transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .btn-main-yellow {
-    background-color: var(--maarto-action);
-    border-color: var(--maarto-action);
-    color: var(--maarto-dark-text);
+    background-color: var(--maarto-orange, #FE760E);
+    border-color: var(--maarto-orange, #FE760E);
+    color: #FFFFFF;
 }
 
 .btn-main-yellow:hover {
-    background-color: var(--maarto-action-hover);
-    border-color: var(--maarto-action-hover);
-    color: var(--maarto-dark-text);
-    box-shadow: 0 10px 24px rgba(16, 39, 46, 0.16);
+    background-color: var(--maarto-orange-hover, #E56506);
+    border-color: var(--maarto-orange-hover, #E56506);
+    color: #FFFFFF;
+    box-shadow: 0 8px 20px rgba(254, 118, 14, 0.24);
 }
 
 .btn-brand-teal {
-    background-color: var(--maarto-brand);
-    border-color: var(--maarto-brand);
-    color: #ffffff;
+    background-color: var(--maarto-green, #0EA019);
+    border-color: var(--maarto-green, #0EA019);
+    color: #FFFFFF;
 }
 
 .btn-brand-teal:hover {
-    background-color: var(--maarto-brand-hover);
-    border-color: var(--maarto-brand-hover);
-    color: #ffffff;
+    background-color: var(--maarto-green-hover, #0B8514);
+    border-color: var(--maarto-green-hover, #0B8514);
+    color: #FFFFFF;
+    box-shadow: 0 8px 20px rgba(14, 160, 25, 0.22);
 }
 
 .btn-hero-outline {
@@ -314,7 +318,7 @@ a:hover .maarto-logo-svg {
     background-color: #ffffff;
     border-radius: 16px;
     padding: 0.5rem;
-    box-shadow: 0 16px 40px rgba(16, 39, 46, 0.22);
+    box-shadow: 0 16px 40px rgba(36, 36, 36, 0.22);
 }
 
 .maarto-hero-search-bar .form-control {
@@ -329,7 +333,7 @@ a:hover .maarto-logo-svg {
     aspect-ratio: 4 / 3;
     object-fit: cover;
     border-radius: 24px;
-    box-shadow: 0 22px 48px rgba(16, 39, 46, 0.28);
+    box-shadow: 0 22px 48px rgba(36, 36, 36, 0.28);
     display: block;
 }
 
@@ -384,7 +388,7 @@ a:hover .maarto-logo-svg {
 
 .maarto-cat-card:hover {
     border-color: var(--maarto-brand);
-    box-shadow: 0 18px 40px rgba(16, 39, 46, 0.1);
+    box-shadow: 0 18px 40px rgba(36, 36, 36, 0.1);
 }
 
 .maarto-cat-stage {
@@ -403,13 +407,13 @@ a:hover .maarto-logo-svg {
     width: 168px;
     height: 168px;
     border-radius: 50%;
-    background-color: rgba(15, 95, 87, 0.1);
+    background-color: rgba(254, 118, 14, 0.1);
     transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.35s ease;
     z-index: 1;
 }
 
-.maarto-cat-card--tint-2 .maarto-cat-circle { background-color: rgba(248, 207, 69, 0.32); }
-.maarto-cat-card--tint-3 .maarto-cat-circle { background-color: rgba(15, 95, 87, 0.08); }
+.maarto-cat-card--tint-2 .maarto-cat-circle { background-color: rgba(14, 160, 25, 0.32); }
+.maarto-cat-card--tint-3 .maarto-cat-circle { background-color: rgba(254, 118, 14, 0.08); }
 
 .maarto-cat-card:hover .maarto-cat-circle {
     transform: scale(1.14);
@@ -425,7 +429,7 @@ a:hover .maarto-logo-svg {
     object-fit: contain;
     object-position: bottom center;
     display: block;
-    filter: drop-shadow(0 12px 22px rgba(16, 39, 46, 0.16));
+    filter: drop-shadow(0 12px 22px rgba(36, 36, 36, 0.16));
     transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -443,7 +447,7 @@ a:hover .maarto-logo-svg {
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    box-shadow: 0 6px 18px rgba(16, 39, 46, 0.06);
+    box-shadow: 0 6px 18px rgba(36, 36, 36, 0.06);
 }
 
 /* Services: 3D Tilt + Cursor Glow + Rounded Full Photo + Duration Pill */
@@ -454,13 +458,13 @@ a:hover .maarto-logo-svg {
     padding: 0.75rem;
     height: 100%;
     position: relative;
-    box-shadow: 0 12px 34px rgba(15, 95, 87, 0.08);
+    box-shadow: 0 12px 34px rgba(254, 118, 14, 0.08);
     transition: transform 0.22s ease, box-shadow 0.3s ease, border-color 0.25s ease;
 }
 
 .maarto-svc-card:hover {
     border-color: var(--maarto-brand);
-    box-shadow: 0 26px 54px rgba(15, 95, 87, 0.18);
+    box-shadow: 0 26px 54px rgba(254, 118, 14, 0.18);
 }
 
 .maarto-svc-card::after {
@@ -468,7 +472,7 @@ a:hover .maarto-logo-svg {
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: radial-gradient(240px at var(--x, 50%) var(--y, 50%), rgba(248, 207, 69, 0.2), transparent 70%);
+    background: radial-gradient(240px at var(--x, 50%) var(--y, 50%), rgba(14, 160, 25, 0.2), transparent 70%);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.3s ease;
@@ -553,7 +557,7 @@ a:hover .maarto-logo-svg {
     position: absolute;
     inset: auto 0 0;
     padding: 4.5rem 1.5rem 1.35rem;
-    background: linear-gradient(transparent, rgba(16, 39, 46, 0.9));
+    background: linear-gradient(transparent, rgba(36, 36, 36, 0.9));
     z-index: 2;
 }
 
@@ -594,14 +598,14 @@ a:hover .maarto-logo-svg {
     border-radius: 18px;
     padding: 1.35rem;
     height: 100%;
-    box-shadow: 0 6px 20px rgba(16, 39, 46, 0.04);
+    box-shadow: 0 6px 20px rgba(36, 36, 36, 0.04);
     transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .maarto-card:hover {
     transform: translateY(-4px);
     border-color: var(--maarto-brand);
-    box-shadow: 0 16px 36px rgba(16, 39, 46, 0.09);
+    box-shadow: 0 16px 36px rgba(36, 36, 36, 0.09);
 }
 
 .maarto-card-media-wrap {
@@ -662,41 +666,43 @@ a:hover .maarto-logo-svg {
     color: var(--maarto-dark-text);
 }
 
-/* Dark Footer (#10272E) */
+/* Light Muted Footer (#F1F2F4) — official tagline logo renders cleanly with zero boxes */
 .maarto-footer {
-    background-color: var(--maarto-dark-text);
-    color: #c7d4d8;
+    background-color: var(--maarto-muted-bg, #F1F2F4);
+    border-top: 1px solid var(--maarto-border, #E8E8E8);
+    color: var(--maarto-text-secondary, #737373);
     padding: 3.75rem 0 2rem;
     flex-shrink: 0;
 }
 
 .maarto-footer-heading {
     font-family: var(--maarto-heading-font);
-    font-weight: 600;
-    font-size: 0.88rem;
-    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--maarto-text, #242424);
     margin-bottom: 0.85rem;
 }
 
 .maarto-footer-link {
-    color: #9bb0b7;
+    color: var(--maarto-text-secondary, #737373);
     text-decoration: none;
-    font-size: 0.875rem;
+    font-size: 0.88rem;
+    font-weight: 500;
     display: inline-block;
     padding: 0.25rem 0;
     transition: color 0.15s ease;
 }
 
 .maarto-footer-link:hover {
-    color: var(--maarto-action);
+    color: var(--maarto-orange, #FE760E);
 }
 
 .maarto-footer-bottom {
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid var(--maarto-border, #E8E8E8);
     margin-top: 2.5rem;
     padding-top: 1.35rem;
-    font-size: 0.8rem;
-    color: #849ca3;
+    font-size: 0.82rem;
+    color: var(--maarto-text-secondary, #737373);
 }
 
 @media (max-width: 991.98px) {
@@ -707,9 +713,9 @@ a:hover .maarto-logo-svg {
     .maarto-hero-wrap::before {
         background: linear-gradient(
             180deg,
-            rgba(15, 95, 87, 0.92) 0%,
-            rgba(15, 95, 87, 0.78) 65%,
-            rgba(15, 95, 87, 0.52) 100%
+            rgba(36, 36, 36, 0.86) 0%,
+            rgba(36, 36, 36, 0.72) 65%,
+            rgba(36, 36, 36, 0.45) 100%
         );
     }
 
@@ -734,23 +740,23 @@ a:hover .maarto-logo-svg {
    ============================================================ */
 .maarto-auth-section {
     padding: 3.5rem 0 4.5rem;
-    background: linear-gradient(180deg, rgba(15, 95, 87, 0.05) 0%, var(--maarto-pale) 100%);
+    background: linear-gradient(180deg, rgba(254, 118, 14, 0.05) 0%, var(--maarto-pale) 100%);
     min-height: calc(100vh - 220px);
 }
 
 .maarto-auth-card {
     background-color: var(--maarto-white);
-    border: 1px solid rgba(16, 39, 46, 0.08);
+    border: 1px solid rgba(36, 36, 36, 0.08);
     border-radius: 22px;
     padding: 2.25rem 2rem;
-    box-shadow: 0 18px 45px rgba(16, 39, 46, 0.07);
+    box-shadow: 0 18px 45px rgba(36, 36, 36, 0.07);
 }
 
 .maarto-auth-icon {
     width: 54px;
     height: 54px;
     border-radius: 16px;
-    background-color: rgba(15, 95, 87, 0.1);
+    background-color: rgba(254, 118, 14, 0.1);
     color: var(--maarto-brand);
     display: inline-flex;
     align-items: center;
@@ -769,7 +775,7 @@ a:hover .maarto-logo-svg {
 .maarto-auth-input-group .form-control,
 .maarto-auth-card .maarto-auth-control {
     border-radius: 12px;
-    border: 1.5px solid rgba(16, 39, 46, 0.14);
+    border: 1.5px solid rgba(36, 36, 36, 0.14);
     padding: 0.72rem 0.95rem;
     font-size: 0.95rem;
     color: var(--maarto-dark-text);
@@ -779,7 +785,7 @@ a:hover .maarto-logo-svg {
 
 .maarto-auth-input-group {
     border-radius: 12px;
-    border: 1.5px solid rgba(16, 39, 46, 0.14);
+    border: 1.5px solid rgba(36, 36, 36, 0.14);
     background-color: var(--maarto-white);
     overflow: hidden;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -788,7 +794,7 @@ a:hover .maarto-logo-svg {
 .maarto-auth-input-group:focus-within,
 .maarto-auth-card .maarto-auth-control:focus {
     border-color: var(--maarto-brand);
-    box-shadow: 0 0 0 4px rgba(15, 95, 87, 0.12);
+    box-shadow: 0 0 0 4px rgba(254, 118, 14, 0.12);
 }
 
 .maarto-auth-input-group .input-group-text,
@@ -832,7 +838,7 @@ a:hover .maarto-logo-svg {
     content: "";
     flex: 1;
     height: 1px;
-    background-color: rgba(16, 39, 46, 0.1);
+    background-color: rgba(36, 36, 36, 0.1);
 }
 
 .maarto-btn-social {
@@ -841,7 +847,7 @@ a:hover .maarto-logo-svg {
     font-family: var(--maarto-heading-font);
     font-weight: 600;
     font-size: 0.9rem;
-    border: 1.5px solid rgba(16, 39, 46, 0.14);
+    border: 1.5px solid rgba(36, 36, 36, 0.14);
     background-color: var(--maarto-white);
     color: var(--maarto-dark-text);
     transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
@@ -862,7 +868,7 @@ a:hover .maarto-logo-svg {
 .maarto-pw-track {
     height: 6px;
     border-radius: 999px;
-    background-color: rgba(16, 39, 46, 0.08);
+    background-color: rgba(36, 36, 36, 0.08);
     overflow: hidden;
 }
 
@@ -882,10 +888,10 @@ a:hover .maarto-logo-svg {
 /* Demo Customer Card (strictly demo_mode enabled) */
 .maarto-demo-card {
     background-color: var(--maarto-white);
-    border: 1.5px dashed rgba(15, 95, 87, 0.35);
+    border: 1.5px dashed rgba(254, 118, 14, 0.35);
     border-radius: 22px;
     padding: 1.75rem;
-    box-shadow: 0 12px 32px rgba(15, 95, 87, 0.06);
+    box-shadow: 0 12px 32px rgba(254, 118, 14, 0.06);
 }
 
 .maarto-demo-badge {
@@ -894,7 +900,7 @@ a:hover .maarto-logo-svg {
     gap: 0.45rem;
     padding: 0.32rem 0.85rem;
     border-radius: 999px;
-    background-color: rgba(248, 207, 69, 0.24);
+    background-color: rgba(14, 160, 25, 0.24);
     color: var(--maarto-dark-text);
     font-family: var(--maarto-heading-font);
     font-weight: 700;
@@ -904,7 +910,7 @@ a:hover .maarto-logo-svg {
 
 .maarto-demo-row {
     background-color: var(--maarto-pale);
-    border: 1px solid rgba(16, 39, 46, 0.08);
+    border: 1px solid rgba(36, 36, 36, 0.08);
     border-radius: 12px;
     padding: 0.65rem 0.85rem;
 }
@@ -940,10 +946,10 @@ a:hover .maarto-logo-svg {
 
 .maarto-portal-sidebar {
     background-color: var(--maarto-white);
-    border: 1px solid rgba(16, 39, 46, 0.08);
+    border: 1px solid rgba(36, 36, 36, 0.08);
     border-radius: 20px;
     padding: 1.35rem;
-    box-shadow: 0 12px 32px rgba(16, 39, 46, 0.05);
+    box-shadow: 0 12px 32px rgba(36, 36, 36, 0.05);
 }
 
 @media (min-width: 992px) {
@@ -959,7 +965,7 @@ a:hover .maarto-logo-svg {
     gap: 0.85rem;
     padding-bottom: 1.1rem;
     margin-bottom: 1rem;
-    border-bottom: 1px solid rgba(16, 39, 46, 0.08);
+    border-bottom: 1px solid rgba(36, 36, 36, 0.08);
 }
 
 .maarto-portal-avatar {
@@ -967,7 +973,7 @@ a:hover .maarto-logo-svg {
     height: 48px;
     border-radius: 50%;
     object-fit: cover;
-    background-color: rgba(15, 95, 87, 0.12);
+    background-color: rgba(254, 118, 14, 0.12);
     color: var(--maarto-brand);
     font-family: var(--maarto-heading-font);
     font-weight: 700;
@@ -1010,14 +1016,14 @@ a:hover .maarto-logo-svg {
 }
 
 .maarto-portal-link:hover {
-    background-color: rgba(15, 95, 87, 0.08);
+    background-color: rgba(254, 118, 14, 0.08);
     color: var(--maarto-brand);
 }
 
 .maarto-portal-link.active {
     background-color: var(--maarto-brand);
     color: var(--maarto-white);
-    box-shadow: 0 8px 18px rgba(15, 95, 87, 0.22);
+    box-shadow: 0 8px 18px rgba(254, 118, 14, 0.22);
 }
 
 .maarto-portal-link.active i {
@@ -1026,24 +1032,24 @@ a:hover .maarto-logo-svg {
 
 .maarto-portal-card {
     background-color: var(--maarto-white);
-    border: 1px solid rgba(16, 39, 46, 0.08);
+    border: 1px solid rgba(36, 36, 36, 0.08);
     border-radius: 20px;
     padding: 1.5rem;
-    box-shadow: 0 10px 28px rgba(16, 39, 46, 0.045);
+    box-shadow: 0 10px 28px rgba(36, 36, 36, 0.045);
     transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 
 .maarto-portal-card--hover:hover {
     transform: translateY(-3px);
-    box-shadow: 0 16px 36px rgba(16, 39, 46, 0.085);
+    box-shadow: 0 16px 36px rgba(36, 36, 36, 0.085);
 }
 
 .maarto-stat-tile {
     background-color: var(--maarto-white);
-    border: 1px solid rgba(16, 39, 46, 0.08);
+    border: 1px solid rgba(36, 36, 36, 0.08);
     border-radius: 18px;
     padding: 1.2rem 1.25rem;
-    box-shadow: 0 8px 22px rgba(16, 39, 46, 0.04);
+    box-shadow: 0 8px 22px rgba(36, 36, 36, 0.04);
     transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
     height: 100%;
     text-decoration: none;
@@ -1053,8 +1059,8 @@ a:hover .maarto-logo-svg {
 
 .maarto-stat-tile:hover {
     transform: translateY(-3px);
-    box-shadow: 0 14px 30px rgba(15, 95, 87, 0.1);
-    border-color: rgba(15, 95, 87, 0.28);
+    box-shadow: 0 14px 30px rgba(254, 118, 14, 0.1);
+    border-color: rgba(254, 118, 14, 0.28);
     color: var(--maarto-dark-text);
 }
 
@@ -1062,7 +1068,7 @@ a:hover .maarto-logo-svg {
     width: 42px;
     height: 42px;
     border-radius: 12px;
-    background-color: rgba(15, 95, 87, 0.1);
+    background-color: rgba(254, 118, 14, 0.1);
     color: var(--maarto-brand);
     display: inline-flex;
     align-items: center;
@@ -1071,11 +1077,11 @@ a:hover .maarto-logo-svg {
 }
 
 .maarto-hero-banner-mini {
-    background: linear-gradient(125deg, var(--maarto-brand) 0%, #0b4a44 100%);
+    background: linear-gradient(125deg, var(--maarto-orange, #FE760E) 0%, #E56506 100%);
     color: var(--maarto-white);
-    border-radius: 22px;
+    border-radius: var(--maarto-radius-card, 14px);
     padding: 1.6rem 1.75rem;
-    box-shadow: 0 14px 32px rgba(15, 95, 87, 0.18);
+    box-shadow: 0 10px 26px rgba(254, 118, 14, 0.20);
 }
 
 /* Booking & Order Progress Stepper */
@@ -1096,7 +1102,7 @@ a:hover .maarto-logo-svg {
     height: 30px;
     border-radius: 50%;
     background-color: var(--maarto-pale);
-    border: 2px solid rgba(16, 39, 46, 0.16);
+    border: 2px solid rgba(36, 36, 36, 0.16);
     color: var(--maarto-muted-text);
     display: inline-flex;
     align-items: center;
@@ -1117,7 +1123,7 @@ a:hover .maarto-logo-svg {
     background-color: var(--maarto-action);
     border-color: var(--maarto-action);
     color: var(--maarto-dark-text);
-    box-shadow: 0 0 0 5px rgba(248, 207, 69, 0.28);
+    box-shadow: 0 0 0 5px rgba(14, 160, 25, 0.28);
 }
 
 .maarto-step-label {
@@ -1145,17 +1151,17 @@ a:hover .maarto-logo-svg {
 }
 
 .maarto-status-pill--teal {
-    background-color: rgba(15, 95, 87, 0.11);
+    background-color: rgba(254, 118, 14, 0.11);
     color: var(--maarto-brand);
 }
 
 .maarto-status-pill--yellow {
-    background-color: rgba(248, 207, 69, 0.28);
+    background-color: rgba(14, 160, 25, 0.28);
     color: var(--maarto-dark-text);
 }
 
 .maarto-status-pill--neutral {
-    background-color: rgba(16, 39, 46, 0.08);
+    background-color: rgba(36, 36, 36, 0.08);
     color: var(--maarto-dark-text);
 }
 
@@ -1190,5 +1196,1747 @@ a:hover .maarto-logo-svg {
     .maarto-step-dot {
         margin-bottom: 0;
         flex-shrink: 0;
+    }
+}
+
+
+/* ============================================================
+   Maarto Green Brand Header & Seamless Split Hero Redesign
+   Exact hues anchored to maarto-logo.png (#0EA019 green, #FE760E orange)
+   ============================================================ */
+.maarto-navbar.maarto-navbar--green,
+body.is-homepage .maarto-navbar.maarto-navbar--green {
+    background-color: var(--maarto-header-green, #0B7A16);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 2px 14px rgba(7, 88, 16, 0.16);
+    min-height: 74px;
+    position: sticky;
+    top: 0;
+    z-index: 1035;
+}
+
+body.is-homepage .maarto-hero-wrap--green .maarto-navbar.maarto-navbar--green {
+    border-bottom-color: transparent;
+    box-shadow: none;
+}
+
+.maarto-brand-plate {
+    background-color: #FFFFFF;
+    padding: 6px 12px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(7, 88, 16, 0.14);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.maarto-brand-plate:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(7, 88, 16, 0.22);
+}
+
+.maarto-navbar--green .maarto-nav-link {
+    color: rgba(255, 255, 255, 0.94);
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 0.45rem 0.65rem;
+    position: relative;
+}
+
+.maarto-navbar--green .maarto-nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0.65rem;
+    right: 0.65rem;
+    bottom: 0.12rem;
+    height: 2px;
+    border-radius: 2px;
+    background-color: var(--maarto-orange, #FE760E);
+    transform: scaleX(0);
+    transition: transform 0.18s ease;
+}
+
+.maarto-navbar--green .maarto-nav-link:hover,
+.maarto-navbar--green .maarto-nav-link.active {
+    color: #FFFFFF;
+}
+
+.maarto-navbar--green .maarto-nav-link:hover::after,
+.maarto-navbar--green .maarto-nav-link.active::after {
+    transform: scaleX(1);
+}
+
+.maarto-navbar--green .maarto-nav-link.dropdown-toggle::after {
+    display: inline-block;
+    position: static;
+    transform: none;
+    height: auto;
+    background: none;
+    margin-left: 0.35rem;
+}
+
+.maarto-navbar--green .navbar-toggler,
+.maarto-nav-icon-btn {
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #FFFFFF;
+    background-color: rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.maarto-navbar--green .navbar-toggler:hover,
+.maarto-nav-icon-btn:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+    color: #FFFFFF;
+}
+
+.maarto-header-search-form {
+    max-width: 340px;
+}
+
+.maarto-navbar--green .maarto-search-group {
+    background-color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 999px;
+    box-shadow: 0 2px 10px rgba(7, 88, 16, 0.14);
+}
+
+.maarto-navbar--green .maarto-search-group:focus-within {
+    border-color: var(--maarto-orange, #FE760E);
+    box-shadow: 0 0 0 3px rgba(254, 118, 14, 0.32);
+}
+
+.maarto-navbar--green .maarto-search-btn {
+    border-radius: 999px !important;
+    padding: 0.28rem 0.72rem;
+}
+
+.maarto-nav-location {
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 0.38rem 0.6rem;
+    border-radius: 8px;
+    white-space: nowrap;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.maarto-nav-location i {
+    color: #FFB578;
+}
+
+.maarto-nav-location:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+}
+
+.maarto-nav-btn-outline {
+    background-color: transparent;
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    color: #FFFFFF;
+    font-weight: 700;
+    border-radius: 8px;
+    padding: 0.38rem 0.85rem;
+    white-space: nowrap;
+}
+
+.maarto-nav-btn-outline:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+    border-color: #FFFFFF;
+    color: #FFFFFF;
+}
+
+/* Seamless Green Hero Wrap */
+.maarto-hero-wrap.maarto-hero-wrap--green {
+    background: linear-gradient(160deg, var(--maarto-hero-green, #0B7A16) 0%, var(--maarto-hero-green, #0B7A16) 58%, var(--maarto-hero-green-deep, #075810) 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.maarto-hero-wrap.maarto-hero-wrap--green::before {
+    display: none;
+}
+
+.maarto-hero-wrap--green .maarto-hero {
+    padding: 3.75rem 0 5.75rem;
+    min-height: 520px;
+    position: relative;
+}
+
+.maarto-hero-wrap--green .maarto-hero-title {
+    font-size: clamp(2.35rem, 4.3vw, 3.6rem);
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: #FFFFFF;
+    margin-bottom: 1.15rem;
+}
+
+.maarto-hero-wrap--green .maarto-hero-subtitle {
+    color: var(--maarto-green-mist, #DDF2DE);
+    font-size: 1.08rem;
+    font-weight: 500;
+    line-height: 1.62;
+    max-width: 540px;
+    margin-bottom: 1.85rem;
+}
+
+.maarto-hero-wrap--green .maarto-hero-search-bar {
+    background-color: #FFFFFF;
+    border-radius: 14px;
+    padding: 0.45rem;
+    box-shadow: 0 18px 42px rgba(7, 88, 16, 0.28);
+}
+
+.maarto-hero-search-submit {
+    border-radius: 10px;
+    padding: 0.6rem 1.35rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.maarto-hero-media-frame {
+    position: relative;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 24px 56px rgba(7, 88, 16, 0.36);
+    border: 4px solid rgba(255, 255, 255, 0.22);
+    aspect-ratio: 4 / 3;
+    background-color: #075810;
+}
+
+.maarto-hero-media-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+}
+
+/* Subtle decorative circles */
+.maarto-hero-decor {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.maarto-hero-decor--one {
+    width: 360px;
+    height: 360px;
+    right: -120px;
+    top: -80px;
+    background: rgba(255, 255, 255, 0.06);
+    animation: maartoFloatSoft 8s ease-in-out infinite;
+}
+
+.maarto-hero-decor--two {
+    width: 210px;
+    height: 210px;
+    left: -70px;
+    bottom: 24px;
+    background: rgba(254, 118, 14, 0.14);
+    animation: maartoFloatSoft 10s ease-in-out infinite reverse;
+}
+
+@keyframes maartoFloatSoft {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.maarto-hero-wave {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    line-height: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.maarto-hero-wave svg {
+    width: 100%;
+    height: 44px;
+    display: block;
+}
+
+@media (max-width: 991.98px) {
+    .maarto-header-search-form {
+        max-width: 100%;
+    }
+    .maarto-hero-wrap--green .maarto-hero {
+        padding: 2.5rem 0 4.5rem;
+        min-height: auto;
+    }
+    .maarto-hero-wave svg {
+        height: 28px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .maarto-hero-decor--one,
+    .maarto-hero-decor--two {
+        animation: none;
+    }
+}
+
+
+/* ============================================================
+   Homepage Refinement: Overlapping Hero, 8-Pastel Categories, Deep Green Footer
+   ============================================================ */
+.maarto-hero-wrap.maarto-hero-wrap--overlap {
+    overflow: visible;
+    position: relative;
+    background: linear-gradient(160deg, var(--maarto-hero-green, #0B7A16) 0%, var(--maarto-hero-green, #0B7A16) 56%, var(--maarto-hero-green-deep, #075810) 100%);
+    z-index: 2;
+}
+
+.maarto-hero-bg-layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.maarto-hero-wrap--overlap .maarto-hero {
+    padding: 3.25rem 0 4.25rem;
+    min-height: 490px;
+}
+
+.maarto-hero-wrap--overlap .maarto-hero-title {
+    font-size: clamp(2.2rem, 3.85vw, 3.25rem);
+    font-weight: 900;
+    line-height: 1.09;
+    letter-spacing: -0.025em;
+    max-width: 18ch;
+    text-wrap: balance;
+}
+
+.maarto-hero-wrap--overlap .maarto-hero-subtitle {
+    max-width: 50ch;
+}
+
+.maarto-hero-media-stage {
+    position: relative;
+    z-index: 4;
+    margin-bottom: -98px;
+}
+
+.maarto-hero-media-backdrop {
+    position: absolute;
+    inset: -14px -14px 16px 18px;
+    border-radius: 30px;
+    background: linear-gradient(135deg, rgba(254, 118, 14, 0.34) 0%, rgba(255, 255, 255, 0.16) 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    z-index: 0;
+    pointer-events: none;
+}
+
+.maarto-hero-media-overlap {
+    position: relative;
+    z-index: 2;
+    border-radius: 26px;
+    overflow: hidden;
+    aspect-ratio: 16 / 11;
+    border: 6px solid rgba(255, 255, 255, 0.94);
+    box-shadow: 0 30px 70px rgba(7, 52, 12, 0.36);
+    background-color: #075810;
+    transition: box-shadow 0.3s ease;
+}
+
+.maarto-hero-media-overlap:hover {
+    box-shadow: 0 36px 80px rgba(7, 52, 12, 0.42);
+}
+
+.maarto-hero-media-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+    display: block;
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.maarto-hero-media-overlap:hover .maarto-hero-media-img {
+    transform: scale(1.04);
+}
+
+.maarto-hero-wave svg {
+    height: 60px;
+}
+
+/* Give Browse by Category generous breathing room below overlapping hero image */
+body.is-homepage #services.maarto-section {
+    padding-top: 7.75rem;
+    background-color: #FFFFFF;
+}
+
+/* 8 Distinct Pastel Category Cards */
+.maarto-cat-grid {
+    padding-top: 0.25rem;
+}
+
+.maarto-cat-card {
+    border-radius: 20px;
+    padding: 0.85rem 0.85rem 0.9rem;
+    height: 100%;
+    min-height: 0;
+    border: 1px solid rgba(36, 36, 36, 0.06);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    overflow: hidden;
+}
+
+.maarto-cat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 32px rgba(36, 36, 36, 0.09);
+    border-color: rgba(254, 118, 14, 0.30);
+}
+
+.maarto-cat-pastel-1 { background-color: #E4F6F0; } /* Mint */
+.maarto-cat-pastel-2 { background-color: #E5F5E6; } /* Soft Green */
+.maarto-cat-pastel-3 { background-color: #E3F2FD; } /* Light Blue */
+.maarto-cat-pastel-4 { background-color: #F9F4E8; } /* Warm Cream */
+.maarto-cat-pastel-5 { background-color: #FEF8DC; } /* Soft Yellow */
+.maarto-cat-pastel-6 { background-color: #EFE9FB; } /* Lavender */
+.maarto-cat-pastel-7 { background-color: #FCE8EE; } /* Light Pink */
+.maarto-cat-pastel-8 { background-color: #FEECE2; } /* Peach */
+
+.maarto-cat-pastel-1 .maarto-cat-circle { background-color: rgba(14, 160, 25, 0.14); }
+.maarto-cat-pastel-2 .maarto-cat-circle { background-color: rgba(11, 122, 22, 0.15); }
+.maarto-cat-pastel-3 .maarto-cat-circle { background-color: rgba(37, 99, 235, 0.13); }
+.maarto-cat-pastel-4 .maarto-cat-circle { background-color: rgba(217, 119, 6, 0.14); }
+.maarto-cat-pastel-5 .maarto-cat-circle { background-color: rgba(245, 158, 11, 0.18); }
+.maarto-cat-pastel-6 .maarto-cat-circle { background-color: rgba(124, 58, 237, 0.13); }
+.maarto-cat-pastel-7 .maarto-cat-circle { background-color: rgba(236, 72, 153, 0.13); }
+.maarto-cat-pastel-8 .maarto-cat-circle { background-color: rgba(254, 118, 14, 0.16); }
+
+.maarto-cat-stage {
+    position: relative;
+    margin-top: 0;
+    height: 214px;
+    padding-top: 12px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 14px 14px 0 0;
+    margin-bottom: 0;
+}
+
+.maarto-cat-circle {
+    position: absolute;
+    width: 176px;
+    height: 176px;
+    border-radius: 50%;
+    bottom: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    transition: transform 0.3s ease;
+}
+
+.maarto-cat-card:hover .maarto-cat-circle {
+    transform: translateX(-50%) scale(1.08);
+}
+
+.maarto-cat-cutout {
+    position: relative;
+    z-index: 2;
+    height: auto;
+    max-height: 200px;
+    width: auto;
+    max-width: 96%;
+    object-fit: contain;
+    object-position: center bottom;
+    display: block;
+    filter: drop-shadow(0 10px 18px rgba(36, 36, 36, 0.14));
+    transition: transform 0.32s ease;
+}
+
+.maarto-cat-card:hover .maarto-cat-cutout {
+    transform: translateY(-4px) scale(1.04);
+}
+
+.maarto-cat-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.72rem 0.9rem;
+    background-color: #FFFFFF;
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(36, 36, 36, 0.05);
+    margin-top: 0;
+}
+
+.maarto-cat-label h3 {
+    color: var(--maarto-text, #242424);
+    font-size: 0.94rem;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.maarto-cat-arrow {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: #FFFFFF;
+    color: var(--maarto-text, #242424);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.maarto-cat-card:hover .maarto-cat-arrow {
+    background-color: var(--maarto-orange, #FE760E);
+    color: #FFFFFF;
+    transform: translateX(3px);
+}
+
+@media (max-width: 991.98px) {
+    .maarto-hero-wrap--overlap .maarto-hero-title {
+        max-width: none;
+    }
+    .maarto-hero-media-stage {
+        margin-bottom: -60px;
+    }
+    .maarto-hero-media-backdrop {
+        inset: -10px -8px 12px 12px;
+        border-radius: 24px;
+    }
+    body.is-homepage #services.maarto-section {
+        padding-top: 5.5rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .maarto-hero-media-stage {
+        margin-bottom: -30px;
+    }
+    .maarto-hero-media-backdrop {
+        display: none;
+    }
+    .maarto-hero-media-overlap {
+        border-radius: 18px;
+        border-width: 4px;
+    }
+    body.is-homepage #services.maarto-section {
+        padding-top: 4rem;
+    }
+    .maarto-cat-stage {
+        height: 152px;
+        padding-top: 8px;
+        flex: 1 0 auto;
+    }
+    .maarto-cat-cutout {
+        max-height: 142px;
+    }
+    .maarto-cat-circle {
+        width: 124px;
+        height: 124px;
+        bottom: -14px;
+    }
+    .maarto-cat-label {
+        padding: 0.55rem 0.65rem;
+        min-height: 48px;
+    }
+    .maarto-cat-label h3 {
+        font-size: 0.84rem;
+    }
+    .maarto-cat-arrow {
+        width: 24px;
+        height: 24px;
+        font-size: 0.65rem;
+    }
+}
+
+/* Deep Brand Green Footer */
+.maarto-footer.maarto-footer--green {
+    background: linear-gradient(180deg, #096814 0%, #075310 100%);
+    border-top: 0;
+    color: #DDF2DE;
+    padding: 4rem 0 0;
+}
+
+.maarto-footer-brand-plate {
+    background-color: #FFFFFF;
+    padding: 10px 16px;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(5, 42, 9, 0.24);
+}
+
+.maarto-footer-desc {
+    color: #CBE8CD;
+    max-width: 310px;
+    line-height: 1.6;
+}
+
+.maarto-footer--green .maarto-footer-heading {
+    color: #FFFFFF;
+    font-weight: 800;
+    font-size: 0.94rem;
+    margin-bottom: 1rem;
+}
+
+.maarto-footer--green .maarto-footer-link {
+    color: #CBE8CD;
+    font-weight: 500;
+    transition: color 0.16s ease, transform 0.16s ease;
+}
+
+.maarto-footer--green .maarto-footer-link:hover {
+    color: var(--maarto-orange, #FE760E);
+    transform: translateX(3px);
+}
+
+.maarto-footer-bottom-strip {
+    background-color: #053D0C;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+    margin-top: 3rem;
+    padding: 1.15rem 0;
+    font-size: 0.83rem;
+    color: #C2E2C5;
+}
+
+
+/* ==========================================================================
+   Advanced UI/UX & Motion Design Upgrade — Brand Green & Orange System
+   ========================================================================== */
+
+/* --- 1. Multi-layer Organic Hero Stage --- */
+.maarto-hero-wrap.maarto-hero-wrap--rich {
+    background:
+        radial-gradient(circle at 14% 18%, rgba(28, 178, 42, 0.42) 0%, transparent 44%),
+        radial-gradient(circle at 86% 24%, rgba(254, 118, 14, 0.16) 0%, transparent 38%),
+        linear-gradient(158deg, #0C8418 0%, #096914 54%, #05440D 100%);
+}
+
+.maarto-hero-wrap--rich .maarto-navbar--green {
+    background: transparent !important;
+    box-shadow: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.maarto-hero-wrap--rich .maarto-hero {
+    padding: 3.1rem 0 2.75rem;
+    min-height: 540px;
+}
+
+.maarto-hero-grid-dots {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.1) 85%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.1) 85%, transparent 100%);
+    pointer-events: none;
+}
+
+.maarto-hero-blob {
+    position: absolute;
+    border-radius: 42% 58% 63% 37% / 44% 40% 60% 56%;
+    pointer-events: none;
+}
+
+.maarto-hero-blob--a {
+    width: 440px;
+    height: 440px;
+    top: -120px;
+    left: -110px;
+    background: radial-gradient(circle at 35% 35%, rgba(120, 236, 132, 0.24), rgba(14, 160, 25, 0.04) 70%);
+}
+
+.maarto-hero-blob--b {
+    width: 390px;
+    height: 390px;
+    top: -40px;
+    right: -100px;
+    background: radial-gradient(circle at 50% 50%, rgba(254, 118, 14, 0.22), rgba(254, 118, 14, 0.02) 70%);
+}
+
+.maarto-hero-blob--c {
+    width: 280px;
+    height: 280px;
+    bottom: 20px;
+    left: 38%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.09), transparent 72%);
+}
+
+.maarto-hero-svg-rings {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    opacity: 0.9;
+}
+
+@keyframes maartoBlobDriftA {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    50% { transform: translate3d(24px, 18px, 0) rotate(8deg) scale(1.06); }
+}
+
+@keyframes maartoBlobDriftB {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    50% { transform: translate3d(-22px, 24px, 0) rotate(-10deg) scale(1.08); }
+}
+
+@keyframes maartoScrollWheel {
+    0%, 100% { transform: translateY(0); opacity: 1; }
+    65% { transform: translateY(7px); opacity: 0.15; }
+}
+
+@media (min-width: 768px) {
+    .maarto-hero-blob--a { animation: maartoBlobDriftA 18s ease-in-out infinite; }
+    .maarto-hero-blob--b { animation: maartoBlobDriftB 22s ease-in-out infinite; }
+}
+
+/* Split-text mask wrappers for accessible GSAP headline reveal */
+.mt-split-mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+}
+
+.mt-split-word {
+    display: inline-block;
+}
+
+/* Floating Hero Service Chips */
+.maarto-hero-chip {
+    position: absolute;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 16px;
+    background-color: rgba(255, 255, 255, 0.96);
+    color: var(--maarto-text, #242424);
+    text-decoration: none;
+    box-shadow: 0 14px 32px rgba(5, 42, 9, 0.24);
+    border: 1px solid rgba(14, 160, 25, 0.12);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.maarto-hero-chip:hover {
+    color: var(--maarto-text, #242424);
+    border-color: rgba(254, 118, 14, 0.45);
+    box-shadow: 0 18px 38px rgba(5, 42, 9, 0.28);
+}
+
+.maarto-hero-chip--top {
+    top: 22px;
+    left: -34px;
+}
+
+.maarto-hero-chip--bottom {
+    bottom: -18px;
+    right: 22px;
+}
+
+.maarto-hero-chip-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.maarto-hero-chip-icon--green {
+    background-color: rgba(14, 160, 25, 0.13);
+    color: #0B7A16;
+}
+
+.maarto-hero-chip-icon--orange {
+    background-color: rgba(254, 118, 14, 0.14);
+    color: #E06200;
+}
+
+.maarto-hero-chip-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.maarto-hero-chip-text strong {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #1A2B1D;
+}
+
+.maarto-hero-chip-text small {
+    font-size: 0.7rem;
+    color: #5E6B60;
+    font-weight: 600;
+}
+
+/* Scroll Indicator */
+.maarto-hero-scroll-cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: 2.35rem;
+    color: rgba(255, 255, 255, 0.84);
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.maarto-hero-scroll-cue:hover {
+    color: #FFFFFF;
+    transform: translateY(2px);
+}
+
+.maarto-hero-scroll-mouse {
+    width: 20px;
+    height: 30px;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    border-radius: 99px;
+    display: inline-flex;
+    justify-content: center;
+    padding-top: 5px;
+}
+
+.maarto-hero-scroll-wheel {
+    width: 3px;
+    height: 6px;
+    border-radius: 99px;
+    background-color: var(--maarto-orange, #FE760E);
+    animation: maartoScrollWheel 1.8s ease-in-out infinite;
+}
+
+/* --- 2. Shared Section Eyebrow & Alternating Surfaces --- */
+.maarto-section-eyebrow {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #0B7A16;
+    background-color: rgba(14, 160, 25, 0.1);
+    padding: 0.28rem 0.7rem;
+    border-radius: 99px;
+    margin-bottom: 0.55rem;
+}
+
+.maarto-section-eyebrow--orange {
+    color: #C95600;
+    background-color: rgba(254, 118, 14, 0.12);
+}
+
+.maarto-section--categories {
+    background:
+        radial-gradient(circle at 96% 18%, rgba(14, 160, 25, 0.05) 0%, transparent 32%),
+        radial-gradient(circle at 4% 84%, rgba(254, 118, 14, 0.05) 0%, transparent 30%),
+        #FFFFFF;
+}
+
+.maarto-section--offers {
+    background: linear-gradient(180deg, #F4FAF6 0%, #FFFFFF 100%);
+    overflow-x: clip;
+}
+
+.maarto-offer-card {
+    border-left: 4px solid var(--maarto-orange, #FE760E);
+}
+
+.maarto-section--mint-pattern {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(rgba(11, 122, 22, 0.06) 1px, transparent 1px),
+        linear-gradient(180deg, #F1F8F3 0%, #EAF5EE 100%);
+    background-size: 26px 26px, 100% 100%;
+}
+
+.maarto-section--events {
+    position: relative;
+    background:
+        radial-gradient(circle at 12% 16%, rgba(254, 118, 14, 0.1) 0%, transparent 36%),
+        radial-gradient(circle at 88% 82%, rgba(14, 160, 25, 0.07) 0%, transparent 34%),
+        linear-gradient(180deg, #FFFBF5 0%, #FFF4E7 52%, #FFFFFF 100%);
+}
+
+.maarto-section--products {
+    background: linear-gradient(180deg, #F6F8F7 0%, #FFFFFF 100%);
+    overflow-x: clip;
+}
+
+.maarto-section--steps {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 85% 20%, rgba(254, 118, 14, 0.09) 0%, transparent 35%),
+        radial-gradient(circle at 10% 80%, rgba(14, 160, 25, 0.1) 0%, transparent 36%),
+        linear-gradient(135deg, #EFF8F2 0%, #F8FCF9 60%, #FFF8F0 100%);
+}
+
+.maarto-section--reviews {
+    background:
+        radial-gradient(circle at 50% 0%, rgba(14, 160, 25, 0.045) 0%, transparent 50%),
+        #FFFFFF;
+}
+
+/* --- 3. Enhanced Category, Service, Events & Product Micro-Interactions --- */
+.maarto-cat-card:hover .maarto-cat-label h3 {
+    color: #0B7A16;
+}
+
+.maarto-cat-label h3 {
+    transition: color 0.2s ease;
+}
+
+.maarto-cat-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, 0.35) 100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+.maarto-cat-card:hover::after {
+    opacity: 1;
+}
+
+.maarto-svc-copy {
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.maarto-svc-img-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(7, 52, 12, 0) 45%, rgba(7, 52, 12, 0.26) 100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.maarto-svc-card:hover .maarto-svc-img-scrim {
+    opacity: 1;
+}
+
+.maarto-price-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6B7280;
+    line-height: 1.1;
+}
+
+.maarto-price-value {
+    color: #095E13;
+}
+
+.maarto-ev-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.22rem 0.62rem;
+    border-radius: 99px;
+    background-color: rgba(254, 118, 14, 0.92);
+    color: #FFFFFF;
+    margin-bottom: 0.5rem;
+}
+
+.maarto-ev-cta {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 0.65rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    opacity: 0.92;
+    transform: translateY(4px);
+    transition: transform 0.28s ease, opacity 0.28s ease, color 0.2s ease;
+}
+
+.maarto-ev:hover .maarto-ev-cta,
+.maarto-ev:focus-visible .maarto-ev-cta {
+    transform: translateY(0);
+    opacity: 1;
+    color: #FFD3AE;
+}
+
+.maarto-ev-overlay {
+    background: linear-gradient(180deg, rgba(16, 39, 46, 0) 0%, rgba(16, 39, 46, 0.58) 46%, rgba(8, 28, 14, 0.92) 100%);
+}
+
+.maarto-prod-media {
+    transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.maarto-prod-card:hover .maarto-prod-media {
+    transform: scale(1.07);
+}
+
+/* --- 4. How Booking Works (Animated Line & Icon Badges) --- */
+.maarto-steps-gsap {
+    position: relative;
+}
+
+.maarto-steps-line-track {
+    position: absolute;
+    top: 34px;
+    left: 16.66%;
+    width: 66.68% !important;
+    right: auto;
+    padding: 0 !important;
+    height: 4px;
+    border-radius: 99px;
+    background-color: rgba(14, 160, 25, 0.16);
+    overflow: hidden;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.maarto-steps-line-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #0EA019 0%, #FE760E 100%);
+    transform-origin: left center;
+    transform: scaleX(1);
+    will-change: transform;
+}
+
+.maarto-step-badge-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.1rem;
+    z-index: 2;
+}
+
+.maarto-step-badge {
+    width: 68px;
+    height: 68px;
+    border-radius: 22px;
+    background: linear-gradient(145deg, #0C8418 0%, #075310 100%);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.45rem;
+    box-shadow: 0 14px 30px rgba(9, 104, 20, 0.24);
+    transition: transform 0.28s ease, box-shadow 0.28s ease;
+}
+
+.maarto-step-item:hover .maarto-step-badge {
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 18px 36px rgba(9, 104, 20, 0.3);
+}
+
+.maarto-step-num {
+    position: absolute;
+    top: -8px;
+    right: -10px;
+    font-size: 0.7rem;
+    font-weight: 900;
+    color: #FFFFFF;
+    background-color: var(--maarto-orange, #FE760E);
+    border: 2px solid #FFFFFF;
+    border-radius: 99px;
+    padding: 0.14rem 0.42rem;
+    line-height: 1.1;
+}
+
+/* --- 5. Interactive Reviews Carousel --- */
+.maarto-carousel-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid #D5E2D8;
+    background-color: #FFFFFF;
+    color: #1F3523;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
+}
+
+.maarto-carousel-btn:hover {
+    background-color: #0B7A16;
+    border-color: #0B7A16;
+    color: #FFFFFF;
+    transform: translateY(-1px);
+}
+
+.maarto-carousel-btn--toggle[aria-pressed="true"] {
+    background-color: var(--maarto-orange, #FE760E);
+    border-color: var(--maarto-orange, #FE760E);
+    color: #FFFFFF;
+}
+
+.maarto-rev-viewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    padding: 0.5rem 0.15rem 1rem;
+}
+
+.maarto-rev-viewport::-webkit-scrollbar {
+    display: none;
+}
+
+.maarto-rev-track {
+    display: flex;
+    gap: 1.25rem;
+}
+
+.maarto-rev-slide {
+    flex: 0 0 calc((100% - 2.5rem) / 3);
+    scroll-snap-align: start;
+}
+
+.maarto-rev-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-color: #E3EDE5;
+}
+
+.maarto-rev-stars i {
+    display: inline-block;
+}
+
+/* --- 6. Final CTA Conversion Card --- */
+.maarto-section--final-cta {
+    padding: 2.5rem 0 4rem;
+    background: linear-gradient(180deg, #FFFFFF 0%, #EFF8F2 100%);
+}
+
+.maarto-cta-band {
+    position: relative;
+    overflow: hidden;
+    border-radius: 30px;
+    padding: 4rem 2rem;
+    background:
+        radial-gradient(circle at 18% 20%, rgba(30, 186, 44, 0.38) 0%, transparent 46%),
+        radial-gradient(circle at 86% 84%, rgba(254, 118, 14, 0.3) 0%, transparent 44%),
+        linear-gradient(145deg, #0B7A16 0%, #064C0E 100%);
+    color: #FFFFFF;
+    box-shadow: 0 28px 64px rgba(6, 56, 12, 0.22);
+}
+
+.maarto-cta-orb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.maarto-cta-orb--one {
+    width: 220px;
+    height: 220px;
+    top: -80px;
+    right: -60px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.maarto-cta-orb--two {
+    width: 180px;
+    height: 180px;
+    bottom: -70px;
+    left: -50px;
+    background: rgba(254, 118, 14, 0.22);
+}
+
+.maarto-cta-eyebrow {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #FFD6B4;
+    background-color: rgba(254, 118, 14, 0.24);
+    border: 1px solid rgba(254, 118, 14, 0.42);
+    border-radius: 99px;
+    padding: 0.3rem 0.85rem;
+    margin-bottom: 1rem;
+}
+
+.maarto-cta-title {
+    font-size: clamp(1.85rem, 3.2vw, 2.6rem);
+    font-weight: 900;
+    color: #FFFFFF;
+    margin-bottom: 0.75rem;
+    letter-spacing: -0.02em;
+}
+
+.maarto-cta-subtitle {
+    color: #DCF2DE;
+    max-width: 52ch;
+    font-size: 1.02rem;
+}
+
+/* --- Responsive Refinements --- */
+@media (max-width: 991.98px) {
+    .maarto-hero-chip--top {
+        top: 12px;
+        left: 12px;
+    }
+    .maarto-hero-chip--bottom {
+        bottom: -14px;
+        right: 12px;
+    }
+    .maarto-hero-scroll-cue {
+        display: none;
+    }
+    .maarto-rev-slide {
+        flex: 0 0 calc((100% - 1.25rem) / 2);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .maarto-steps-line-track {
+        display: none;
+    }
+    .maarto-cta-band {
+        padding: 3rem 1.35rem;
+        border-radius: 22px;
+    }
+    .maarto-rev-slide {
+        flex: 0 0 86%;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .maarto-hero-chip {
+        display: none;
+    }
+    .maarto-hero-wrap--rich .maarto-hero {
+        padding: 2.25rem 0 2.5rem;
+        min-height: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .maarto-hero-blob--a,
+    .maarto-hero-blob--b,
+    .maarto-hero-scroll-wheel {
+        animation: none !important;
+    }
+    .maarto-steps-line-fill {
+        transform: scaleX(1) !important;
+    }
+}
+
+
+/* ==========================================================================
+   Scroll Progress Bar, GPU Background Wash Layers & Journey Connector Arc
+   ========================================================================== */
+.maarto-scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    z-index: 1080;
+    pointer-events: none;
+    background-color: transparent;
+}
+
+.maarto-scroll-progress-bar {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #0EA019 0%, #34D399 45%, #FE760E 100%);
+    transform-origin: left center;
+    transform: scaleX(0);
+    will-change: transform;
+}
+
+/* Pure GPU opacity transition washes for scrubbed section background shifts */
+.maarto-section-bg-wash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    will-change: opacity;
+}
+
+.maarto-section-bg-wash--mint {
+    background:
+        radial-gradient(circle at 10% 15%, rgba(14, 160, 25, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 90% 85%, rgba(14, 160, 25, 0.12) 0%, transparent 42%),
+        linear-gradient(180deg, rgba(226, 245, 232, 0.92) 0%, rgba(215, 240, 223, 0.65) 100%);
+}
+
+.maarto-section-bg-wash--warm {
+    background:
+        radial-gradient(circle at 8% 20%, rgba(254, 118, 14, 0.2) 0%, transparent 42%),
+        radial-gradient(circle at 92% 75%, rgba(254, 152, 62, 0.18) 0%, transparent 40%),
+        linear-gradient(180deg, rgba(255, 238, 217, 0.72) 0%, rgba(255, 246, 234, 0.9) 100%);
+}
+
+.maarto-section--events {
+    overflow: hidden;
+}
+
+/* Decorative dashed journey arc behind How Booking Works */
+.maarto-journey-arc {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Active glow ring when a booking step milestone lights up on scroll */
+.maarto-step-card-active .maarto-step-badge {
+    box-shadow: 0 0 0 8px rgba(14, 160, 25, 0.14), 0 18px 36px rgba(9, 104, 20, 0.3);
+}
+
+/* Overflow clipping cleanly wraps event photo parallax without shrinking edges */
+.maarto-ev img {
+    height: 116%;
+    top: -8%;
+}
+
+/* GPU-friendly mask transition target on CTA orb layers */
+.maarto-cta-orb {
+    position: absolute;
+}
+
+/* Subtle horizontal bleed so masked product photo reveals look razor clean */
+.maarto-card-media-wrap {
+    position: relative;
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .maarto-scroll-progress {
+        display: none;
+    }
+    .maarto-section-bg-wash {
+        opacity: 0.45 !important;
+    }
+}
+
+
+/* ==========================================================================
+   Premium Interactive Cards, Spotlights, Magnetic CTAs & Press Feedback
+   ========================================================================== */
+
+/* Shared cursor-tracked radial glow surfaces (no layout impact) */
+.maarto-cat-card,
+.maarto-prod-card,
+.maarto-offer-card,
+.maarto-rev-card {
+    position: relative;
+    overflow: hidden;
+    transform-style: preserve-3d;
+}
+
+.maarto-cat-card::before,
+.maarto-prod-card::before,
+.maarto-offer-card::before,
+.maarto-rev-card::before,
+.maarto-ev::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+    z-index: 1;
+}
+
+.maarto-cat-card::before {
+    background: radial-gradient(240px circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.58), transparent 68%);
+}
+
+.maarto-prod-card::before {
+    background: radial-gradient(240px circle at var(--x, 50%) var(--y, 50%), rgba(254, 118, 14, 0.13), transparent 68%);
+}
+
+.maarto-offer-card::before {
+    background: radial-gradient(220px circle at var(--x, 50%) var(--y, 50%), rgba(254, 118, 14, 0.11), transparent 70%);
+}
+
+.maarto-rev-card::before {
+    background: radial-gradient(220px circle at var(--x, 50%) var(--y, 50%), rgba(14, 160, 25, 0.08), transparent 70%);
+}
+
+.maarto-ev::before {
+    background: radial-gradient(300px circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.16), transparent 65%);
+}
+
+.maarto-cat-card:hover::before,
+.maarto-prod-card:hover::before,
+.maarto-offer-card:hover::before,
+.maarto-rev-card:hover::before,
+.maarto-ev:hover::before {
+    opacity: 1;
+}
+
+/* Keep card content & controls cleanly above spotlight pseudo-elements */
+.maarto-cat-card > *,
+.maarto-prod-card > *,
+.maarto-offer-card > *,
+.maarto-rev-card > * {
+    position: relative;
+    z-index: 2;
+}
+
+/* Prevent CSS hover transform from fighting GSAP quickTo tilt on fine-pointer desktops */
+.maarto-cat-card.mt-tilt-on:hover,
+.maarto-svc-card.mt-tilt-on:hover,
+.maarto-prod-card.mt-tilt-on:hover,
+.maarto-offer-card.mt-tilt-on:hover,
+.maarto-rev-card.mt-tilt-on:hover {
+    transform: none;
+}
+
+/* Elevated hover shadows tuned per surface */
+.maarto-cat-card:hover {
+    box-shadow: 0 20px 38px rgba(11, 80, 20, 0.12);
+    border-color: rgba(14, 160, 25, 0.34);
+}
+
+.maarto-prod-card:hover {
+    box-shadow: 0 22px 42px rgba(254, 118, 14, 0.14);
+    border-color: rgba(254, 118, 14, 0.36);
+}
+
+.maarto-offer-card {
+    transition: box-shadow 0.28s ease, border-color 0.28s ease, border-left-width 0.22s ease;
+}
+
+.maarto-offer-card:hover {
+    box-shadow: 0 18px 36px rgba(254, 118, 14, 0.12);
+    border-color: rgba(254, 118, 14, 0.38);
+    border-left-color: #E06200;
+}
+
+.maarto-rev-card:hover {
+    box-shadow: 0 18px 36px rgba(11, 80, 20, 0.1);
+    border-color: rgba(14, 160, 25, 0.28);
+}
+
+/* Animated background accent halo inside category cards */
+.maarto-cat-card:hover .maarto-cat-circle {
+    transform: translateX(-50%) scale(1.14);
+    filter: brightness(0.97);
+}
+
+/* Smooth cutout lift & crisp shadow enhancement */
+.maarto-cat-card:hover .maarto-cat-cutout {
+    transform: translateY(-7px) scale(1.06);
+}
+
+/* Smooth image transition across product & service cards */
+.maarto-prod-card .maarto-card-media-wrap {
+    border-radius: 14px;
+}
+
+.maarto-prod-media {
+    transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.35s ease;
+}
+
+.maarto-prod-card:hover .maarto-prod-media {
+    transform: scale(1.08);
+    filter: saturate(1.06);
+}
+
+/* Smooth button tactile press feedback + magnetic-ready GPU hint */
+.btn-maarto-primary,
+.btn-brand-teal,
+.btn-hero-outline,
+.btn-pill,
+.btn-pill-sm,
+.maarto-carousel-btn {
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.22s ease, transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.mt-mag-on {
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.22s ease;
+}
+
+.btn-maarto-primary:hover {
+    box-shadow: 0 10px 24px rgba(254, 118, 14, 0.32);
+}
+
+.btn-brand-teal:hover {
+    box-shadow: 0 10px 22px rgba(11, 122, 22, 0.26);
+}
+
+/* Crisp press feedback across non-magnetic CTAs (magnetic buttons animate scale smoothly via GSAP in-place) */
+.btn-maarto-primary:not(.mt-mag-on):active,
+.btn-brand-teal:not(.mt-mag-on):active,
+.btn-hero-outline:not(.mt-mag-on):active,
+.btn-pill:not(.mt-mag-on):active,
+.btn-pill-sm:not(.mt-mag-on):active,
+.maarto-carousel-btn:active {
+    transform: scale(0.96);
+    transition-duration: 0.08s;
+}
+
+.maarto-cat-card:active {
+    transform: scale(0.985);
+    transition-duration: 0.1s;
+}
+
+/* Subtle content accent glide inside category, service & product buttons */
+.btn-maarto-primary i.fa-arrow-right,
+.btn-brand-teal i.fa-arrow-right,
+.btn-outline-secondary i.fa-arrow-right,
+.maarto-ev-cta i.fa-arrow-right {
+    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.btn-maarto-primary:hover i.fa-arrow-right,
+.btn-brand-teal:hover i.fa-arrow-right,
+.btn-outline-secondary:hover i.fa-arrow-right,
+.maarto-ev:hover .maarto-ev-cta i.fa-arrow-right {
+    transform: translateX(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .maarto-cat-card::before,
+    .maarto-prod-card::before,
+    .maarto-offer-card::before,
+    .maarto-rev-card::before,
+    .maarto-ev::before {
+        display: none;
+    }
+    .btn-maarto-primary:active,
+    .btn-brand-teal:active,
+    .btn-hero-outline:active,
+    .btn-pill:active,
+    .btn-pill-sm:active,
+    .maarto-cat-card:active {
+        transform: none !important;
+    }
+}
+
+
+/* ==========================================================================
+   Premium Interactive Cards, Spotlights, Magnetic CTAs & Press Feedback
+   ========================================================================== */
+
+/* Shared cursor-tracked radial glow surfaces (no layout impact) */
+.maarto-cat-card,
+.maarto-prod-card,
+.maarto-offer-card,
+.maarto-rev-card {
+    position: relative;
+    overflow: hidden;
+    transform-style: preserve-3d;
+}
+
+.maarto-cat-card::before,
+.maarto-prod-card::before,
+.maarto-offer-card::before,
+.maarto-rev-card::before,
+.maarto-ev::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+    z-index: 1;
+}
+
+.maarto-cat-card::before {
+    background: radial-gradient(240px circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.58), transparent 68%);
+}
+
+.maarto-prod-card::before {
+    background: radial-gradient(240px circle at var(--x, 50%) var(--y, 50%), rgba(254, 118, 14, 0.13), transparent 68%);
+}
+
+.maarto-offer-card::before {
+    background: radial-gradient(220px circle at var(--x, 50%) var(--y, 50%), rgba(254, 118, 14, 0.11), transparent 70%);
+}
+
+.maarto-rev-card::before {
+    background: radial-gradient(220px circle at var(--x, 50%) var(--y, 50%), rgba(14, 160, 25, 0.08), transparent 70%);
+}
+
+.maarto-ev::before {
+    background: radial-gradient(300px circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.16), transparent 65%);
+}
+
+.maarto-cat-card:hover::before,
+.maarto-prod-card:hover::before,
+.maarto-offer-card:hover::before,
+.maarto-rev-card:hover::before,
+.maarto-ev:hover::before {
+    opacity: 1;
+}
+
+/* Keep card content & controls cleanly above spotlight pseudo-elements */
+.maarto-cat-card > *,
+.maarto-prod-card > *,
+.maarto-offer-card > *,
+.maarto-rev-card > * {
+    position: relative;
+    z-index: 2;
+}
+
+/* Prevent CSS hover transform from fighting GSAP quickTo tilt on fine-pointer desktops */
+.maarto-cat-card.mt-tilt-on:hover,
+.maarto-svc-card.mt-tilt-on:hover,
+.maarto-prod-card.mt-tilt-on:hover,
+.maarto-offer-card.mt-tilt-on:hover,
+.maarto-rev-card.mt-tilt-on:hover {
+    transform: none;
+}
+
+/* Elevated hover shadows tuned per surface */
+.maarto-cat-card:hover {
+    box-shadow: 0 20px 38px rgba(11, 80, 20, 0.12);
+    border-color: rgba(14, 160, 25, 0.34);
+}
+
+.maarto-prod-card:hover {
+    box-shadow: 0 22px 42px rgba(254, 118, 14, 0.14);
+    border-color: rgba(254, 118, 14, 0.36);
+}
+
+.maarto-offer-card {
+    transition: box-shadow 0.28s ease, border-color 0.28s ease, border-left-width 0.22s ease;
+}
+
+.maarto-offer-card:hover {
+    box-shadow: 0 18px 36px rgba(254, 118, 14, 0.12);
+    border-color: rgba(254, 118, 14, 0.38);
+    border-left-color: #E06200;
+}
+
+.maarto-rev-card:hover {
+    box-shadow: 0 18px 36px rgba(11, 80, 20, 0.1);
+    border-color: rgba(14, 160, 25, 0.28);
+}
+
+/* Animated background accent halo inside category cards */
+.maarto-cat-card:hover .maarto-cat-circle {
+    transform: translateX(-50%) scale(1.14);
+    filter: brightness(0.97);
+}
+
+/* Smooth cutout lift & crisp shadow enhancement */
+.maarto-cat-card:hover .maarto-cat-cutout {
+    transform: translateY(-7px) scale(1.06);
+}
+
+/* Smooth image transition across product & service cards */
+.maarto-prod-card .maarto-card-media-wrap {
+    border-radius: 14px;
+}
+
+.maarto-prod-media {
+    transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.35s ease;
+}
+
+.maarto-prod-card:hover .maarto-prod-media {
+    transform: scale(1.08);
+    filter: saturate(1.06);
+}
+
+/* Smooth button tactile press feedback + magnetic-ready GPU hint */
+.btn-maarto-primary,
+.btn-brand-teal,
+.btn-hero-outline,
+.btn-pill,
+.btn-pill-sm,
+.maarto-carousel-btn {
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.22s ease, transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.mt-mag-on {
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.22s ease;
+}
+
+.btn-maarto-primary:hover {
+    box-shadow: 0 10px 24px rgba(254, 118, 14, 0.32);
+}
+
+.btn-brand-teal:hover {
+    box-shadow: 0 10px 22px rgba(11, 122, 22, 0.26);
+}
+
+/* Crisp press feedback across non-magnetic CTAs (magnetic buttons animate scale smoothly via GSAP in-place) */
+.btn-maarto-primary:not(.mt-mag-on):active,
+.btn-brand-teal:not(.mt-mag-on):active,
+.btn-hero-outline:not(.mt-mag-on):active,
+.btn-pill:not(.mt-mag-on):active,
+.btn-pill-sm:not(.mt-mag-on):active,
+.maarto-carousel-btn:active {
+    transform: scale(0.96);
+    transition-duration: 0.08s;
+}
+
+.maarto-cat-card:active {
+    transform: scale(0.985);
+    transition-duration: 0.1s;
+}
+
+/* Subtle content accent glide inside category, service & product buttons */
+.btn-maarto-primary i.fa-arrow-right,
+.btn-brand-teal i.fa-arrow-right,
+.btn-outline-secondary i.fa-arrow-right,
+.maarto-ev-cta i.fa-arrow-right {
+    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.btn-maarto-primary:hover i.fa-arrow-right,
+.btn-brand-teal:hover i.fa-arrow-right,
+.btn-outline-secondary:hover i.fa-arrow-right,
+.maarto-ev:hover .maarto-ev-cta i.fa-arrow-right {
+    transform: translateX(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .maarto-cat-card::before,
+    .maarto-prod-card::before,
+    .maarto-offer-card::before,
+    .maarto-rev-card::before,
+    .maarto-ev::before {
+        display: none;
+    }
+    .btn-maarto-primary:active,
+    .btn-brand-teal:active,
+    .btn-hero-outline:active,
+    .btn-pill:active,
+    .btn-pill-sm:active,
+    .maarto-cat-card:active {
+        transform: none !important;
     }
 }

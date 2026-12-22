@@ -6,11 +6,11 @@
     @php $heroBanner = $banners->first(); @endphp
 
     {{-- 1. Hero Banner --}}
-    <section class="py-5 text-white" style="background: linear-gradient(125deg, #0F5F57 0%, #10272E 100%);">
+    <section class="py-5 text-white" style="background: linear-gradient(125deg, #242424 0%, #3A2514 100%);">
         <div class="container maarto-container py-lg-3">
             <div class="row align-items-center g-4">
                 <div class="col-12 col-lg-7">
-                    <span class="badge rounded-pill px-3 py-2 mb-3" style="background-color: rgba(248, 207, 69, 0.2); color: var(--maarto-action);">
+                    <span class="badge rounded-pill px-3 py-2 mb-3" style="background-color: rgba(254, 118, 14, 0.22); color: #FFB578;">
                         <i class="fa-solid fa-champagne-glasses me-1"></i>Maarto Events &amp; Performers
                     </span>
                     <h1 class="display-5 fw-bold text-white mb-3">

@@ -93,22 +93,22 @@
             </p>
 
             <div class="d-grid gap-2 mb-3">
-                <div class="maarto-demo-row d-flex justify-content-between align-items-center gap-2">
+                <div class="maarto-demo-row d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <div class="min-w-0">
                         <div class="small text-muted">Email</div>
-                        <div class="maarto-demo-value">{{ $demoEmail }}</div>
+                        <div class="maarto-demo-value text-nowrap" style="font-size: 0.78rem;">{{ $demoEmail }}</div>
                     </div>
-                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 flex-shrink-0 maarto-copy-btn" data-copy-text="{{ $demoEmail }}">
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2 flex-shrink-0 maarto-copy-btn" data-copy-text="{{ $demoEmail }}">
                         <i class="fa-regular fa-copy me-1"></i>Copy Email
                     </button>
                 </div>
 
-                <div class="maarto-demo-row d-flex justify-content-between align-items-center gap-2">
+                <div class="maarto-demo-row d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <div class="min-w-0">
                         <div class="small text-muted">Password</div>
-                        <div class="maarto-demo-value">{{ $demoPassword }}</div>
+                        <div class="maarto-demo-value" style="font-size: 0.82rem;">{{ $demoPassword }}</div>
                     </div>
-                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 flex-shrink-0 maarto-copy-btn" data-copy-text="{{ $demoPassword }}">
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2 flex-shrink-0 maarto-copy-btn" data-copy-text="{{ $demoPassword }}">
                         <i class="fa-regular fa-copy me-1"></i>Copy Password
                     </button>
                 </div>

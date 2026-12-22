@@ -233,11 +233,12 @@ class CustomerPortalSuiteTest extends TestCase
 
     public function test_demo_mobile_otp_1234_works_without_full_name_and_logo_renders_across_pages(): void
     {
-        // Redesigned Maarto SVG logo renders across homepage, customer login, OTP page, and admin login
+        // Official Maarto PNG logo renders across homepage, customer login, OTP page, and admin login
         foreach (['/', '/login', '/login/otp', '/admin/login'] as $page) {
             $this->get($page)
                 ->assertStatus(200)
-                ->assertSee('maarto-logo-svg', false);
+                ->assertSee('maarto-brand-logo-img', false)
+                ->assertSee('assets/images/brand/', false);
         }
 
         // Full name input must NOT appear on OTP send page

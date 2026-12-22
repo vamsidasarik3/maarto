@@ -235,7 +235,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 datasets: [{
                     label: 'Completed %',
                     data: @json($modules->pluck('completion_pct')->values()),
-                    backgroundColor: '#0F5F57',
+                    backgroundColor: '#FE760E',
                     borderRadius: 6
                 }]
             },

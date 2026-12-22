@@ -10,7 +10,7 @@
                 <div class="bg-white rounded-4 border p-4 p-md-5 shadow-sm">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom pb-3 mb-4">
                         <div>
-                            <span class="badge rounded-pill mb-2" style="background-color: rgba(15, 95, 87, 0.12); color: var(--maarto-brand);">Maarto Legal &amp; Policies</span>
+                            <span class="badge rounded-pill mb-2" style="background-color: var(--maarto-orange-soft); color: var(--maarto-orange-hover);">Maarto Legal &amp; Policies</span>
                             <h1 class="h3 fw-bold mb-1">{{ $title }}</h1>
                             <p class="small text-muted mb-0">{{ $subtitle }}</p>
                         </div>

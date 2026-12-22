@@ -7,8 +7,8 @@
             <div class="@yield('auth_col_class', 'col-12 col-md-9 col-lg-5')">
                 <div class="maarto-auth-card fade-up">
                     <div class="text-center mb-4">
-                        <a href="{{ route('home') }}" class="d-inline-flex text-decoration-none mb-3">
-                            <x-maarto-logo variant="dark" size="lg" />
+                        <a href="{{ route('home') }}" class="d-inline-flex justify-content-center text-decoration-none mb-3">
+                            <x-maarto-logo variant="tagline" size="lg" />
                         </a>
                         <h1 class="h4 fw-bold mb-1">@yield('heading', 'Customer Account')</h1>
                         <p class="small text-muted mb-0">@yield('subtitle', 'Customer Portal')</p>

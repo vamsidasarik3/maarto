@@ -216,6 +216,18 @@
                     <span>Settings</span>
                 </a>
             @endcan
+            @can('voice_assistant.view')
+                <a href="{{ route('admin.knowledge-base.index') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.knowledge-base.*') ? 'active' : '' }}">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>AI Knowledge Base</span>
+                </a>
+                <a href="{{ route('admin.voice-assistant.logs') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.voice-assistant.*') ? 'active' : '' }}">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>AI Usage &amp; Logs</span>
+                </a>
+            @endcan
         @endif
 
         @can('profile.view')

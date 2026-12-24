@@ -550,3 +550,5 @@ Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function
         Route::put('settings', [AdminReferralController::class, 'updateSettings'])->middleware('permission:settings.edit,admin')->name('settings.update');
     });
 });
+
+require __DIR__ . '/voice_assistant.php';

@@ -28,10 +28,11 @@
 
     const STATUS_LABELS = {
         idle: 'Tap to Speak',
-        welcome: 'Tap to Speak',
-        connecting: 'Processing...',
+        starting: 'Starting...',
+        welcome: 'Starting...',
+        connecting: 'Starting...',
         listening: 'Listening...',
-        thinking: 'Processing...',
+        thinking: 'Thinking...',
         speaking: 'Speaking...',
         error: 'Tap to Speak',
     };
@@ -334,6 +335,7 @@
                     this.setState('idle');
                     return;
                 }
+                this.setState('starting');
                 this.live.startOrBeginTurn({
                     conversationUuid: this.conversationUuid,
                     language: this.language,
@@ -350,6 +352,7 @@
                 return;
             }
 
+            this.setState('starting');
             this.stt.start(this.language, this.config.audioFallback);
         }
 

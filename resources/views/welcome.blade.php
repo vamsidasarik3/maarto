@@ -238,7 +238,7 @@
                             <article class="maarto-svc-card d-flex flex-column justify-content-between">
                                 <div>
                                     <div class="maarto-svc-media-wrap">
-                                        <img src="{{ $svcPhoto }}" alt="{{ $svcAlt }}" class="maarto-svc-media gsap-img-parallax maarto-blur-load" loading="lazy">
+                                        <img src="{{ $svcPhoto }}" alt="{{ $svcAlt }}" width="800" height="560" class="maarto-svc-media gsap-img-parallax maarto-blur-load" loading="lazy">
                                         <span class="maarto-svc-img-scrim" aria-hidden="true"></span>
                                         @if($service->duration_minutes)
                                             <span class="maarto-duration-pill"><i class="fa-regular fa-clock me-1"></i>{{ $service->duration_minutes }} mins</span>
@@ -283,7 +283,7 @@
 
             <div class="maarto-evs">
                 <a href="{{ route('events.category', 'birthday-party') }}" class="maarto-ev gsap-ev-item">
-                    <img src="{{ asset('assets/images/events/birthdays.webp') }}" alt="Birthday parties decor and photography" class="maarto-blur-load" loading="lazy">
+                    <img src="{{ asset('assets/images/events/birthdays.webp') }}" alt="Birthday parties decor and photography" width="1000" height="900" class="maarto-blur-load" loading="lazy">
                     <div class="maarto-ev-overlay">
                         <span class="maarto-ev-tag">Parties</span>
                         <h3>Birthday Parties</h3>
@@ -292,7 +292,7 @@
                     </div>
                 </a>
                 <a href="{{ route('events.category', 'wedding-engagement') }}" class="maarto-ev gsap-ev-item">
-                    <img src="{{ asset('assets/images/events/weddings.webp') }}" alt="Weddings and receptions celebration team" class="maarto-blur-load" loading="lazy">
+                    <img src="{{ asset('assets/images/events/weddings.webp') }}" alt="Weddings and receptions celebration team" width="1000" height="900" class="maarto-blur-load" loading="lazy">
                     <div class="maarto-ev-overlay">
                         <span class="maarto-ev-tag">Weddings</span>
                         <h3>Weddings &amp; Receptions</h3>
@@ -301,7 +301,7 @@
                     </div>
                 </a>
                 <a href="{{ route('events.landing') }}" class="maarto-ev gsap-ev-item">
-                    <img src="{{ asset('assets/images/events/performers.webp') }}" alt="Live performers, bands, and DJs" class="maarto-blur-load" loading="lazy">
+                    <img src="{{ asset('assets/images/events/performers.webp') }}" alt="Live performers, bands, and DJs" width="1000" height="900" class="maarto-blur-load" loading="lazy">
                     <div class="maarto-ev-overlay">
                         <span class="maarto-ev-tag">Live Acts</span>
                         <h3>Performers &amp; Live Acts</h3>
@@ -333,7 +333,13 @@
                                 <div>
                                     @if($product->image_url)
                                         <div class="maarto-card-media-wrap">
-                                            <img src="{{ $product->image_url }}" alt="{{ $product->title }}" class="maarto-card-media maarto-prod-media" loading="lazy">
+                                            <img src="{{ $product->image_url }}"
+                                                 alt="{{ $product->title }}"
+                                                 width="700"
+                                                 height="438"
+                                                 class="maarto-card-media maarto-prod-media"
+                                                 loading="lazy"
+                                                 onerror="this.onerror=null;this.src='{{ asset('assets/images/placeholder-product.svg') }}';">
                                         </div>
                                     @endif
                                     <h3 class="h6 fw-bold mb-2">{{ $product->title }}</h3>

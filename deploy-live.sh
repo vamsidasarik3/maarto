@@ -13,6 +13,7 @@ set -euo pipefail
 #   PHP_BIN=php
 #   COMPOSER_BIN=composer
 #   HEALTH_URL=https://your-domain.com/up
+#   DEPLOY_ALLOWED_RUNTIME_PATHS="public/robots.txt,public/sitemap.xml"
 # ==============================================================================
 
 APP_DIR="/var/www/maarto"
@@ -27,9 +28,11 @@ PHP_BIN="${PHP_BIN:-php}"
 COMPOSER_BIN="${COMPOSER_BIN:-composer}"
 HEALTH_URL="${HEALTH_URL:-}"
 WEB_GROUP="${WEB_GROUP:-}"
+DEPLOY_ALLOWED_RUNTIME_PATHS="${DEPLOY_ALLOWED_RUNTIME_PATHS:-}"
 
 TIMESTAMP="$(date '+%Y%m%d-%H%M%S')"
 DB_BACKUP_FILE=""
+SERVER_FILES_BACKUP=""
 PREV_COMMIT=""
 DEPLOYED_COMMIT=""
 ENV_HASH_BEFORE=""
@@ -158,21 +161,182 @@ PREV_SHORT="$(git rev-parse --short HEAD)"
 info "Remote URL     : $REMOTE_URL"
 info "Current branch : $CURRENT_BRANCH ($PREV_SHORT)"
 
-# 3. Stop safely if there are local uncommitted changes
-UNCOMMITTED="$(git status --porcelain)"
-if [[ -n "$UNCOMMITTED" ]]; then
-    error "Local uncommitted changes detected in $APP_DIR:"
-    printf '%s\n' "$UNCOMMITTED" | tee -a "$LOG_FILE" >&2
-    die "Deployment stopped safely to avoid overwriting local server changes."
-fi
-info "Working tree is clean."
+# 3. Categorized Git working-tree validation (never auto-runs reset --hard / clean -fd)
+is_laravel_runtime_artifact() {
+    local path="$1"
+    case "$path" in
+        bootstrap/cache/*.php) return 0 ;;
+        storage/logs/*.log|storage/logs/deployments.log) return 0 ;;
+        storage/framework/cache/*|storage/framework/sessions/*|storage/framework/views/*)
+            [[ "$(basename "$path")" != ".gitignore" ]] && return 0
+            ;;
+        storage/app/public/*|storage/app/private/*)
+            [[ "$(basename "$path")" != ".gitignore" ]] && return 0
+            ;;
+    esac
+    return 1
+}
 
-# 4. Fetch latest changes from origin/main
+is_server_seo_or_env_file() {
+    local path="$1"
+    case "$path" in
+        .env|.env.*|public/robots.txt|public/sitemap.xml|public/sitemap_*.xml|public/.htaccess)
+            return 0
+            ;;
+    esac
+    return 1
+}
+
+is_explicitly_excluded_runtime_path() {
+    local path="$1"
+    [[ -z "$DEPLOY_ALLOWED_RUNTIME_PATHS" ]] && return 1
+    local IFS=','
+    local pattern
+    for pattern in $DEPLOY_ALLOWED_RUNTIME_PATHS; do
+        pattern="${pattern#"${pattern%%[![:space:]]*}"}"
+        pattern="${pattern%"${pattern##*[![:space:]]}"}"
+        [[ -z "$pattern" ]] && continue
+        # shellcheck disable=SC2053
+        if [[ "$path" == $pattern || "$path" == "${pattern%/}/"* ]]; then
+            return 0
+        fi
+    done
+    return 1
+}
+
+TRACKED_MODIFIED=()
+UNTRACKED_FILES=()
+DELETED_FILES=()
+LARAVEL_RUNTIME_CHANGES=()
+EXCLUDED_RUNTIME_CHANGES=()
+SERVER_LOCAL_DEPLOY_SCRIPT=0
+
+while IFS= read -r status_line; do
+    [[ -z "$status_line" ]] && continue
+    xy="${status_line:0:2}"
+    raw_path="${status_line:3}"
+    # Handle rename syntax "old -> new"
+    if [[ "$raw_path" == *" -> "* ]]; then
+        file_path="${raw_path##* -> }"
+    else
+        file_path="$raw_path"
+    fi
+    # Strip surrounding quotes if Git quoted special characters
+    file_path="${file_path#\"}"
+    file_path="${file_path%\"}"
+
+    # Preserve deploy-live.sh modifications and report separately
+    if [[ "$file_path" == "deploy-live.sh" ]]; then
+        SERVER_LOCAL_DEPLOY_SCRIPT=1
+        continue
+    fi
+
+    # Detect Laravel-generated runtime artifacts in bootstrap/cache and storage
+    if is_laravel_runtime_artifact "$file_path"; then
+        LARAVEL_RUNTIME_CHANGES+=("[$xy] $file_path")
+        continue
+    fi
+
+    # Allow explicitly configured runtime paths (DEPLOY_ALLOWED_RUNTIME_PATHS)
+    if is_explicitly_excluded_runtime_path "$file_path"; then
+        EXCLUDED_RUNTIME_CHANGES+=("[$xy] $file_path")
+        continue
+    fi
+
+    if [[ "$xy" == "??" ]]; then
+        UNTRACKED_FILES+=("$file_path")
+    elif [[ "$xy" == *"D"* ]]; then
+        DELETED_FILES+=("$file_path")
+    else
+        TRACKED_MODIFIED+=("$file_path")
+    fi
+done < <(git status --porcelain=v1 -uall)
+
+if [[ ${#LARAVEL_RUNTIME_CHANGES[@]} -gt 0 ]]; then
+    info "Detected ${#LARAVEL_RUNTIME_CHANGES[@]} Laravel runtime file(s) in bootstrap/cache or storage (ignored safely):"
+    for item in "${LARAVEL_RUNTIME_CHANGES[@]}"; do
+        info "  ~ $item"
+    done
+fi
+
+if [[ ${#EXCLUDED_RUNTIME_CHANGES[@]} -gt 0 ]]; then
+    info "Excluded ${#EXCLUDED_RUNTIME_CHANGES[@]} configured runtime path(s) via DEPLOY_ALLOWED_RUNTIME_PATHS:"
+    for item in "${EXCLUDED_RUNTIME_CHANGES[@]}"; do
+        info "  ~ $item"
+    done
+fi
+
+if [[ "$SERVER_LOCAL_DEPLOY_SCRIPT" -eq 1 ]]; then
+    warn "Server-local modification detected in deploy-live.sh (preserved & reported separately)."
+fi
+
+# 4. Fetch latest changes from origin/main before deciding pull safety
 info "Fetching latest changes from ${EXPECTED_REMOTE}/${EXPECTED_BRANCH}..."
 git fetch "$EXPECTED_REMOTE" "$EXPECTED_BRANCH"
 
 REMOTE_COMMIT="$(git rev-parse "${EXPECTED_REMOTE}/${EXPECTED_BRANCH}")"
 REMOTE_SHORT="$(git rev-parse --short "${EXPECTED_REMOTE}/${EXPECTED_BRANCH}")"
+
+# Check if incoming commits touch deploy-live.sh while it has local edits
+INCOMING_FILES="$(git diff --name-only "${PREV_COMMIT}..${REMOTE_COMMIT}" || true)"
+if [[ "$SERVER_LOCAL_DEPLOY_SCRIPT" -eq 1 ]] && printf '%s\n' "$INCOMING_FILES" | grep -qx "deploy-live.sh"; then
+    TRACKED_MODIFIED+=("deploy-live.sh (incoming update conflicts with local server edits)")
+fi
+
+CONFLICT_COUNT=$(( ${#TRACKED_MODIFIED[@]} + ${#UNTRACKED_FILES[@]} + ${#DELETED_FILES[@]} ))
+if [[ "$CONFLICT_COUNT" -gt 0 ]]; then
+    error "Unexpected server-side Git changes detected in $APP_DIR. Deployment stopped safely."
+
+    if [[ ${#TRACKED_MODIFIED[@]} -gt 0 ]]; then
+        error "Tracked modifications (${#TRACKED_MODIFIED[@]}):"
+        for f in "${TRACKED_MODIFIED[@]}"; do
+            error "  [M] $f"
+        done
+    fi
+    if [[ ${#UNTRACKED_FILES[@]} -gt 0 ]]; then
+        error "Untracked files (${#UNTRACKED_FILES[@]}):"
+        for f in "${UNTRACKED_FILES[@]}"; do
+            error "  [?] $f"
+        done
+    fi
+    if [[ ${#DELETED_FILES[@]} -gt 0 ]]; then
+        error "Deleted files (${#DELETED_FILES[@]}):"
+        for f in "${DELETED_FILES[@]}"; do
+            error "  [D] $f"
+        done
+    fi
+
+    cat <<EOF | tee -a "$LOG_FILE" >&2
+
+--------------------------------------------------------------------
+SAFE CONFLICT RESOLUTION INSTRUCTIONS (Review before running)
+--------------------------------------------------------------------
+1. Inspect tracked modifications before deciding:
+     cd ${APP_DIR}
+     git diff <file>
+   - If the server change is temporary/unwanted after review:
+       git checkout -- <file>
+   - If you want to keep it safely aside before deploying:
+       git stash push -m "server-backup-${TIMESTAMP}" -- <file>
+
+2. Inspect untracked files:
+   - If it is a runtime/SEO file that should stay on the server, either
+     add it to .gitignore or set:
+       DEPLOY_ALLOWED_RUNTIME_PATHS="path/to/file" ./deploy-live.sh
+   - Otherwise move it to a backup folder outside ${APP_DIR}:
+       mv "${APP_DIR}/<file>" "${BACKUP_DIR}/"
+
+3. Inspect deleted files:
+   - Restore unintentionally deleted tracked files:
+       git checkout -- <file>
+
+4. Re-run deployment after resolving the listed items:
+     ${APP_DIR}/deploy-live.sh
+--------------------------------------------------------------------
+EOF
+    exit 1
+fi
+info "Git working tree check passed (no unexpected conflicts)."
 
 # 5. Identify incoming commits
 if [[ "$PREV_COMMIT" == "$REMOTE_COMMIT" ]]; then
@@ -199,6 +363,27 @@ BACKUP_REAL_DIR="$(realpath "$BACKUP_DIR" 2>/dev/null || echo "$BACKUP_DIR")"
 PUBLIC_REAL_DIR="$(realpath "${APP_DIR}/public" 2>/dev/null || echo "${APP_DIR}/public")"
 if [[ "$BACKUP_REAL_DIR" == "$PUBLIC_REAL_DIR"* || "$BACKUP_REAL_DIR" == "$ACTUAL_DIR"* ]]; then
     die "BACKUP_DIR ('$BACKUP_REAL_DIR') must be outside '$ACTUAL_DIR' and its public web directory."
+fi
+
+# 6b. Timestamped backup of important server-specific files BEFORE pulling/migrating
+SERVER_FILES_TO_BACKUP=()
+for candidate in .env public/robots.txt public/sitemap.xml public/.htaccess; do
+    [[ -f "$candidate" ]] && SERVER_FILES_TO_BACKUP+=("$candidate")
+done
+shopt -s nullglob
+for sm in public/sitemap_*.xml; do
+    [[ -f "$sm" ]] && SERVER_FILES_TO_BACKUP+=("$sm")
+done
+shopt -u nullglob
+if [[ "$SERVER_LOCAL_DEPLOY_SCRIPT" -eq 1 && -f "deploy-live.sh" ]]; then
+    SERVER_FILES_TO_BACKUP+=("deploy-live.sh")
+fi
+
+if [[ ${#SERVER_FILES_TO_BACKUP[@]} -gt 0 ]] && command -v tar >/dev/null 2>&1; then
+    SERVER_FILES_BACKUP="${BACKUP_DIR}/maarto-server-files-${TIMESTAMP}.tar.gz"
+    tar -czf "$SERVER_FILES_BACKUP" "${SERVER_FILES_TO_BACKUP[@]}"
+    chmod 600 "$SERVER_FILES_BACKUP"
+    success "Server-specific files backed up: ${SERVER_FILES_BACKUP} (${#SERVER_FILES_TO_BACKUP[@]} files)"
 fi
 
 # 7. Read live DB connection values from .env safely (without printing secrets)
@@ -435,6 +620,9 @@ success "Maarto live deployment SUCCEEDED!"
 success "Previous commit : ${PREV_SHORT}"
 success "Deployed commit : ${DEPLOYED_SHORT} - $(git log -1 --pretty=%s)"
 success "Database backup : ${DB_BACKUP_FILE} (${BACKUP_SIZE})"
+if [[ -n "$SERVER_FILES_BACKUP" ]]; then
+    success "Server files    : ${SERVER_FILES_BACKUP}"
+fi
 success "Deployment log  : ${LOG_FILE}"
 success "===================================================================="
 print_rollback_instructions

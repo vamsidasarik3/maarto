@@ -144,6 +144,11 @@
     pointer-events: none;
 }
 
+.mv-voice-stage[data-state="starting"] .mv-stage-aura,
+.mv-voice-stage[data-state="welcome"] .mv-stage-aura {
+    background: radial-gradient(circle, rgba(251, 127, 45, 0.36) 0%, rgba(16, 158, 28, 0.16) 54%, rgba(255, 255, 255, 0) 76%);
+}
+
 .mv-voice-stage[data-state="listening"] .mv-stage-aura {
     background: radial-gradient(circle, rgba(16, 158, 28, 0.42) 0%, rgba(16, 158, 28, 0.14) 55%, rgba(255, 255, 255, 0) 76%);
     transform: translate(-50%, -50%) scale(calc(1 + var(--mv-mic-level, 0) * 0.28));
@@ -212,12 +217,21 @@
     opacity: 1;
 }
 
+.mv-voice-stage[data-state="starting"] .mv-mascot-img--welcome,
 .mv-voice-stage[data-state="welcome"] .mv-mascot-img--welcome {
     opacity: 1;
 }
 
+.mv-voice-stage[data-state="starting"] .mv-mascot-img--idle,
 .mv-voice-stage[data-state="welcome"] .mv-mascot-img--idle {
     opacity: 0;
+}
+
+/* Subtle natural blink / facial expression micro-transition */
+.mv-voice-stage.is-blinking .mv-mascot-figure {
+    filter: brightness(1.03);
+    transform: scaleY(0.988);
+    transition: transform 0.08s ease-out, filter 0.08s ease-out;
 }
 
 /* Soft glow behind the mascot's three orange antennae */
@@ -257,6 +271,7 @@
     pointer-events: none;
 }
 
+.mv-voice-stage[data-state="starting"] .mv-waveform,
 .mv-voice-stage[data-state="listening"] .mv-waveform,
 .mv-voice-stage[data-state="speaking"] .mv-waveform,
 .mv-voice-stage[data-state="thinking"] .mv-waveform {

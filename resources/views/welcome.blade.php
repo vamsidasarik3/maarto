@@ -23,10 +23,10 @@
                 {{-- Subtle animated decorative organic SVG curves --}}
                 <svg class="maarto-hero-svg-rings gsap-hero-svg" viewBox="0 0 800 560" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path class="gsap-svg-path" d="M620 40C725 112 768 258 708 380C648 502 496 544 378 486" stroke="rgba(255,255,255,0.16)" stroke-width="2" stroke-linecap="round"/>
-                    <path class="gsap-svg-path" d="M84 480C32 390 42 260 128 190C214 120 338 118 424 176" stroke="rgba(251,127,45,0.22)" stroke-width="2" stroke-linecap="round"/>
-                    <circle class="gsap-svg-dot" cx="695" cy="148" r="7" fill="rgba(251,127,45,0.48)"/>
+                    <path class="gsap-svg-path" d="M84 480C32 390 42 260 128 190C214 120 338 118 424 176" stroke="rgba(16,158,28,0.22)" stroke-width="2" stroke-linecap="round"/>
+                    <circle class="gsap-svg-dot" cx="695" cy="148" r="7" fill="rgba(16,158,28,0.48)"/>
                     <circle class="gsap-svg-dot" cx="118" cy="202" r="5" fill="rgba(255,255,255,0.34)"/>
-                    <circle class="gsap-svg-dot" cx="560" cy="488" r="6" fill="rgba(167,243,182,0.35)"/>
+                    <circle class="gsap-svg-dot" cx="560" cy="488" r="6" fill="rgba(255,214,180,0.40)"/>
                 </svg>
 
                 <div class="maarto-hero-wave">

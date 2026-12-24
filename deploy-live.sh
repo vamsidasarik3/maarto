@@ -16,7 +16,7 @@ set -euo pipefail
 #   DEPLOY_ALLOWED_RUNTIME_PATHS="public/robots.txt,public/sitemap.xml"
 # ==============================================================================
 
-APP_DIR="/var/www/maarto"
+APP_DIR="/home/maartouser/web/staging.maarto.com/public_html"
 EXPECTED_BRANCH="main"
 EXPECTED_REMOTE="origin"
 EXPECTED_REPO_SLUG="vamsidasarik3/maarto"

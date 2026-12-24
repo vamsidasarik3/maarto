@@ -23,10 +23,10 @@ return [
     'default_language' => env('VOICE_ASSISTANT_DEFAULT_LANG', 'auto'),
     'languages' => [
         'auto' => [
-            'label' => 'Auto',
-            'native_label' => 'Auto',
+            'label' => 'Automatic Language Detection',
+            'native_label' => 'Auto Detect',
             'bcp47' => 'en-IN',
-            'note' => 'Uses browser language for mic input and matches Hindi/Telugu/English script for replies.',
+            'note' => 'Automatically detects English, Hindi, Telugu, or Tamil (including mixed-language and Romanized input).',
         ],
         'en-IN' => [
             'label' => 'English',
@@ -36,15 +36,21 @@ return [
         ],
         'hi-IN' => [
             'label' => 'Hindi',
-            'native_label' => 'हिन्दी',
+            'native_label' => 'हिंदी (Hindi)',
             'bcp47' => 'hi-IN',
             'name' => 'Hindi (India)',
         ],
         'te-IN' => [
             'label' => 'Telugu',
-            'native_label' => 'తెలుగు',
+            'native_label' => 'తెలుగు (Telugu)',
             'bcp47' => 'te-IN',
             'name' => 'Telugu (India)',
+        ],
+        'ta-IN' => [
+            'label' => 'Tamil',
+            'native_label' => 'தமிழ் (Tamil)',
+            'bcp47' => 'ta-IN',
+            'name' => 'Tamil (India)',
         ],
     ],
 
@@ -160,5 +166,9 @@ return [
         'three_version' => '0.186.0',
         'three_vrm_version' => '3.6.1',
         'cdn_base' => rtrim((string) env('VOICE_ASSISTANT_3D_CDN', 'https://cdn.jsdelivr.net/npm'), '/'),
+        // Decoupled 3D mascot image assets (swap independently without touching voice logic or UI model)
+        'mascot_idle' => env('VOICE_ASSISTANT_MASCOT_IDLE', 'assets/images/mascot/maarto-mascot-idle.webp'),
+        'mascot_welcome' => env('VOICE_ASSISTANT_MASCOT_WELCOME', 'assets/images/mascot/maarto-mascot-welcome.webp'),
+        'mascot_avatar' => env('VOICE_ASSISTANT_MASCOT_AVATAR', 'assets/images/mascot/maarto-mascot-avatar.webp'),
     ],
 ];

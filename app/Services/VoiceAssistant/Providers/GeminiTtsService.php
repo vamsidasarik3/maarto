@@ -202,6 +202,7 @@ class GeminiTtsService
         return match ($bcp47) {
             'hi-IN' => 'Hindi',
             'te-IN' => 'Telugu',
+            'ta-IN' => 'Tamil',
             default => 'Indian English',
         };
     }

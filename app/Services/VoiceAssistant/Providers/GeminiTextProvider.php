@@ -337,10 +337,11 @@ class GeminiTextProvider implements AiProviderInterface
         }
 
         $hintText = match ($languageHint) {
-            'hi-IN' => 'The speaker is likely speaking Hindi (hi-IN). Transcribe accurately in Devanagari script.',
-            'te-IN' => 'The speaker is likely speaking Telugu (te-IN). Transcribe accurately in Telugu script.',
+            'hi-IN' => 'The speaker is likely speaking Hindi (hi-IN) or Hinglish. Transcribe accurately in Devanagari script (keep brand/product/technical terms intact).',
+            'te-IN' => 'The speaker is likely speaking Telugu (te-IN) or Teluglish. Transcribe accurately in Telugu script (keep brand/product/technical terms intact).',
+            'ta-IN' => 'The speaker is likely speaking Tamil (ta-IN) or Tanglish. Transcribe accurately in Tamil script (keep brand/product/technical terms intact).',
             'en-IN' => 'The speaker is likely speaking Indian English (en-IN). Transcribe accurately in Latin script.',
-            default => 'The speaker may speak English, Hindi, or Telugu. Transcribe faithfully in the spoken language script.',
+            default => 'The speaker may speak English, Hindi, Telugu, or Tamil (including mixed-language Indian speech). Transcribe faithfully in the spoken language script.',
         };
 
         $payload = [

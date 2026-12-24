@@ -10,7 +10,7 @@
         <div class="container maarto-container py-lg-3">
             <div class="row align-items-center g-4">
                 <div class="col-12 col-lg-7">
-                    <span class="badge rounded-pill px-3 py-2 mb-3" style="background-color: rgba(254, 118, 14, 0.22); color: #FFB578;">
+                    <span class="badge rounded-pill px-3 py-2 mb-3" style="background-color: rgba(251, 127, 45, 0.22); color: #FFB578;">
                         <i class="fa-solid fa-champagne-glasses me-1"></i>Maarto Events &amp; Performers
                     </span>
                     <h1 class="display-5 fw-bold text-white mb-3">

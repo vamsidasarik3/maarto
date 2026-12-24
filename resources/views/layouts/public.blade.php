@@ -19,9 +19,6 @@
     <link rel="stylesheet" href="{{ asset('assets/css/maarto-motion.css') }}?v={{ filemtime(public_path('assets/css/maarto-motion.css')) }}">
     @if(config('voice_assistant.enabled', true))
         <link rel="stylesheet" href="{{ asset('assets/css/maarto-voice.css') }}?v={{ filemtime(public_path('assets/css/maarto-voice.css')) }}">
-        @if(config('voice_assistant.avatar.enabled_3d', true))
-            <link rel="modulepreload" href="{{ config('voice_assistant.avatar.cdn_base', 'https://cdn.jsdelivr.net/npm') . '/three@' . config('voice_assistant.avatar.three_version', '0.186.0') . '/build/three.module.js' }}" crossorigin>
-        @endif
     @endif
     @stack('styles')
 </head>
@@ -53,7 +50,7 @@
         <script src="{{ asset('assets/js/voice-assistant/tts-adapter.js') }}?v={{ filemtime(public_path('assets/js/voice-assistant/tts-adapter.js')) }}"></script>
         <script src="{{ asset('assets/js/voice-assistant/action-dispatcher.js') }}?v={{ filemtime(public_path('assets/js/voice-assistant/action-dispatcher.js')) }}"></script>
         <script src="{{ asset('assets/js/voice-assistant/live-transport-adapter.js') }}?v={{ filemtime(public_path('assets/js/voice-assistant/live-transport-adapter.js')) }}"></script>
-        <script src="{{ asset('assets/js/voice-assistant/character-3d-controller.js') }}?v={{ filemtime(public_path('assets/js/voice-assistant/character-3d-controller.js')) }}"></script>
+        <script src="{{ asset('assets/js/voice-assistant/mascot-animator.js') }}?v={{ filemtime(public_path('assets/js/voice-assistant/mascot-animator.js')) }}"></script>
         @if(config('voice_assistant.debug_mode', false))
             <script src="{{ asset('assets/js/voice-assistant/voice-debug-panel.js') }}?v={{ filemtime(public_path('assets/js/voice-assistant/voice-debug-panel.js')) }}"></script>
         @endif

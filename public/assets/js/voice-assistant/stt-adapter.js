@@ -35,12 +35,16 @@
         'hi', 'hey', 'ok', 'yes', 'no', 'go', 'up', 'buy', 'bye', 'stop', 'cart', 'home', 'help', 'back', 'open',
     ]);
     const FILLER_WORDS = new Set(['um', 'uh', 'er', 'ah', 'hmm', 'mm', 'hm']);
-    const NON_LATIN_SCRIPT_RE = /[\u0900-\u097F\u0C00-\u0C7F]/;
+    const NON_LATIN_SCRIPT_RE = /[\u0900-\u097F\u0B80-\u0BFF\u0C00-\u0C7F]/;
 
     function detectScriptLang(text) {
         const s = String(text || '');
+        if (/[\u0B80-\u0BFF]/.test(s)) return 'ta-IN';
         if (/[\u0C00-\u0C7F]/.test(s)) return 'te-IN';
         if (/[\u0900-\u097F]/.test(s)) return 'hi-IN';
+        if (/\b(enaku|enakku|ennoda|sevai|sevaigal|kaattu|kaattunga|kattunga|kudu|kudunga|epdi|eppadi|evlo|evvalavu|venum|vendum|irukka|iruku|poga|pogalam|theriyum|vanakkam|nandri|illa|illai|paakanum|parunga|pannunga)\b/i.test(s)) return 'ta-IN';
+        if (/\b(naaku|naku|naa|kaavali|kavali|chupinchu|chupandi|chupiyandi|cheppu|cheppandi|ekkada|ekkadundi|ela|entha|undi|unnayi|unna|cheskovali|vellu|veldam|namaskaram|dhanyavadalu|ledu|levu)\b/i.test(s)) return 'te-IN';
+        if (/\b(mujhe|mujhko|mera|meri|mere|dikhao|dikhaiye|kholo|kholiye|chahiye|batao|bataiye|kaise|kahan|kaha|kitna|kitne|hai|hain|nahi|nahin|karna|karo|seva|sevayein|madad|kripya|dhanyavad|namaste|le chalo|jaao|jao)\b/i.test(s)) return 'hi-IN';
         if (/[A-Za-z]/.test(s)) return 'en-IN';
         return null;
     }
@@ -145,8 +149,27 @@
         }
 
         setDetectedLanguage(bcp47) {
-            if (bcp47 === 'en-IN' || bcp47 === 'hi-IN' || bcp47 === 'te-IN') {
+            if (bcp47 === 'en-IN' || bcp47 === 'hi-IN' || bcp47 === 'te-IN' || bcp47 === 'ta-IN') {
                 this.lastDetectedLang = bcp47;
+            }
+        }
+
+        updateLanguage(requestedLang) {
+            this.requestedLang = requestedLang || 'auto';
+            const nextBcp = this.resolveBrowserLanguage(this.requestedLang);
+            if (nextBcp === this.activeBcp47) return;
+            this.activeBcp47 = nextBcp;
+            if (this.isListening && this.recognition && !this.recognitionDisabledForTurn) {
+                const currentSession = this.activeSessionId;
+                try {
+                    this.recognition.abort();
+                } catch (_) {}
+                this.recognition = null;
+                setTimeout(() => {
+                    if (currentSession === this.activeSessionId && this.isListening && !this.finalizing && !this.recognitionDisabledForTurn) {
+                        this.startSpeechRecognitionInstance(currentSession);
+                    }
+                }, 120);
             }
         }
 
@@ -162,6 +185,7 @@
                 : [navigator.language || 'en-IN'];
             for (const item of langs) {
                 const lower = String(item || '').toLowerCase();
+                if (lower.startsWith('ta')) return 'ta-IN';
                 if (lower.startsWith('te')) return 'te-IN';
                 if (lower.startsWith('hi')) return 'hi-IN';
                 if (lower.startsWith('en')) return 'en-IN';

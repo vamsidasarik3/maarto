@@ -28,7 +28,7 @@
                     <div class="d-flex flex-wrap align-items-center gap-1">
                         <span class="badge rounded-pill text-bg-light border">{{ $addr->label }}</span>
                         @if($addr->is_default)
-                            <span class="badge rounded-pill" style="background-color: rgba(14,160,25,0.12); color: var(--maarto-green);">Default</span>
+                            <span class="badge rounded-pill" style="background-color: rgba(16,158,28,0.12); color: var(--maarto-green);">Default</span>
                         @endif
                         <strong class="ms-1">{{ $addr->recipient_name }}</strong>
                         <span class="text-muted">&middot; {{ $addr->phone }}</span>

@@ -37,17 +37,17 @@
         return current + (target - current) * (1 - Math.exp(-lambda * dt));
     }
 
-    // Multilingual phoneme/character -> VRM viseme map (EN, HI Devanagari, TE Telugu)
+    // Multilingual phoneme/character -> VRM viseme map (EN, HI Devanagari, TE Telugu, TA Tamil)
     function mapCharToViseme(ch) {
         const c = String(ch || '').toLowerCase();
-        if (/[aāఅఆअआ]/.test(c)) return 'aa';
-        if (/[iīఇఈइईy]/.test(c)) return 'ih';
-        if (/[uūఉఊउऊw]/.test(c)) return 'ou';
-        if (/[eēఎఏएऐ]/.test(c)) return 'ee';
-        if (/[oōఒఓओऔ]/.test(c)) return 'oh';
-        if (/[pbమబభపఫमबभपफm]/.test(c)) return 'ou';
-        if (/[tdnlరలతదధనటడढण]/.test(c)) return 'ih';
-        if (/[szశషసशषसfv]/.test(c)) return 'ee';
+        if (/[aāఅఆअआஅஆ]/.test(c)) return 'aa';
+        if (/[iīఇఈइईஇஈy]/.test(c)) return 'ih';
+        if (/[uūఉఊउऊஉஊw]/.test(c)) return 'ou';
+        if (/[eēఎఏएऐஎஏ]/.test(c)) return 'ee';
+        if (/[oōఒఓओऔஒஓ]/.test(c)) return 'oh';
+        if (/[pbమబభపఫमबभपफமபm]/.test(c)) return 'ou';
+        if (/[tdnlరలతదధనటడढणதநனரலளறழ]/.test(c)) return 'ih';
+        if (/[szశషసशषसஸசஷfv]/.test(c)) return 'ee';
         return 'aa';
     }
 

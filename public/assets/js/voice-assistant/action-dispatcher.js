@@ -55,23 +55,23 @@
         back: 'previous page',
     });
 
-    const NAV_VERB_RE = /\b(go to|go back to|take me to|take me|open|show me|show|find|navigate to|redirect me to|redirect to|visit|browse|view|open my|go back)\b|ले चलो|खोलो|दिखाओ|जाओ|తీసుకెళ్లు|తెరువు|చూపించు|వెళ్లు/i;
-    const INFO_QUESTION_RE = /\b(what|which|how|why|when|where is my order|tell me about|difference between|price|cost|under|below|above|between|cheapest|best|top|available|details|refund policy|cancel|in stock)\b|\?/i;
+    const NAV_VERB_RE = /\b(go to|go back to|take me to|take me|open|show me|show|find|navigate to|redirect me to|redirect to|visit|browse|view|open my|go back|kaattu|kaattunga|kattunga|kholo|dikhao|chupinchu|vellu|poga)\b|ले चलो|खोलो|दिखाओ|जाओ|తీసుకెళ్లు|తెరువు|చూపించు|వెళ్లు|காட்டு|காட்டுங்கள்|திற|திறக்க|செல்லவும்|போ|அழைத்துச் செல்/i;
+    const INFO_QUESTION_RE = /\b(what|which|how|why|when|where is my order|tell me about|difference between|price|cost|under|below|above|between|cheapest|best|top|available|details|refund policy|cancel|in stock|epdi|evlo|entha|kitna|kaise)\b|\?/i;
 
     const DEST_PATTERNS = [
-        { dest: 'back', re: /^(go back|back|previous page|पिछला पेज|पीछे जाओ|వెనక్కి వెళ్లు)[.!]*$/i },
-        { dest: 'home', re: /\b(home|home page|homepage|main page|start page)\b|होम|హోమ్/i },
-        { dest: 'services', re: /\b(services page|all services|home services|services)\b|सर्विस|सर्विसेज|सेवाएं|సేవలు|సర్వీసులు/i },
-        { dest: 'products', re: /\b(products page|all products|available products|shop|products)\b|प्रोडक्ट|प्रोडक्ट्स|उत्पाद|ప్రొడక్ట్స్|ఉత్పత్తులు/i },
-        { dest: 'events', re: /\b(events page|all events|events)\b|इवेंट|इवेंट्स|ఈవెంట్|ఈవెంట్లు/i },
-        { dest: 'cart', re: /\b(my cart|shopping cart|cart page|cart|basket)\b|कार्ट|కార్ట్/i },
-        { dest: 'orders', re: /\b(my orders|orders page|orders)\b|ऑर्डर|ఆర్డర్|ఆర్డర్లు/i },
-        { dest: 'bookings', re: /\b(my bookings|bookings page|bookings)\b|बुकिंग|బుకింగ్|బుకింగ్‌లు/i },
-        { dest: 'wallet', re: /\b(my wallet|wallet page|wallet|balance)\b|वॉलेट|వాలెట్/i },
-        { dest: 'support', re: /\b(customer support|support page|help center|help & support|support)\b|सपोर्ट|मदद|సపోర్ట్|సహాయం/i },
+        { dest: 'back', re: /^(go back|back|previous page|पिछला पेज|पीछे जाओ|వెనక్కి వెళ్లు|பின்னால் போ|பின்புறம் செல்|முந்தைய பக்கம்)[.!]*$/i },
+        { dest: 'home', re: /\b(home|home page|homepage|main page|start page)\b|होम|హోమ్|ஹோம்|முகப்பு/i },
+        { dest: 'services', re: /\b(services page|all services|home services|services|sevai|sevaigal)\b|सर्विस|सर्विसेज|सेवाएं|సేవలు|సర్వీసులు|சேவைகள்|சேவை|சர்வீஸ்/i },
+        { dest: 'products', re: /\b(products page|all products|available products|shop|products|porul)\b|प्रोडक्ट|प्रोडक्ट्स|उत्पाद|ప్రొడక్ట్స్|ఉత్పత్తులు|தயாரிப்புகள்|பொருட்கள்/i },
+        { dest: 'events', re: /\b(events page|all events|events|nigazhvugal)\b|इवेंट|इवेंट्स|ఈవెంట్|ఈవెంట్లు|நிகழ்வுகள்|நிகழ்வு|ஈவென்ட்/i },
+        { dest: 'cart', re: /\b(my cart|shopping cart|cart page|cart|basket)\b|कार्ट|కార్ట్|கார்ட்|கூடை/i },
+        { dest: 'orders', re: /\b(my orders|orders page|orders)\b|ऑर्डर|ఆర్డర్లు|ఆర్డర్|ஆர்டர்கள்|ஆர்டர்/i },
+        { dest: 'bookings', re: /\b(my bookings|bookings page|bookings)\b|बुकिंग|బుకింగ్|బుకింగ్‌లు|புக்கிங்|முன்பதிவு|முன்பதிவுகள்/i },
+        { dest: 'wallet', re: /\b(my wallet|wallet page|wallet|balance)\b|वॉलेट|వాలెట్|வாலெட்/i },
+        { dest: 'support', re: /\b(customer support|support page|help center|help & support|support|udhavi)\b|सपोर्ट|मदद|సపోర్ట్|సహాయం|உதவி|ஆதரவு|சப்போர்ட்/i },
     ];
 
-    const HELP_PHRASE_RE = /^(i need help|need help|help me|customer support|contact support|मदद चाहिए|मुझे मदद चाहिए|నాకు సహాయం కావాలి|సహాయం కావాలి)[.!]*$/i;
+    const HELP_PHRASE_RE = /^(i need help|need help|help me|customer support|contact support|मदद चाहिए|मुझे मदद चाहिए|నాకు సహాయం కావాలి|సహాయం కావాలి|எனக்கு உதவி வேண்டும்|உதவி வேண்டும்|enaku udhavi venum)[.!]*$/i;
 
     // Direct filtered service search: e.g. "Show me AC repair services", "Find electrician services"
     const FILTERED_SERVICE_RE = /^(?:show me|show|find me|find|open|browse|search for|search)\s+(?:all\s+|some\s+|available\s+)?(.+?)\s+(?:services?|service)$/i;
@@ -99,7 +99,7 @@
         detectStopIntent(rawText) {
             const text = String(rawText || '').replace(/[.,?!।]+/g, '').trim().toLowerCase();
             if (!text || text.length > 36) return false;
-            return /^(stop|stop listening|be quiet|quiet|shut up|pause|exit|close|bye|goodbye|good bye|thank you bye|thanks bye|बंद करो|रुको|रुक जाओ|चुप|बाय|अलविदा|ఆపు|ఆపేయ్|చాలు|బై|గుడ్ బై)$/i.test(text);
+            return /^(stop|stop listening|be quiet|quiet|shut up|pause|exit|close|bye|goodbye|good bye|thank you bye|thanks bye|बंद करो|रुको|रुक जाओ|चुप|बाय|अलविदा|ఆపు|ఆపేయ్|చాలు|బై|గుడ్ బై|நிறுத்து|போதும்|பை|நன்றி பை|niruthu|podhum)$/i.test(text);
         }
 
         /**
@@ -110,10 +110,10 @@
             const text = String(rawText || '').replace(/[.,?!।]+/g, '').trim().toLowerCase();
             if (!text || text.length > 40) return null;
 
-            if (/^(yes|yes please|yeah|yep|sure|confirm|confirm it|go ahead|proceed|ok|okay|do it|add it|haan|han|ji|ji haan|हाँ|हां|जी|जी हाँ|कन्फर्म|कर दो|అవును|సరే|చేయండి|కన్ఫర్మ్)$/i.test(text)) {
+            if (/^(yes|yes please|yeah|yep|sure|confirm|confirm it|go ahead|proceed|ok|okay|do it|add it|haan|han|ji|ji haan|हाँ|हां|जी|जी हाँ|कन्फर्म|कर दो|అవును|సరే|చేయండి|కన్ఫర్మ్|ஆம்|ஆமாம்|சரி|செய்யுங்கள்|உறுதி|aama|aamam|sari)$/i.test(text)) {
                 return 'approve';
             }
-            if (/^(no|no thanks|cancel|cancel it|stop|don't|do not|never mind|nahi|nahin|mat karo|नहीं|मत करो|रद्द|వద్దు|రద్దు|చేయవద్దు)$/i.test(text)) {
+            if (/^(no|no thanks|cancel|cancel it|stop|don't|do not|never mind|nahi|nahin|mat karo|नहीं|मत करो|रद्द|వద్దు|రద్దు|చేయవద్దు|இல்லை|வேண்டாம்|ரத்து|செய்ய வேண்டாம்|illa|venda|vendam)$/i.test(text)) {
                 return 'cancel';
             }
             return null;
@@ -128,7 +128,7 @@
             if (!text || text.length > 96) return null;
 
             // 1. Direct "go back"
-            if (/^(go back|back|previous page|पीछे जाओ|వెనక్కి వెళ్లు)$/i.test(text)) {
+            if (/^(go back|back|previous page|पीछे जाओ|వెనక్కి వెళ్లు|பின்னால் போ|முந்தைய பக்கம்)$/i.test(text)) {
                 return { destination: 'back', label: LABELS.back, url: null, protected: false };
             }
 

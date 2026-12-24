@@ -23,8 +23,8 @@
                 {{-- Subtle animated decorative organic SVG curves --}}
                 <svg class="maarto-hero-svg-rings gsap-hero-svg" viewBox="0 0 800 560" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path class="gsap-svg-path" d="M620 40C725 112 768 258 708 380C648 502 496 544 378 486" stroke="rgba(255,255,255,0.16)" stroke-width="2" stroke-linecap="round"/>
-                    <path class="gsap-svg-path" d="M84 480C32 390 42 260 128 190C214 120 338 118 424 176" stroke="rgba(254,118,14,0.22)" stroke-width="2" stroke-linecap="round"/>
-                    <circle class="gsap-svg-dot" cx="695" cy="148" r="7" fill="rgba(254,118,14,0.48)"/>
+                    <path class="gsap-svg-path" d="M84 480C32 390 42 260 128 190C214 120 338 118 424 176" stroke="rgba(251,127,45,0.22)" stroke-width="2" stroke-linecap="round"/>
+                    <circle class="gsap-svg-dot" cx="695" cy="148" r="7" fill="rgba(251,127,45,0.48)"/>
                     <circle class="gsap-svg-dot" cx="118" cy="202" r="5" fill="rgba(255,255,255,0.34)"/>
                     <circle class="gsap-svg-dot" cx="560" cy="488" r="6" fill="rgba(167,243,182,0.35)"/>
                 </svg>
@@ -130,7 +130,7 @@
                         <h2 class="maarto-section-title">Browse by category</h2>
                         <p class="maarto-section-subtitle mb-0">Pick a category to view available services.</p>
                     </div>
-                    <a href="{{ route('browse') }}" class="btn btn-outline-secondary btn-pill-sm">View all <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                    <a href="{{ route('browse') }}" class="btn btn-maarto-primary btn-pill-sm">View all <i class="fa-solid fa-arrow-right ms-1"></i></a>
                 </div>
 
                 <div class="row g-3 g-md-4 justify-content-center maarto-cat-grid">
@@ -151,13 +151,17 @@
                                 $catPhoto = asset($catRelPath) . ($catVer ? '?v=' . $catVer : '');
                             }
                             $catAlt = $cat->image_alt ?: ($cat->name . ' professional');
+                            $photoCategorySlugs = ['home-cleaning', 'plumbing', 'electrical-work', 'ac-repair', 'painting', 'appliance-repair', 'beauty-services', 'salon-at-home'];
+                            $isPhotoCat = in_array($cat->slug, $photoCategorySlugs, true);
                         @endphp
                         <div class="col-6 col-sm-6 col-md-4 col-lg-3 gsap-cat-item">
                             <a href="{{ route('categories.show', $cat->slug) }}" class="text-decoration-none d-block h-100">
                                 <div class="maarto-cat-card maarto-cat-pastel-{{ $pastelIndex }}">
-                                    <div class="maarto-cat-stage">
-                                        <span class="maarto-cat-circle"></span>
-                                        <img src="{{ $catPhoto }}" alt="{{ $catAlt }}" class="maarto-cat-cutout" loading="lazy">
+                                    <div class="maarto-cat-stage {{ $isPhotoCat ? 'maarto-cat-stage--photo' : '' }}">
+                                        @unless($isPhotoCat)
+                                            <span class="maarto-cat-circle"></span>
+                                        @endunless
+                                        <img src="{{ $catPhoto }}" alt="{{ $catAlt }}" class="maarto-cat-cutout {{ $isPhotoCat ? 'maarto-cat-cutout--photo' : '' }}" loading="lazy">
                                     </div>
                                     <div class="maarto-cat-label">
                                         <h3 class="h6 fw-bold mb-0">{{ $cat->name }}</h3>
@@ -208,17 +212,26 @@
                         <h2 class="maarto-section-title">Popular services</h2>
                         <p class="maarto-section-subtitle mb-0">Clear upfront pricing and estimated service duration.</p>
                     </div>
-                    <a href="{{ route('browse', ['type' => 'services']) }}" class="btn btn-outline-secondary btn-pill-sm">All services <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                    <a href="{{ route('browse', ['type' => 'services']) }}" class="btn btn-maarto-primary btn-pill-sm">All services <i class="fa-solid fa-arrow-right ms-1"></i></a>
                 </div>
 
                 <div class="row g-4">
                     @foreach($featuredServices as $service)
                         @php
                             $svcSlug = $service->category?->slug;
-                            $svcPhoto = $service->image_url
-                                ?: ($svcSlug && file_exists(public_path('assets/images/services/' . $svcSlug . '.webp'))
-                                    ? asset('assets/images/services/' . $svcSlug . '.webp')
-                                    : asset('assets/images/services/home-cleaning.webp'));
+                            $rawSvcImg = $service->image ? ltrim($service->image, '/') : null;
+                            if ($rawSvcImg && str_starts_with($rawSvcImg, 'http')) {
+                                $svcPhoto = $rawSvcImg;
+                            } else {
+                                $svcRelPath = $rawSvcImg ?: ($svcSlug && file_exists(public_path('assets/images/services/' . $svcSlug . '.webp'))
+                                    ? 'assets/images/services/' . $svcSlug . '.webp'
+                                    : 'assets/images/services/home-cleaning.webp');
+                                $svcAbsPath = public_path($svcRelPath);
+                                $svcVer = file_exists($svcAbsPath) ? filemtime($svcAbsPath) : null;
+                                $svcPhoto = file_exists($svcAbsPath)
+                                    ? asset($svcRelPath) . ($svcVer ? '?v=' . $svcVer : '')
+                                    : $service->image_url;
+                            }
                             $svcAlt = $service->image_alt ?: $service->title;
                         @endphp
                         <div class="col-12 col-md-6 col-lg-4 gsap-svc-item">
@@ -265,7 +278,7 @@
                     <h2 class="maarto-section-title">Events &amp; celebrations</h2>
                     <p class="maarto-section-subtitle mb-0">Plan birthdays, weddings, and private gatherings with live performers.</p>
                 </div>
-                <a href="{{ route('events.landing') }}" class="btn btn-outline-secondary btn-pill-sm">Explore events <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                <a href="{{ route('events.landing') }}" class="btn btn-maarto-primary btn-pill-sm">Explore events <i class="fa-solid fa-arrow-right ms-1"></i></a>
             </div>
 
             <div class="maarto-evs">
@@ -310,7 +323,7 @@
                         <h2 class="maarto-section-title">Home Care Products</h2>
                         <p class="maarto-section-subtitle mb-0">Quality essentials curated for your home.</p>
                     </div>
-                    <a href="{{ route('browse', ['type' => 'products']) }}" class="btn btn-outline-secondary btn-pill-sm">View all products <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                    <a href="{{ route('browse', ['type' => 'products']) }}" class="btn btn-maarto-primary btn-pill-sm">View all products <i class="fa-solid fa-arrow-right ms-1"></i></a>
                 </div>
 
                 <div class="row g-4">
@@ -341,7 +354,7 @@
     {{-- 7. How Booking Works --}}
     <section class="maarto-section maarto-section--steps" id="how-it-works">
         <svg class="maarto-journey-arc gsap-journey-arc" viewBox="0 0 1440 240" fill="none" preserveAspectRatio="none" aria-hidden="true">
-            <path class="gsap-journey-arc-path" d="M-40 190 C 320 20, 680 230, 1080 70 S 1380 120, 1480 40" stroke="rgba(14,160,25,0.14)" stroke-width="2" stroke-dasharray="6 8" stroke-linecap="round"/>
+            <path class="gsap-journey-arc-path" d="M-40 190 C 320 20, 680 230, 1080 70 S 1380 120, 1480 40" stroke="rgba(16,158,28,0.14)" stroke-width="2" stroke-dasharray="6 8" stroke-linecap="round"/>
         </svg>
         <div class="container maarto-container position-relative" style="z-index: 2;">
             <div class="text-center mb-5 gsap-section-head">

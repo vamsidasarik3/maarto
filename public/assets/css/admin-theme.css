@@ -12,10 +12,10 @@
 :root,
 [data-theme="light"] {
     /* Official Maarto Brand Identity Tokens */
-    --maarto-primary: var(--maarto-orange, #FE760E);
-    --maarto-secondary: var(--maarto-green, #0EA019);
-    --maarto-cta: var(--maarto-orange, #FE760E);
-    --maarto-ice: var(--maarto-orange-soft, rgba(254, 118, 14, 0.10));
+    --maarto-primary: var(--maarto-orange, #FB7F2D);
+    --maarto-secondary: var(--maarto-green, #109E1C);
+    --maarto-cta: var(--maarto-orange, #FB7F2D);
+    --maarto-ice: var(--maarto-orange-soft, rgba(251, 127, 45, 0.10));
     --maarto-dark: var(--maarto-text, #242424);
     --maarto-footer-bg: var(--maarto-muted-bg, #F1F2F4);
     --maarto-background: var(--maarto-page-bg, #F7F8FA);
@@ -28,23 +28,23 @@
     --maarto-pill-radius: 8px;
 
     /* Brand Colors */
-    --primary-color: #FE760E;
-    --primary-hover: #E56506;
-    --primary-soft-bg: rgba(254, 118, 14, 0.10);
-    --primary-soft-text: #CC5804;
+    --primary-color: #FB7F2D;
+    --primary-hover: #E56A1B;
+    --primary-soft-bg: rgba(251, 127, 45, 0.10);
+    --primary-soft-text: #CC5B12;
 
     --secondary-color: #737373;
     --secondary-hover: #525252;
     --secondary-soft-bg: #F1F2F4;
     --secondary-soft-text: #525252;
 
-    --accent-color: #0EA019;
-    --accent-soft-bg: rgba(14, 160, 25, 0.10);
+    --accent-color: #109E1C;
+    --accent-soft-bg: rgba(16, 158, 28, 0.10);
 
     /* Semantic Colors */
-    --success-color: #0EA019;
-    --success-soft-bg: rgba(14, 160, 25, 0.10);
-    --success-soft-text: #0B8514;
+    --success-color: #109E1C;
+    --success-soft-bg: rgba(16, 158, 28, 0.10);
+    --success-soft-text: #0D8517;
 
     --danger-color: #DC2626;
     --danger-soft-bg: #FEE2E2;
@@ -54,16 +54,16 @@
     --warning-soft-bg: #FEF3C7;
     --warning-soft-text: #92400E;
 
-    --info-color: #FE760E;
-    --info-soft-bg: rgba(254, 118, 14, 0.10);
-    --info-soft-text: #CC5804;
+    --info-color: #FB7F2D;
+    --info-soft-bg: rgba(251, 127, 45, 0.10);
+    --info-soft-text: #CC5B12;
 
     /* Layout Surfaces (Clean White Sidebar for crisp official logo visibility) */
     --sidebar-bg: #FFFFFF;
     --sidebar-hover-bg: #F7F8FA;
-    --sidebar-active-bg: rgba(254, 118, 14, 0.10);
+    --sidebar-active-bg: rgba(251, 127, 45, 0.10);
     --sidebar-text: #242424;
-    --sidebar-text-active: #FE760E;
+    --sidebar-text-active: #FB7F2D;
     --sidebar-heading: #737373;
     --sidebar-border: #E8E8E8;
     --sidebar-width: 260px;
@@ -112,7 +112,7 @@
     --toast-shadow: 0 12px 28px -4px rgba(36, 36, 36, 0.14);
     --auth-card-shadow: 0 12px 36px rgba(36, 36, 36, 0.08);
     --landing-card-shadow: 0 8px 24px rgba(36, 36, 36, 0.06);
-    --focus-ring-shadow: 0 0 0 3px rgba(254, 118, 14, 0.18);
+    --focus-ring-shadow: 0 0 0 3px rgba(251, 127, 45, 0.18);
 
     /* Sidebar Profile Surface */
     --sidebar-profile-bg: #F7F8FA;
@@ -123,19 +123,19 @@
 
     /* Buttons */
     --btn-radius: 8px;
-    --btn-primary-bg: #FE760E;
-    --btn-primary-hover: #E56506;
+    --btn-primary-bg: #FB7F2D;
+    --btn-primary-hover: #E56A1B;
     --btn-primary-text: #FFFFFF;
 
     /* Avatar */
-    --avatar-bg: rgba(254, 118, 14, 0.12);
-    --avatar-text: #CC5804;
+    --avatar-bg: rgba(251, 127, 45, 0.12);
+    --avatar-text: #CC5B12;
 
     /* Charts */
-    --chart-primary: #FE760E;
-    --chart-accent: #0EA019;
-    --chart-accent-bg: rgba(14, 160, 25, 0.14);
-    --chart-success: #0EA019;
+    --chart-primary: #FB7F2D;
+    --chart-accent: #109E1C;
+    --chart-accent-bg: rgba(16, 158, 28, 0.14);
+    --chart-success: #109E1C;
     --chart-danger: #DC2626;
     --chart-activity: #242424;
     --chart-activity-bg: rgba(36, 36, 36, 0.08);
@@ -143,14 +143,14 @@
     --chart-tick: #737373;
 
     /* Bootstrap 5 Variable Bridge */
-    --bs-primary: #FE760E;
-    --bs-primary-rgb: 254, 118, 14;
+    --bs-primary: #FB7F2D;
+    --bs-primary-rgb: 251, 127, 45;
     --bs-secondary: #737373;
-    --bs-success: #0EA019;
-    --bs-success-rgb: 14, 160, 25;
+    --bs-success: #109E1C;
+    --bs-success-rgb: 16, 158, 28;
     --bs-danger: #DC2626;
     --bs-warning: #D97706;
-    --bs-info: #FE760E;
+    --bs-info: #FB7F2D;
     --bs-body-bg: #F7F8FA;
     --bs-body-color: #242424;
     --bs-border-color: #E8E8E8;

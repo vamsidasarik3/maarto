@@ -123,6 +123,7 @@
             this.onFallback = options.onFallback || (() => {});
             this.onError = options.onError || (() => {});
             this.onTurnFinished = options.onTurnFinished || (() => {});
+            this.onTranscript = options.onTranscript || (() => {});
             this.onDebug = options.onDebug || (() => {});
 
             this.ws = null;
@@ -718,6 +719,7 @@
                 this.userTranscriptBuffer += sc.inputTranscription.text;
                 const heard = this.userTranscriptBuffer.trim();
                 console.log('[MaartoLive] heard:', heard);
+                this.onTranscript({ role: 'user', text: heard, lang: this.language });
                 this.onDebug('partial_transcript', { text: heard, lang: this.language });
             }
 
@@ -728,7 +730,9 @@
                     this.onDebug('ws_diag', { firstReplyMs });
                 }
                 this.assistantTranscriptBuffer += sc.outputTranscription.text;
-                this.onDebug('ai_text_delta', { text: this.assistantTranscriptBuffer.trim() });
+                const reply = this.assistantTranscriptBuffer.trim();
+                this.onTranscript({ role: 'assistant', text: reply, lang: this.language });
+                this.onDebug('ai_text_delta', { text: reply });
             }
 
             if (sc.modelTurn && Array.isArray(sc.modelTurn.parts)) {

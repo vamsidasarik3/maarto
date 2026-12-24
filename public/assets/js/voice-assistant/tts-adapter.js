@@ -396,11 +396,12 @@
                 return;
             }
 
-            if (!voice && (bcp47 === 'hi-IN' || bcp47 === 'te-IN')) {
+            if (!voice && (bcp47 === 'hi-IN' || bcp47 === 'te-IN' || bcp47 === 'ta-IN')) {
                 if (allowServerFallback && this.serverTtsUrl && this.AudioCtxCtor) {
                     this.playServerTts(myPlayId, cleanText, bcp47, false);
                 } else {
-                    this.onFallback('No ' + (bcp47 === 'te-IN' ? 'Telugu' : 'Hindi') + ' voice installed on this device.');
+                    const langName = bcp47 === 'ta-IN' ? 'Tamil' : (bcp47 === 'te-IN' ? 'Telugu' : 'Hindi');
+                    this.onFallback('No ' + langName + ' voice installed on this device.');
                     this.onError('Missing local voice for ' + bcp47);
                     this.notifySegmentFinished(false);
                 }

@@ -79,7 +79,7 @@ class OpenPageTool implements VoiceToolInterface
 
     public function description(): string
     {
-        return 'Navigate the customer to an approved Maarto destination (home, products, services, events, cart, orders, bookings, support), go back to the previous page ("back"), or open a numbered item from the previous search results ("result_item" with 1-based result_index like 2 for "the second one"). Understands English, Hindi, and Telugu navigation commands.';
+        return 'Navigate the customer to an approved Maarto destination (home, products, services, events, cart, orders, bookings, support), go back to the previous page ("back"), or open a numbered item from the previous search results ("result_item" with 1-based result_index like 2 for "the second one"). Understands English, Hindi, Telugu, and Tamil navigation commands (including Romanized and mixed-language input).';
     }
 
     public function parametersSchema(): array

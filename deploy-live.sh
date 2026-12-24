@@ -20,7 +20,7 @@ EXPECTED_BRANCH="main"
 EXPECTED_REMOTE="origin"
 EXPECTED_REPO_SLUG="vamsidasarik3/maarto"
 
-BACKUP_DIR="${BACKUP_DIR:-/var/backups/maarto}"
+BACKUP_DIR="${BACKUP_DIR:-/home/maartouser/web/staging.maarto.com/backups/maarto}"
 LOG_FILE="${APP_DIR}/storage/logs/deployments.log"
 LOCK_FILE="/tmp/maarto-deploy-live.lock"
 PHP_BIN="${PHP_BIN:-php}"

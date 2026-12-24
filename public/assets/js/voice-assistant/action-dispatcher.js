@@ -252,17 +252,52 @@
                     return true;
                 }
 
-                // Swap main content (+ header if same structure) while leaving #maartoVoiceRoot untouched!
+                // Sync body classes first (controls body.is-homepage styling)
+                document.body.className = doc.body.className;
+
+                // Swap top-level header/hero chrome before <main> while keeping #maartoVoiceRoot untouched.
+                // This removes the Home-only .maarto-hero-wrap / .maarto-scroll-progress when navigating
+                // to Services/Categories/etc., and restores it when navigating back to Home.
+                const isChromeNode = (el) => {
+                    if (!el || el.nodeType !== 1) return false;
+                    const tag = el.tagName.toLowerCase();
+                    if (tag === 'script' || tag === 'style' || tag === 'link') return false;
+                    if (el.id === 'maartoVoiceRoot') return false;
+                    return true;
+                };
+
+                const collectNodesBeforeMain = (bodyEl, mainEl) => {
+                    const list = [];
+                    let node = bodyEl.firstElementChild;
+                    while (node && node !== mainEl) {
+                        if (isChromeNode(node)) {
+                            list.push(node);
+                        }
+                        node = node.nextElementSibling;
+                    }
+                    return list;
+                };
+
+                const oldChrome = collectNodesBeforeMain(document.body, curMain);
+                const newChrome = collectNodesBeforeMain(doc.body, nextMain);
+
+                // Replace <main> content
                 curMain.replaceWith(nextMain);
-                const nextHeader = doc.querySelector('header');
-                const curHeader = document.querySelector('header');
-                if (nextHeader && curHeader && !nextHeader.closest('main')) {
-                    curHeader.replaceWith(nextHeader);
-                }
+
+                // Remove old header/hero siblings before <main>, then insert target page's header/hero siblings
+                oldChrome.forEach((el) => el.remove());
+                newChrome.forEach((el) => {
+                    nextMain.parentNode.insertBefore(document.importNode(el, true), nextMain);
+                });
+
                 if (doc.title) {
                     document.title = doc.title;
                 }
-                document.body.className = doc.body.className;
+
+                // Clear any stale hero elements if target page is not the homepage
+                if (!document.body.classList.contains('is-homepage')) {
+                    document.querySelectorAll('.maarto-hero-wrap, .maarto-scroll-progress').forEach((el) => el.remove());
+                }
 
                 const finalUrl = res.redirected ? (new URL(res.url).pathname + new URL(res.url).search) : targetUrl;
                 if (window.location.pathname + window.location.search !== finalUrl) {

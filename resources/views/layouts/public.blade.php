@@ -26,7 +26,7 @@
     @stack('styles')
 </head>
 <body class="d-flex flex-column min-vh-100 {{ request()->routeIs('home') ? 'is-homepage' : '' }}">
-    @hasSection('hero_header')
+    @if(request()->routeIs('home') && \Illuminate\Support\Facades\View::hasSection('hero_header'))
         @yield('hero_header')
     @else
         @include('public.partials.header')

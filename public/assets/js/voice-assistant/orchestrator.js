@@ -28,13 +28,24 @@
 
     const STATUS_LABELS = {
         idle: 'Tap to Speak',
-        starting: 'Starting...',
-        welcome: 'Starting...',
-        connecting: 'Starting...',
+        greeting: 'Hi! Tap to Speak',
         listening: 'Listening...',
         thinking: 'Thinking...',
+        processing: 'Working...',
         speaking: 'Speaking...',
+        explaining: 'Speaking...',
+        waiting: 'Tap to Speak',
+        success: 'Done!',
+        confused: 'Try again',
+        surprised: 'Tap to Speak',
+        empathetic: 'Here to help',
         error: 'Tap to Speak',
+        goodbye: 'See you!',
+        sleeping: 'Tap to Wake',
+        // Back-compat aliases
+        starting: 'Hi! Tap to Speak',
+        welcome: 'Hi! Tap to Speak',
+        connecting: 'Working...',
     };
 
     const LANG_CONFIRM_SPOKEN = {
@@ -52,6 +63,7 @@
 
             this.stageEl = document.getElementById('mvVoiceStage');
             this.figureEl = document.getElementById('mvMascotFigure');
+            this.canvasEl = document.getElementById('mvMascotCanvas');
             this.characterBtn = document.getElementById('mvCharacterBtn');
             this.minimizeBtn = document.getElementById('mvMinimizeBtn');
             this.launcherBtn = document.getElementById('mvLauncherBtn');
@@ -95,6 +107,9 @@
             this.pendingNavigation = null;
             this.navFallbackTimer = null;
             this.errorResetTimer = null;
+            this.reactionTimer = null;
+            this.minimizeDelayTimer = null;
+            this.pendingReaction = null;
             this.lastSubmittedSig = '';
             this.lastSubmittedAt = 0;
 
@@ -120,7 +135,7 @@
                 ? new window.MaartoVoice.MascotAnimator({
                     stageEl: this.stageEl,
                     figureEl: this.figureEl,
-                    panelEl: null,
+                    canvasEl: this.canvasEl,
                     launcherEl: this.launcherBtn,
                 })
                 : null;
@@ -139,20 +154,54 @@
                 engine: this.config.ttsEngine,
                 csrfToken: this.csrfToken,
                 onDebug: dbg,
+                onAudioNode: (audioCtx, sourceNode) => {
+                    if (this.animator) {
+                        this.animator.setLifecycle('playback', 'playing');
+                        this.animator.attachAudioAnalyser(audioCtx, sourceNode);
+                    }
+                },
+                onAudioRelease: () => {
+                    if (this.animator) {
+                        this.animator.detachAudioAnalyser();
+                    }
+                },
+                onBoundary: (char) => {
+                    if (this.animator) {
+                        this.animator.pulseSpeechBoundary(char);
+                    }
+                },
                 onStart: () => {
                     // Stop listening while speaking to prevent audio feedback loops
                     if (this.stt && this.stt.isListening) {
                         this.stt.abort();
                     }
-                    this.setState('speaking');
+                    if (this.animator) {
+                        this.animator.setLifecycle('tts', 'playing');
+                        this.animator.setLifecycle('playback', 'playing');
+                    }
+                    const talkState = this.pendingNavigation ? 'explaining' : 'speaking';
+                    this.setState(talkState);
                 },
                 onEnd: () => {
+                    if (this.animator) {
+                        this.animator.detachAudioAnalyser();
+                        this.animator.setLifecycle('tts', 'idle');
+                        this.animator.setLifecycle('playback', 'idle');
+                    }
                     if (this.pendingNavigation) {
-                        this.executePendingNavigation();
+                        this.flashReactionState('success', 700, () => {
+                            this.executePendingNavigation();
+                        });
                         return;
                     }
                     if (!this.isBusy && !(this.stt && this.stt.isListening)) {
-                        this.setState('idle');
+                        const reaction = this.pendingReaction;
+                        this.pendingReaction = null;
+                        if (reaction) {
+                            this.flashReactionState(reaction, 1800);
+                        } else {
+                            this.setState('idle');
+                        }
                     }
                 },
                 onFallback: (msg) => {
@@ -161,11 +210,16 @@
                 },
                 onError: (msg) => {
                     console.warn('[MaartoVoice TTS ERROR]', msg);
+                    if (this.animator) {
+                        this.animator.detachAudioAnalyser();
+                        this.animator.setLifecycle('tts', 'error');
+                        this.animator.setLifecycle('playback', 'idle');
+                    }
                     this.reportClientEvent('tts_fallback', 'TTS_PLAYBACK_ERROR');
                     if (this.pendingNavigation) {
                         this.executePendingNavigation();
                     } else {
-                        this.flashErrorState(1600);
+                        this.flashErrorState(1800);
                     }
                 },
             });
@@ -175,6 +229,9 @@
                 initialNoSpeechMs: this.config.initialNoSpeechMs,
                 onDebug: dbg,
                 onStart: () => {
+                    if (this.animator) {
+                        this.animator.setLifecycle('stt', 'listening');
+                    }
                     if (this.debug) {
                         this.debug.set('micState', 'ACTIVE');
                         this.debug.setStatus('LISTENING', 'ok');
@@ -182,32 +239,60 @@
                     this.setState('listening');
                 },
                 onInterim: (liveText) => {
+                    if (this.animator) {
+                        this.animator.setLifecycle('stt', 'speech_detected');
+                    }
                     if (this.debug) {
                         this.debug.set('partial', liveText);
                         this.debug.markSpeech(true);
                     }
                 },
                 onFinal: (transcript, detectedLang) => {
+                    if (this.animator) {
+                        this.animator.setLifecycle('stt', 'inactive');
+                    }
                     if (this.debug) {
                         this.debug.set('final', transcript);
                         this.debug.log(`Final (${detectedLang || 'auto'}): "${transcript}"`, 'ok');
                     }
+                    if (!String(transcript || '').trim()) {
+                        this.flashReactionState('confused', 1800);
+                        return;
+                    }
                     if (detectedLang) {
                         this.rememberLanguage(detectedLang);
                     }
+                    this.setState('thinking');
                     this.sendVoiceCommand(transcript, detectedLang);
                 },
                 onAudioClip: (blob) => {
+                    if (this.animator) {
+                        this.animator.setLifecycle('stt', 'inactive');
+                    }
                     this.uploadAudioClip(blob);
                 },
                 onError: (err) => {
                     console.warn('[MaartoVoice STT]', err.code, err.message);
                     this.reportClientEvent('stt_failed', err.code || 'STT_ERROR');
-                    this.flashErrorState(2200);
+                    const code = String((err && err.code) || '').toLowerCase();
+                    if (this.animator) {
+                        this.animator.setLifecycle('stt', code.includes('not-allowed') ? 'denied' : 'error');
+                    }
+                    if (code.includes('no-speech')) {
+                        this.flashReactionState('confused', 1800);
+                    } else if (code.includes('not-allowed') || code.includes('denied')) {
+                        this.flashReactionState('empathetic', 2200);
+                    } else {
+                        this.flashErrorState(2000);
+                    }
                 },
                 onEnd: () => {
+                    if (this.animator) {
+                        this.animator.setLifecycle('stt', 'inactive');
+                    }
                     if (!this.isBusy && !this.tts.isSpeaking && this.state === 'listening') {
-                        this.setState('idle');
+                        this.setState('waiting');
+                        this.flashReactionState('waiting', 1400);
                     }
                 },
             });
@@ -239,7 +324,14 @@
                     onVoiceLevel: (rms) => {
                         if (this.animator) this.animator.setVoiceLevel(rms);
                     },
+                    onAudioSource: (audioCtx, sourceNode) => {
+                        if (this.animator && typeof this.animator.attachAudioAnalyser === 'function') {
+                            this.animator.setLifecycle('playback', 'playing');
+                            this.animator.attachAudioAnalyser(audioCtx, sourceNode);
+                        }
+                    },
                     onToolAction: (navAction, onOpened) => {
+                        this.setState('explaining');
                         this.actions.execute(navAction, {
                             softNav: true,
                             prevRoute: this.readSession(STORAGE_KEY_PREV_ROUTE),
@@ -260,7 +352,7 @@
                         this.flashErrorState(2000);
                     },
                     onTurnFinished: () => {
-                        this.setState('idle');
+                        this.flashReactionState('success', 1500);
                     },
                 })
                 : null;
@@ -276,19 +368,21 @@
 
             if (this.minimizeBtn) {
                 this.minimizeBtn.addEventListener('click', () => {
-                    this.stopAll();
-                    this.setMinimized(true);
+                    this.stopAll(true);
+                    this.setState('goodbye');
+                    clearTimeout(this.minimizeDelayTimer);
+                    this.minimizeDelayTimer = setTimeout(() => {
+                        this.setMinimized(true);
+                    }, 680);
                 });
             }
 
             if (this.launcherBtn) {
                 this.launcherBtn.addEventListener('click', () => {
+                    clearTimeout(this.minimizeDelayTimer);
                     this.tts.unlock();
                     this.setMinimized(false);
-                    this.setState('welcome');
-                    setTimeout(() => {
-                        if (this.state === 'welcome') this.setState('idle');
-                    }, 1600);
+                    this.flashReactionState('greeting', 1550);
                 });
             }
 
@@ -301,6 +395,8 @@
             const cleanup = () => {
                 clearTimeout(this.navFallbackTimer);
                 clearTimeout(this.errorResetTimer);
+                clearTimeout(this.reactionTimer);
+                clearTimeout(this.minimizeDelayTimer);
                 if (this.abortController) this.abortController.abort();
                 if (this.live) this.live.stop();
                 if (this.stt) this.stt.abort();
@@ -328,6 +424,9 @@
 
         toggleVoiceInteraction() {
             clearTimeout(this.errorResetTimer);
+            clearTimeout(this.reactionTimer);
+            clearTimeout(this.minimizeDelayTimer);
+            this.pendingReaction = null;
 
             if (this.useLiveMode && this.live) {
                 if (this.live.isAiSpeaking || this.live.awaitingReply || this.live.turnActive || this.live.isConnecting) {
@@ -335,7 +434,7 @@
                     this.setState('idle');
                     return;
                 }
-                this.setState('starting');
+                this.setState('processing');
                 this.live.startOrBeginTurn({
                     conversationUuid: this.conversationUuid,
                     language: this.language,
@@ -352,14 +451,16 @@
                 return;
             }
 
-            this.setState('starting');
+            this.setState('greeting');
             this.stt.start(this.language, this.config.audioFallback);
         }
 
-        stopAll() {
+        stopAll(silent = false) {
             clearTimeout(this.navFallbackTimer);
             clearTimeout(this.errorResetTimer);
+            clearTimeout(this.reactionTimer);
             this.pendingNavigation = null;
+            this.pendingReaction = null;
             this.activeTurnId++;
             if (this.abortController) {
                 this.abortController.abort();
@@ -369,7 +470,16 @@
             if (this.live) this.live.interruptAndIdle('Stopped');
             if (this.stt) this.stt.abort();
             if (this.tts) this.tts.stop(true);
-            this.setState('idle');
+            if (this.animator) {
+                this.animator.detachAudioAnalyser();
+                this.animator.setLifecycle('stt', 'inactive');
+                this.animator.setLifecycle('ai', 'idle');
+                this.animator.setLifecycle('tts', 'idle');
+                this.animator.setLifecycle('playback', 'idle');
+            }
+            if (!silent) {
+                this.setState('idle');
+            }
         }
 
         setState(nextState) {
@@ -391,14 +501,23 @@
             }
         }
 
-        flashErrorState(durationMs = 2000) {
-            this.setState('error');
+        flashReactionState(reactionState, durationMs = 1600, onDone = null) {
             clearTimeout(this.errorResetTimer);
-            this.errorResetTimer = setTimeout(() => {
+            clearTimeout(this.reactionTimer);
+            this.setState(reactionState);
+            this.reactionTimer = setTimeout(() => {
+                if (typeof onDone === 'function') {
+                    onDone();
+                    return;
+                }
                 if (!this.isBusy && !this.tts.isSpeaking && !(this.stt && this.stt.isListening)) {
                     this.setState('idle');
                 }
             }, durationMs);
+        }
+
+        flashErrorState(durationMs = 2000) {
+            this.flashReactionState('error', durationMs);
         }
 
         syncLanguageUi() {
@@ -551,9 +670,14 @@
             }
 
             // 5. Internal Gemini backend request -> speak reply automatically (NEVER render text chat)
+            const isHelpQuery = /\b(help|support|issue|problem|refund|cancel|assist|contact|complaint)\b|मदद|సహాయం|உதவி/i.test(text);
             const turnId = ++this.activeTurnId;
             this.isBusy = true;
-            this.setState('thinking');
+            this.pendingReaction = isHelpQuery ? 'empathetic' : 'success';
+            if (this.animator) {
+                this.animator.setLifecycle('ai', 'processing');
+            }
+            this.setState('processing');
 
             const controller = new AbortController();
             this.abortController = controller;
@@ -594,13 +718,18 @@
                 this.rememberLanguage(speakLang);
 
                 if (!res.ok || !data.ok) {
+                    this.pendingReaction = null;
+                    if (this.animator) this.animator.setLifecycle('ai', 'error');
                     this.flashErrorState(2000);
                     this.tts.speak(data.message || this.localizedPhrase('generic_error', speakLang), speakLang);
                     return;
                 }
 
+                if (this.animator) this.animator.setLifecycle('ai', 'done');
+
                 if (data.pending_confirmation && data.pending_confirmation.action_token) {
                     this.savePendingConfirmation(data.pending_confirmation);
+                    this.pendingReaction = 'waiting';
                 }
 
                 const reply = data.reply_text || '';
@@ -609,8 +738,12 @@
                     : null;
 
                 if (autoAction) {
+                    this.pendingReaction = 'success';
                     this.queueNavigationAfterSpeech(autoAction, reply, speakLang);
                 } else {
+                    if (/not found|couldn't find|no (matching|products|services)|sorry|unclear/i.test(reply)) {
+                        this.pendingReaction = 'confused';
+                    }
                     this.tts.speak(reply, speakLang);
                 }
             } catch (err) {
@@ -618,6 +751,8 @@
                 if (turnId !== this.activeTurnId) return;
                 this.abortController = null;
                 this.isBusy = false;
+                this.pendingReaction = null;
+                if (this.animator) this.animator.setLifecycle('ai', 'error');
                 this.flashErrorState(2000);
                 const key = (err && err.name === 'AbortError') ? 'generic_error' : 'network_error';
                 this.tts.speak(this.localizedPhrase(key, effectiveSpeakLang), effectiveSpeakLang);

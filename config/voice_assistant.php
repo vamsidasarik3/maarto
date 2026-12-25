@@ -169,6 +169,11 @@ return [
         // Decoupled 3D mascot image assets (swap independently without touching voice logic or UI model)
         'mascot_idle' => env('VOICE_ASSISTANT_MASCOT_IDLE', 'assets/images/mascot/maarto-mascot-idle.webp'),
         'mascot_welcome' => env('VOICE_ASSISTANT_MASCOT_WELCOME', 'assets/images/mascot/maarto-mascot-welcome.webp'),
+        'mascot_listening' => env('VOICE_ASSISTANT_MASCOT_LISTENING', 'assets/images/mascot/maarto-mascot-listening.webp'),
+        'mascot_thinking' => env('VOICE_ASSISTANT_MASCOT_THINKING', 'assets/images/mascot/maarto-mascot-thinking.webp'),
+        'mascot_processing' => env('VOICE_ASSISTANT_MASCOT_PROCESSING', 'assets/images/mascot/maarto-mascot-processing.webp'),
+        'mascot_speaking' => env('VOICE_ASSISTANT_MASCOT_SPEAKING', 'assets/images/mascot/maarto-mascot-speaking.webp'),
+        'mascot_success' => env('VOICE_ASSISTANT_MASCOT_SUCCESS', 'assets/images/mascot/maarto-mascot-success.webp'),
         'mascot_avatar' => env('VOICE_ASSISTANT_MASCOT_AVATAR', 'assets/images/mascot/maarto-mascot-avatar.webp'),
     ],
 ];

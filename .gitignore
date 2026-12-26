@@ -27,3 +27,4 @@ yarn-error.log
 /.deploy
 /backups
 /storage/logs/deployments.log
+/video/

@@ -85,9 +85,17 @@ class RazorpayPaymentService
                 throw new RuntimeException('Payment order mismatch: Razorpay order does not belong to this local order.');
             }
 
-            // Idempotent return if already captured
-            if ($payment->isCaptured() && $payment->gateway_payment_id === $gatewayPaymentId) {
-                return $payment;
+            // Idempotent return if already captured with the same payment ID; block replacement attempts
+            if ($payment->isCaptured()) {
+                if ($payment->gateway_payment_id === $gatewayPaymentId) {
+                    return $payment;
+                }
+
+                throw new RuntimeException('This payment order has already been captured with a different payment reference.');
+            }
+
+            if ($lockedOrder->payment_status === 'paid') {
+                throw new RuntimeException('This order has already been marked as paid.');
             }
 
             $this->gateway->verifyPaymentSignature([
@@ -110,7 +118,19 @@ class RazorpayPaymentService
                 throw new RuntimeException('Gateway payment order_id mismatch.');
             }
 
-            $gatewayStatus = strtolower((string) ($fetched['status'] ?? 'captured'));
+            $gatewayStatus = strtolower((string) ($fetched['status'] ?? ''));
+            if (! in_array($gatewayStatus, ['captured', 'authorized'], true)) {
+                $reason = (string) ($fetched['error_description'] ?? "Unexpected Razorpay payment status: {$gatewayStatus}");
+                $payment->update([
+                    'gateway_payment_id' => $gatewayPaymentId,
+                    'payment_method' => $fetched['method'] ?? null,
+                    'status' => $gatewayStatus === 'failed' ? 'failed' : $payment->status,
+                    'failure_reason' => mb_substr($reason, 0, 480),
+                ]);
+
+                throw new RuntimeException("Payment was not completed at Razorpay (status: {$gatewayStatus}).");
+            }
+
             $isCaptured = $gatewayStatus === 'captured';
 
             $payment->update([
@@ -232,16 +252,28 @@ class RazorpayPaymentService
         $gatewayOrderId = $paymentEntity['order_id'] ?? ($payload['payload']['order']['entity']['id'] ?? null);
         $gatewayPaymentId = $paymentEntity['id'] ?? ($refundEntity['payment_id'] ?? null);
 
-        $log = $existing ?? PaymentWebhookLog::create([
-            'payment_gateway' => 'razorpay',
-            'event_id' => $eventId,
-            'event_type' => $eventType,
-            'gateway_order_id' => $gatewayOrderId,
-            'gateway_payment_id' => $gatewayPaymentId,
-            'signature_verified' => false,
-            'status' => 'received',
-            'payload' => $payload,
-        ]);
+        if ($existing) {
+            $log = $existing;
+        } else {
+            try {
+                $log = PaymentWebhookLog::create([
+                    'payment_gateway' => 'razorpay',
+                    'event_id' => $eventId,
+                    'event_type' => $eventType,
+                    'gateway_order_id' => $gatewayOrderId,
+                    'gateway_payment_id' => $gatewayPaymentId,
+                    'signature_verified' => false,
+                    'status' => 'received',
+                    'payload' => $payload,
+                ]);
+            } catch (\Illuminate\Database\UniqueConstraintViolationException) {
+                $concurrent = PaymentWebhookLog::where('event_id', $eventId)->firstOrFail();
+                if ($concurrent->status === 'processed') {
+                    return $concurrent;
+                }
+                $log = $concurrent;
+            }
+        }
 
         try {
             $this->gateway->verifyWebhookSignature($rawBody, $signature, $secret);
@@ -264,6 +296,20 @@ class RazorpayPaymentService
                     ->first();
 
                 if ($payment) {
+                    if (isset($paymentEntity['amount']) && (int) $paymentEntity['amount'] !== (int) $payment->amount_paise) {
+                        Log::warning('Razorpay webhook amount mismatch', [
+                            'event_id' => $log->event_id,
+                            'gateway_order_id' => $gatewayOrderId,
+                            'expected_paise' => (int) $payment->amount_paise,
+                            'received_paise' => (int) $paymentEntity['amount'],
+                        ]);
+                        $log->update([
+                            'status' => 'failed',
+                            'error_message' => 'Webhook payment amount mismatch.',
+                        ]);
+                        throw new RuntimeException('Webhook payment amount mismatch.');
+                    }
+
                     $isCaptured = in_array($eventType, ['payment.captured', 'order.paid'], true)
                         || strtolower((string) ($paymentEntity['status'] ?? '')) === 'captured';
 
@@ -285,7 +331,7 @@ class RazorpayPaymentService
                         }
                     }
                 }
-            } elseif ($eventType === 'payment.failed') {
+            } elseif ($eventType === 'payment.failed' && $gatewayOrderId) {
                 $payment = Payment::where('gateway_order_id', $gatewayOrderId)->lockForUpdate()->first();
                 if ($payment && ! $payment->isCaptured() && $payment->order) {
                     $reason = (string) ($paymentEntity['error_description'] ?? $paymentEntity['error_reason'] ?? 'Gateway payment failed.');

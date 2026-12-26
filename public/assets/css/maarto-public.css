@@ -1402,9 +1402,9 @@ body.is-homepage .maarto-hero-wrap--green .maarto-navbar.maarto-navbar--green {
     color: #FFFFFF;
 }
 
-/* Seamless Orange Hero Wrap — Pure Brand Orange #FB7F2D */
+/* Seamless Solid Orange Hero Wrap — #FB7F30 */
 .maarto-hero-wrap.maarto-hero-wrap--green {
-    background-color: var(--maarto-orange, #FB7F2D);
+    background-color: #FB7F30;
     background-image: none;
     position: relative;
     overflow: hidden;
@@ -1911,9 +1911,9 @@ body.is-homepage #services.maarto-section {
    Advanced UI/UX & Motion Design Upgrade — Brand Orange & Green System
    ========================================================================== */
 
-/* --- 1. Multi-layer Organic Hero Stage --- */
+/* --- 1. Solid Uniform Hero Stage (#FB7F30) --- */
 .maarto-hero-wrap.maarto-hero-wrap--rich {
-    background-color: var(--maarto-orange, #FB7F2D);
+    background-color: #FB7F30;
     background-image: none;
 }
 

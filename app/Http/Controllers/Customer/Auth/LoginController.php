@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Customer\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Auth\OtpService;
+use App\Services\ReferralService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,9 +16,33 @@ use Illuminate\View\View;
 
 class LoginController extends Controller
 {
-    public function showLoginForm(): View
+    public function showLoginForm(Request $request, OtpService $otpService, ReferralService $referralService): View
     {
-        return view('customer.auth.login');
+        // Keep legacy email/password sign-in accessible via ?mode=email without cluttering primary mobile-OTP flow
+        if ($request->query('mode') === 'email') {
+            return view('customer.auth.login-email');
+        }
+
+        $capturedRef = $referralService->captureReferralCode($request);
+        $pendingPhone = $request->session()->get('otp_pending_phone');
+        $cooldownRemaining = $pendingPhone
+            ? $otpService->getRemainingCooldownSeconds($pendingPhone, 'auth')
+            : 0;
+        $isDemoOtp = $otpService->isDemoOtpActive();
+        $demoCode = $isDemoOtp ? (string) config('services.sms.demo_otp_code') : null;
+
+        return view('customer.auth.otp', [
+            'countryCodes' => OtpService::COUNTRY_CODES,
+            'selectedCountry' => old('country_code', $request->session()->get('otp_pending_country', '+91')),
+            'nationalPhone' => old('phone', $request->session()->get('otp_pending_national', '')),
+            'pendingPhone' => $pendingPhone,
+            'maskedPendingPhone' => $pendingPhone ? $otpService->maskPhone($pendingPhone) : null,
+            'cooldownRemaining' => $cooldownRemaining,
+            'referralCode' => $capturedRef,
+            'isDemoOtp' => $isDemoOtp,
+            'demoOtpCode' => $demoCode,
+            'otpDigits' => $isDemoOtp && $demoCode ? strlen($demoCode) : 6,
+        ]);
     }
 
     public function login(Request $request): RedirectResponse

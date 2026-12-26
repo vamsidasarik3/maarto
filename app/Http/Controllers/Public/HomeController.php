@@ -5,10 +5,13 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\Banner;
 use App\Models\Category;
+use App\Models\HeroMediaItem;
 use App\Models\HomepageSection;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\Service;
+use App\Services\HeroMediaSettings;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -17,6 +20,22 @@ class HomeController extends Controller
     {
         $heroBanner = Banner::active()->where('placement', 'homepage_hero')->orderBy('sort_order')->first();
         $promoBanners = Banner::active()->where('placement', 'homepage_promo')->orderBy('sort_order')->limit(3)->get();
+
+        $heroMediaSettings = HeroMediaSettings::get();
+        $heroVideo = null;
+        $heroGalleryImages = collect();
+        if (Schema::hasTable('hero_media_items')) {
+            if ($heroMediaSettings['hero_video_enabled']) {
+                $heroVideo = HeroMediaItem::videos()->active()->ordered()->first();
+            }
+            if ($heroMediaSettings['hero_gallery_enabled']) {
+                $heroGalleryImages = HeroMediaItem::images()
+                    ->active()
+                    ->ordered()
+                    ->limit((int) $heroMediaSettings['hero_gallery_max_active'])
+                    ->get();
+            }
+        }
 
         $categories = Category::active()
             ->parents()
@@ -79,6 +98,9 @@ class HomeController extends Controller
 
         return view('welcome', compact(
             'heroBanner',
+            'heroVideo',
+            'heroGalleryImages',
+            'heroMediaSettings',
             'promoBanners',
             'categories',
             'featuredServices',

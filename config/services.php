@@ -1,5 +1,15 @@
 <?php
 
+$razorpayMode = strtolower(trim((string) env('RAZORPAY_MODE', 'sandbox')));
+
+if (! in_array($razorpayMode, ['sandbox', 'live'], true)) {
+    throw new \InvalidArgumentException(
+        "Invalid RAZORPAY_MODE '{$razorpayMode}'. Only 'sandbox' and 'live' are supported."
+    );
+}
+
+$razorpayPrefix = $razorpayMode === 'live' ? 'RAZORPAY_LIVE_' : 'RAZORPAY_SANDBOX_';
+
 return [
 
     /*
@@ -53,10 +63,10 @@ return [
     ],
 
     'razorpay' => [
-        'key_id' => env('RAZORPAY_KEY_ID', ''),
-        'key_secret' => env('RAZORPAY_KEY_SECRET', ''),
-        'webhook_secret' => env('RAZORPAY_WEBHOOK_SECRET', ''),
-        'mode' => env('RAZORPAY_MODE', 'test'),
+        'mode' => $razorpayMode,
+        'key_id' => trim((string) env($razorpayPrefix . 'KEY_ID', '')),
+        'key_secret' => trim((string) env($razorpayPrefix . 'KEY_SECRET', '')),
+        'webhook_secret' => trim((string) env($razorpayPrefix . 'WEBHOOK_SECRET', '')),
     ],
 
     'shiprocket' => [

@@ -20,13 +20,11 @@ class RegisterController extends Controller
     {
     }
 
-    public function showRegistrationForm(Request $request): View
+    public function showRegistrationForm(Request $request): RedirectResponse
     {
         $captured = $this->referralService->captureReferralCode($request);
 
-        return view('customer.auth.register', [
-            'referralCode' => $captured ?? '',
-        ]);
+        return redirect()->route('login', $captured ? ['ref' => $captured] : []);
     }
 
     public function register(Request $request): RedirectResponse

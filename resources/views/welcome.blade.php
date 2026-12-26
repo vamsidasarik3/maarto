@@ -4,30 +4,36 @@
 
 @section('hero_header')
     @php
-        $heroBgUrl = $heroBanner?->image_url ?? asset('assets/images/hero-indian-home.jpg');
+        $hmSettings = $heroMediaSettings ?? \App\Services\HeroMediaSettings::DEFAULTS;
+        $activeVideoUrl = ($heroVideo ?? null)?->media_url;
+        $activePosterUrl = ($heroVideo ?? null)?->poster_url ?? ($heroBanner?->image_url ?? null);
+        $videoAutoplay = (bool) ($hmSettings['hero_video_autoplay'] ?? true);
+        $videoMuted = (bool) ($hmSettings['hero_video_muted'] ?? true);
+        $videoLoop = (bool) ($hmSettings['hero_video_loop'] ?? true);
+
+        $galleryItems = ($heroGalleryImages ?? collect())->filter(fn ($i) => ! empty($i->media_url))->values();
+        $showVideo = (bool) ($hmSettings['hero_video_enabled'] ?? true) && ! empty($activeVideoUrl);
+        $showGallery = (bool) ($hmSettings['hero_gallery_enabled'] ?? true) && $galleryItems->isNotEmpty();
+
+        $gridModifier = match (true) {
+            $showVideo && $showGallery => '',
+            $showVideo && ! $showGallery => 'mhv-grid--single',
+            ! $showVideo && $showGallery => 'mhv-grid--single',
+            default => 'mhv-grid--single',
+        };
     @endphp
     <div class="maarto-scroll-progress" aria-hidden="true">
         <span class="maarto-scroll-progress-bar gsap-scroll-progress"></span>
     </div>
-    <div class="maarto-hero-wrap maarto-hero-wrap--green maarto-hero-wrap--overlap maarto-hero-wrap--rich">
+    <div class="maarto-hero-wrap maarto-hero-wrap--green maarto-hero-wrap--rich">
         @include('public.partials.header')
 
-        {{-- 1. Premium Multi-Layer Animated Green Brand Hero --}}
-        <section class="maarto-hero gsap-hero">
+        {{-- 1. Database-Driven 70/30 Video + Animated Image Gallery Hero --}}
+        <section class="mhv-hero-section gsap-hero" aria-label="Maarto Featured Showcase">
             <div class="maarto-hero-bg-layer" aria-hidden="true">
                 <span class="maarto-hero-grid-dots"></span>
                 <span class="maarto-hero-blob maarto-hero-blob--a gsap-hero-blob"></span>
                 <span class="maarto-hero-blob maarto-hero-blob--b gsap-hero-blob"></span>
-                <span class="maarto-hero-blob maarto-hero-blob--c gsap-hero-blob"></span>
-
-                {{-- Subtle animated decorative organic SVG curves --}}
-                <svg class="maarto-hero-svg-rings gsap-hero-svg" viewBox="0 0 800 560" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path class="gsap-svg-path" d="M620 40C725 112 768 258 708 380C648 502 496 544 378 486" stroke="rgba(255,255,255,0.16)" stroke-width="2" stroke-linecap="round"/>
-                    <path class="gsap-svg-path" d="M84 480C32 390 42 260 128 190C214 120 338 118 424 176" stroke="rgba(16,158,28,0.22)" stroke-width="2" stroke-linecap="round"/>
-                    <circle class="gsap-svg-dot" cx="695" cy="148" r="7" fill="rgba(16,158,28,0.48)"/>
-                    <circle class="gsap-svg-dot" cx="118" cy="202" r="5" fill="rgba(255,255,255,0.34)"/>
-                    <circle class="gsap-svg-dot" cx="560" cy="488" r="6" fill="rgba(255,214,180,0.40)"/>
-                </svg>
 
                 <div class="maarto-hero-wave">
                     <svg viewBox="0 0 1440 84" fill="none" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -37,82 +43,123 @@
             </div>
 
             <div class="container maarto-container position-relative" style="z-index: 4;">
-                <div class="row align-items-center g-4 g-lg-5">
-                    <div class="col-12 col-lg-6">
-                        <h1 class="maarto-hero-title gsap-hero-title">
-                            {{ $heroBanner?->title ?? 'Your Home, Your Lifestyle. Everything Sorted.' }}
-                        </h1>
+                <div class="mhv-stage-aura">
+                    <div class="mhv-shell" id="mhvShell">
+                        <div class="mhv-grid {{ $gridModifier }}">
+                            @if($showVideo)
+                                {{-- LEFT (70%): Database-Driven Hero Video --}}
+                                <div class="mhv-video-card">
+                                    <video id="mhvHeroVideo"
+                                           class="mhv-video-el"
+                                           data-autoplay="{{ $videoAutoplay ? '1' : '0' }}"
+                                           data-muted="{{ $videoMuted ? '1' : '0' }}"
+                                           @if($videoAutoplay) autoplay @endif
+                                           @if($videoLoop) loop @endif
+                                           @if($videoMuted) muted @endif
+                                           playsinline
+                                           preload="metadata"
+                                           @if($activePosterUrl) poster="{{ $activePosterUrl }}" @endif
+                                           aria-label="{{ $heroVideo->title ?? 'Maarto hero video' }}">
+                                        <source src="{{ $activeVideoUrl }}" type="{{ $heroVideo->mime_type ?: 'video/mp4' }}">
+                                        @if($activePosterUrl)
+                                            <img src="{{ $activePosterUrl }}" alt="{{ $heroVideo->title ?? 'Maarto showcase' }}" class="mhv-video-el">
+                                        @endif
+                                    </video>
 
-                        <p class="maarto-hero-subtitle gsap-hero-subtitle">
-                            {{ $heroBanner?->subtitle ?? 'From home essentials to trusted services and unforgettable celebrations, discover everything you need with Maarto.' }}
-                        </p>
+                                    <span class="mhv-live-dot-pill" aria-hidden="true">
+                                        <span class="mhv-live-pulse"></span>
+                                        <span>Maarto Showcase</span>
+                                    </span>
 
-                        <form action="{{ route('browse') }}" method="GET" class="maarto-hero-search-bar gsap-hero-cta mb-4">
-                            <div class="row g-2 align-items-center">
-                                <div class="col-12 col-sm-3">
-                                    <select name="type" class="form-select form-select-sm border-0 bg-light fw-semibold text-dark" aria-label="Search type">
-                                        <option value="">All</option>
-                                        <option value="products">Products</option>
-                                        <option value="services">Services</option>
-                                        <option value="categories">Categories</option>
-                                    </select>
-                                </div>
-                                <div class="col-12 col-sm">
-                                    <div class="input-group input-group-sm">
-                                        <span class="input-group-text bg-transparent border-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
-                                        <input type="text" name="q" class="form-control" placeholder="Search products, services, categories...">
+                                    <div class="mhv-video-controls">
+                                        <button type="button"
+                                                class="mhv-video-ctrl-btn"
+                                                id="mhvPlayToggle"
+                                                aria-label="Pause video"
+                                                title="Pause">
+                                            <i class="fa-solid fa-pause" aria-hidden="true"></i>
+                                        </button>
+                                        <button type="button"
+                                                class="mhv-video-ctrl-btn"
+                                                id="mhvMuteToggle"
+                                                aria-label="{{ $videoMuted ? 'Unmute video' : 'Mute video' }}"
+                                                title="{{ $videoMuted ? 'Unmute' : 'Mute' }}">
+                                            <i class="fa-solid {{ $videoMuted ? 'fa-volume-xmark' : 'fa-volume-high' }}" aria-hidden="true"></i>
+                                        </button>
                                     </div>
                                 </div>
-                                <div class="col-12 col-sm-auto d-grid">
-                                    <button type="submit" class="btn btn-maarto-primary maarto-hero-search-submit px-4" aria-label="Search Maarto">
-                                        <i class="fa-solid fa-magnifying-glass me-1"></i>Search
-                                    </button>
+                            @elseif(! $showGallery)
+                                {{-- Graceful Fallback when both video & gallery are disabled or empty --}}
+                                <div class="mhv-video-card d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #109E1C 0%, #0C7F16 100%);">
+                                    @if($heroBanner?->image_url)
+                                        <img src="{{ $heroBanner->image_url }}" alt="{{ $heroBanner->title ?? 'Maarto Home Services' }}" class="mhv-video-el">
+                                    @else
+                                        <div class="text-center text-white p-4">
+                                            <i class="fa-solid fa-house-circle-check fs-1 mb-2 opacity-75"></i>
+                                            <div class="h4 fw-bold mb-1">Welcome to Maarto</div>
+                                            <div class="small opacity-90">Trusted home services, genuine products, and live events.</div>
+                                        </div>
+                                    @endif
                                 </div>
-                            </div>
-                        </form>
+                            @endif
 
-                        <div class="d-flex flex-wrap align-items-center gap-3 gsap-hero-cta">
-                            <a href="{{ route('browse', ['type' => 'products']) }}" class="btn btn-maarto-primary btn-pill">
-                                Explore Products <i class="fa-solid fa-arrow-right ms-1"></i>
-                            </a>
-                            <a href="{{ route('browse', ['type' => 'services']) }}" class="btn btn-hero-outline btn-pill">
-                                Discover Services
-                            </a>
-                        </div>
-                    </div>
+                            @if($showGallery)
+                                {{-- RIGHT (30%): Database-Driven Rotating Gallery --}}
+                                <div class="mhv-gallery-card"
+                                     id="mhvGallery"
+                                     data-interval-ms="{{ (int) ($hmSettings['hero_gallery_interval_ms'] ?? 4600) }}"
+                                     data-transition-ms="{{ (int) ($hmSettings['hero_gallery_transition_ms'] ?? 1050) }}"
+                                     data-style="{{ $hmSettings['hero_gallery_transition_style'] ?? 'focus_blur' }}"
+                                     aria-label="Featured Maarto solutions">
+                                    <div class="mhv-gallery-stage">
+                                        @foreach($galleryItems as $idx => $slide)
+                                            <a href="{{ $slide->link_url ?: route('browse') }}"
+                                               class="mhv-slide {{ $idx === 0 ? 'is-active' : '' }}"
+                                               data-slide-index="{{ $idx }}">
+                                                <img src="{{ $slide->media_url }}"
+                                                     alt="{{ $slide->title }}"
+                                                     class="mhv-slide-img"
+                                                     loading="{{ $idx === 0 ? 'eager' : 'lazy' }}"
+                                                     decoding="async">
+                                                <span class="mhv-slide-scrim" aria-hidden="true"></span>
+                                                <span class="mhv-slide-caption">
+                                                    @if($slide->tag)
+                                                        <span class="mhv-slide-tag {{ $slide->tag_color === 'green' ? 'mhv-slide-tag--green' : '' }}">{{ $slide->tag }}</span>
+                                                    @endif
+                                                    <span class="mhv-slide-title">{{ $slide->title }}</span>
+                                                    @if($slide->subtitle)
+                                                        <span class="mhv-slide-meta">{{ $slide->subtitle }}</span>
+                                                    @endif
+                                                </span>
+                                            </a>
+                                        @endforeach
+                                    </div>
 
-                    <div class="col-12 col-lg-6">
-                        <div class="maarto-hero-media-stage gsap-hero-parallax">
-                            <span class="maarto-hero-media-backdrop gsap-hero-backdrop" aria-hidden="true"></span>
-                            <div class="maarto-hero-media-overlap gsap-hero-media">
-                                <img src="{{ $heroBgUrl }}" alt="Maarto home service professional assisting a homeowner" class="maarto-hero-media-img gsap-hero-img">
-                            </div>
-
-                            <a href="{{ route('browse', ['type' => 'services']) }}" class="maarto-hero-chip maarto-hero-chip--top gsap-hero-chip" aria-label="Browse home services">
-                                <span class="maarto-hero-chip-icon maarto-hero-chip-icon--green"><i class="fa-solid fa-screwdriver-wrench"></i></span>
-                                <span class="maarto-hero-chip-text">
-                                    <strong>Home Services</strong>
-                                    <small>Cleaning, AC &amp; repairs</small>
-                                </span>
-                            </a>
-
-                            <a href="{{ route('events.landing') }}" class="maarto-hero-chip maarto-hero-chip--bottom gsap-hero-chip" aria-label="Browse events and performers">
-                                <span class="maarto-hero-chip-icon maarto-hero-chip-icon--orange"><i class="fa-solid fa-champagne-glasses"></i></span>
-                                <span class="maarto-hero-chip-text">
-                                    <strong>Events &amp; Acts</strong>
-                                    <small>Birthdays &amp; celebrations</small>
-                                </span>
-                            </a>
+                                    @if($galleryItems->count() > 1)
+                                        <button type="button" class="mhv-gallery-nav mhv-gallery-nav--prev" data-mhv-prev aria-label="Previous slide">
+                                            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                                        </button>
+                                        <button type="button" class="mhv-gallery-nav mhv-gallery-nav--next" data-mhv-next aria-label="Next slide">
+                                            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                                        </button>
+                                        <div class="mhv-gallery-dots" role="tablist" aria-label="Gallery slides">
+                                            @foreach($galleryItems as $idx => $slide)
+                                                <button type="button"
+                                                        class="mhv-gallery-dot {{ $idx === 0 ? 'is-active' : '' }}"
+                                                        aria-label="Show slide {{ $idx + 1 }}: {{ $slide->title }}"
+                                                        aria-current="{{ $idx === 0 ? 'true' : 'false' }}">
+                                                    <span class="mhv-gallery-dot-fill"></span>
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                </div>
+                            @endif
                         </div>
                     </div>
                 </div>
 
-                <a href="#services" class="maarto-hero-scroll-cue gsap-hero-scroll" aria-label="Scroll to browse categories">
-                    <span class="maarto-hero-scroll-mouse" aria-hidden="true">
-                        <span class="maarto-hero-scroll-wheel"></span>
-                    </span>
-                    <span>Scroll to explore</span>
-                </a>
+                <h1 class="visually-hidden">{{ $heroBanner?->title ?? config('app.name', 'Maarto') . ' — Home Services, Products & Events' }}</h1>
             </div>
         </section>
     </div>

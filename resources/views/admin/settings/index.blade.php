@@ -195,7 +195,7 @@
                             <div class="col-12 col-md-4">
                                 <div class="form-check form-switch">
                                     <input class="form-check-input" type="checkbox" role="switch" name="payment_razorpay_enabled" id="payment_razorpay_enabled" value="1" @checked((string) $val('payment_razorpay_enabled', '0') === '1') @disabled(! $canEdit)>
-                                    <label class="form-check-label fw-medium" for="payment_razorpay_enabled">Enable Razorpay Gateway (future phase)</label>
+                                    <label class="form-check-label fw-medium" for="payment_razorpay_enabled">Enable Razorpay Gateway ({{ strtoupper(config('services.razorpay.mode', 'sandbox')) }} Mode)</label>
                                 </div>
                             </div>
                             <div class="col-12 col-md-3">

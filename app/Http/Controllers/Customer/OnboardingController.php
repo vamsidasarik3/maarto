@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -33,38 +34,63 @@ class OnboardingController extends Controller
             $customer->forceFill(['onboarding_completed_at' => now()])->save();
 
             return redirect()->route('dashboard')
-                ->with('info', 'Onboarding skipped. You can complete your profile and city anytime from your dashboard.');
+                ->with('info', 'You can complete your profile anytime from My Profile.');
         }
 
-        $isSyntheticEmail = str_ends_with((string) $customer->email, '@phone.maarto.local');
+        $emailInput = Str::lower(trim((string) $request->input('email', '')));
+        $request->merge([
+            'email' => $emailInput !== '' ? $emailInput : null,
+            'name' => trim((string) $request->input('name', '')) ?: null,
+            'default_city' => trim((string) $request->input('default_city', '')) ?: null,
+        ]);
 
-        $rules = [
-            'name' => ['required', 'string', 'max:255'],
-            'default_city' => ['required', 'string', 'max:120'],
-        ];
-
-        if ($isSyntheticEmail || $request->filled('email')) {
-            $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
-            $rules['email'] = [
-                $isSyntheticEmail ? 'required' : 'nullable',
+        // ALL profile completion fields are optional for mobile-number-first users
+        $validated = $request->validate([
+            'name' => ['nullable', 'string', 'max:255'],
+            'email' => [
+                'nullable',
                 'string',
                 'email',
                 'max:255',
                 Rule::unique('users', 'email')->ignore($customer->id),
-            ];
+            ],
+            'default_city' => ['nullable', 'string', 'max:120'],
+            'date_of_birth' => ['nullable', 'date', 'before:today'],
+            'gender' => ['nullable', 'in:male,female,other,prefer_not_to_say'],
+            'profile_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        if ($request->hasFile('profile_image')) {
+            if ($customer->profile_image && Storage::disk('public')->exists($customer->profile_image)) {
+                Storage::disk('public')->delete($customer->profile_image);
+            }
+            $customer->profile_image = $request->file('profile_image')->store('customer-profiles', 'public');
         }
 
-        $validated = $request->validate($rules);
-
-        $customer->name = $validated['name'];
-        $customer->default_city = $validated['default_city'];
-        if (! empty($validated['email'])) {
+        if (! empty($validated['name'])) {
+            $customer->name = $validated['name'];
+        }
+        if (array_key_exists('email', $validated) && ! empty($validated['email'])) {
+            $emailChanged = $customer->email !== $validated['email'];
             $customer->email = $validated['email'];
+            if ($emailChanged) {
+                $customer->email_verified_at = null;
+            }
         }
+        if (! empty($validated['default_city'])) {
+            $customer->default_city = $validated['default_city'];
+        }
+        if (! empty($validated['date_of_birth'])) {
+            $customer->date_of_birth = $validated['date_of_birth'];
+        }
+        if (! empty($validated['gender'])) {
+            $customer->gender = $validated['gender'];
+        }
+
         $customer->onboarding_completed_at = now();
         $customer->save();
 
-        return redirect()->route('browse')
-            ->with('success', 'Welcome to Maarto! Explore services available in ' . $customer->default_city . '.');
+        return redirect()->route('dashboard')
+            ->with('success', 'Welcome to Maarto! Your profile has been saved.');
     }
 }

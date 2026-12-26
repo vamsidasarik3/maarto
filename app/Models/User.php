@@ -74,6 +74,30 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->phone_verified_at !== null;
     }
 
+    public function hasRealEmail(): bool
+    {
+        return filled($this->email) && ! str_ends_with((string) $this->email, '@phone.maarto.local');
+    }
+
+    public function getDisplayEmailAttribute(): ?string
+    {
+        return $this->hasRealEmail() ? (string) $this->email : null;
+    }
+
+    public function hasCustomName(): bool
+    {
+        $trimmed = trim((string) $this->name);
+
+        return $trimmed !== '' && $trimmed !== 'Maarto Customer';
+    }
+
+    public function isProfileCompleted(): bool
+    {
+        return $this->onboarding_completed_at !== null
+            && $this->hasCustomName()
+            && $this->hasRealEmail();
+    }
+
     public function needsOnboarding(): bool
     {
         return $this->onboarding_completed_at === null;

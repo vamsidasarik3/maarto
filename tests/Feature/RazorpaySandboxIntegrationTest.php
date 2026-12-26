@@ -48,7 +48,7 @@ class RazorpaySandboxIntegrationTest extends TestCase
         config()->set('services.razorpay.key_id', 'rzp_test_sandbox_123');
         config()->set('services.razorpay.key_secret', $this->keySecret);
         config()->set('services.razorpay.webhook_secret', $this->webhookSecret);
-        config()->set('services.razorpay.mode', 'test');
+        config()->set('services.razorpay.mode', 'sandbox');
 
         $this->category = Category::create([
             'name' => 'Home Care',
@@ -240,6 +240,13 @@ class RazorpaySandboxIntegrationTest extends TestCase
             'razorpay_signature' => $this->signPayment($payment->gateway_order_id, 'pay_test_1'),
         ])->assertStatus(422);
 
+        // Invalid order ID rejected
+        $this->postJson(route('payments.razorpay.verify', $order), [
+            'razorpay_order_id' => 'order_foreign_999',
+            'razorpay_payment_id' => 'pay_test_1',
+            'razorpay_signature' => $this->signPayment('order_foreign_999', 'pay_test_1'),
+        ])->assertStatus(422);
+
         // Valid verification succeeds & commits wallet
         $this->mockFetchedAmountPaise = 53900;
         $this->postJson(route('payments.razorpay.verify', $order), [
@@ -248,12 +255,22 @@ class RazorpaySandboxIntegrationTest extends TestCase
             'razorpay_signature' => $this->signPayment($payment->gateway_order_id, 'pay_test_1'),
         ])->assertStatus(200)->assertJsonPath('verified', true);
 
-        // Duplicate callback is idempotent
+        // Duplicate callback with same payment ID is idempotent
         $this->postJson(route('payments.razorpay.verify', $order), [
             'razorpay_order_id' => $payment->gateway_order_id,
             'razorpay_payment_id' => 'pay_test_1',
             'razorpay_signature' => $this->signPayment($payment->gateway_order_id, 'pay_test_1'),
         ])->assertStatus(200);
+
+        // Different payment ID against already-captured order is rejected
+        $this->postJson(route('payments.razorpay.verify', $order), [
+            'razorpay_order_id' => $payment->gateway_order_id,
+            'razorpay_payment_id' => 'pay_test_other_2',
+            'razorpay_signature' => $this->signPayment($payment->gateway_order_id, 'pay_test_other_2'),
+        ])->assertStatus(422);
+
+        // Refreshing order detail page preserves paid/confirmed status
+        $this->get(route('orders.show', $order))->assertStatus(200)->assertSee('paid', false)->assertSee('Confirmed', false);
 
         $order->refresh();
         $payment->refresh();
@@ -371,9 +388,158 @@ class RazorpaySandboxIntegrationTest extends TestCase
         ], $authBody)->assertStatus(200);
         $this->assertSame('captured', $payment->fresh()->status);
 
-        // Live mode blocked on RazorpayApiGateway
+        // Missing webhook secret fails loudly (never silently disables verification)
+        config()->set('services.razorpay.webhook_secret', '');
+        $this->call('POST', route('webhooks.razorpay'), [], [], [], [
+            'HTTP_X-Razorpay-Signature' => $sig,
+            'HTTP_X-Razorpay-Event-Id' => 'evt_missing_secret',
+            'CONTENT_TYPE' => 'application/json',
+        ], $body)->assertStatus(400);
+    }
+
+    public function test_mode_validation_prefix_matching_and_no_secret_leak_in_checkout(): void
+    {
+        // Sandbox mode accepts matching rzp_test_ key only
+        config()->set('services.razorpay.mode', 'sandbox');
+        config()->set('services.razorpay.key_id', 'rzp_test_sandbox_ok');
+        config()->set('services.razorpay.key_secret', 'sec_test_placeholder');
+        $gateway = app(RazorpayApiGateway::class);
+        $this->assertTrue($gateway->isConfigured());
+        $this->assertSame('rzp_test_sandbox_ok', $gateway->getPublicKeyId());
+
+        // Sandbox rejects rzp_live_ key mismatch
+        config()->set('services.razorpay.key_id', 'rzp_live_wrong_in_sandbox');
+        $this->assertFalse($gateway->isConfigured());
+        $this->assertSame('', $gateway->getPublicKeyId());
+
+        // Live mode accepts matching rzp_live_ key only (no real network call)
         config()->set('services.razorpay.mode', 'live');
-        $this->expectException(RuntimeException::class);
-        app(RazorpayApiGateway::class)->createOrder(1000, 'RCPT-1');
+        config()->set('services.razorpay.key_id', 'rzp_live_mock_ok');
+        config()->set('services.razorpay.key_secret', 'sec_live_placeholder');
+        $this->assertTrue($gateway->isConfigured());
+        $this->assertSame('rzp_live_mock_ok', $gateway->getPublicKeyId());
+
+        // Live rejects rzp_test_ key mismatch
+        config()->set('services.razorpay.key_id', 'rzp_test_wrong_in_live');
+        $this->assertFalse($gateway->isConfigured());
+        $this->assertSame('', $gateway->getPublicKeyId());
+
+        // Invalid mode is rejected loudly
+        config()->set('services.razorpay.mode', 'staging');
+        config()->set('services.razorpay.key_id', 'rzp_test_sandbox_ok');
+        $this->assertFalse($gateway->isConfigured());
+        $this->assertSame('', $gateway->getPublicKeyId());
+
+        try {
+            $gateway->createOrder(1000, 'RCPT-INVALID');
+            $this->fail('Expected RuntimeException for invalid Razorpay mode.');
+        } catch (RuntimeException $e) {
+            $this->assertStringContainsString('Invalid Razorpay mode', $e->getMessage());
+        }
+    }
+
+    public function test_mobile_only_otp_customer_checkout_page_handles_null_email_and_hides_secrets(): void
+    {
+        $customer = User::create([
+            'name' => 'OTP Customer',
+            'email' => null,
+            'phone' => '+919900112233',
+            'phone_verified_at' => now(),
+            'password' => Hash::make('Secret123!'),
+            'status' => 'active',
+            'onboarding_completed_at' => now(),
+        ]);
+
+        $addr = CustomerAddress::create([
+            'user_id' => $customer->id,
+            'label' => 'Home',
+            'recipient_name' => 'OTP Customer',
+            'phone' => '+919900112233',
+            'address_line_1' => 'Lane 2',
+            'city' => 'Hyderabad',
+            'postal_code' => '500081',
+            'is_default' => true,
+        ]);
+
+        $product = Product::create([
+            'category_id' => $this->category->id,
+            'title' => 'Filter',
+            'slug' => 'filter-' . uniqid(),
+            'sku' => 'SKU-' . uniqid(),
+            'price' => 300.00,
+            'tax_rate' => 18.00,
+            'stock_qty' => 5,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($customer, 'web');
+        $this->post(route('cart.add'), ['product_id' => $product->id, 'quantity' => 1]);
+        $this->post(route('checkout.store'), [
+            'address_id' => $addr->id,
+            'payment_method' => 'razorpay',
+        ])->assertRedirect();
+
+        $order = Order::where('user_id', $customer->id)->firstOrFail();
+
+        $response = $this->get(route('payments.razorpay.pay', $order));
+        $response->assertStatus(200)
+            ->assertSee('SANDBOX Mode')
+            ->assertSee('rzp_test_sandbox_123')
+            ->assertSee('Not provided')
+            ->assertDontSee($this->keySecret)
+            ->assertDontSee($this->webhookSecret);
+    }
+
+    public function test_cancelled_checkout_keeps_order_pending_and_allows_retry(): void
+    {
+        [, $order] = $this->setupCustomerWithOrder('cancel@example.com', 0.0);
+
+        // Customer opens checkout page (creates gateway order) and dismisses modal without paying
+        $this->get(route('payments.razorpay.pay', $order))->assertStatus(200);
+        $firstPayment = Payment::where('order_id', $order->id)->firstOrFail();
+        $this->assertSame('created', $firstPayment->status);
+        $this->assertSame('pending', $order->fresh()->payment_status);
+
+        // Re-opening checkout reuses the open gateway order
+        $this->get(route('payments.razorpay.pay', $order))->assertStatus(200);
+        $this->assertSame(1, Payment::where('order_id', $order->id)->count());
+
+        // Completing payment on retry succeeds
+        $this->mockFetchedAmountPaise = $firstPayment->amount_paise;
+        $this->postJson(route('payments.razorpay.verify', $order), [
+            'razorpay_order_id' => $firstPayment->gateway_order_id,
+            'razorpay_payment_id' => 'pay_retry_ok',
+            'razorpay_signature' => $this->signPayment($firstPayment->gateway_order_id, 'pay_retry_ok'),
+        ])->assertStatus(200)->assertJsonPath('verified', true);
+
+        $this->assertSame('paid', $order->fresh()->payment_status);
+        $this->assertSame('confirmed', $order->fresh()->status);
+    }
+
+    public function test_webhook_amount_mismatch_is_rejected_and_does_not_mark_paid(): void
+    {
+        [, $order] = $this->setupCustomerWithOrder('wh-amt@example.com', 0.0);
+        $this->get(route('payments.razorpay.pay', $order))->assertStatus(200);
+        $payment = Payment::where('order_id', $order->id)->firstOrFail();
+
+        $body = json_encode([
+            'event' => 'payment.captured',
+            'payload' => ['payment' => ['entity' => [
+                'id' => 'pay_tampered_1',
+                'order_id' => $payment->gateway_order_id,
+                'amount' => 100,
+                'status' => 'captured',
+            ]]],
+        ]);
+        $sig = hash_hmac('sha256', $body, $this->webhookSecret);
+
+        $this->call('POST', route('webhooks.razorpay'), [], [], [], [
+            'HTTP_X-Razorpay-Signature' => $sig,
+            'HTTP_X-Razorpay-Event-Id' => 'evt_tampered',
+            'CONTENT_TYPE' => 'application/json',
+        ], $body)->assertStatus(400);
+
+        $this->assertSame('created', $payment->fresh()->status);
+        $this->assertSame('pending', $order->fresh()->payment_status);
     }
 }

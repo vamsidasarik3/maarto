@@ -86,8 +86,13 @@ class PaymentController extends Controller
         $customer = $request->user('web');
         abort_if($order->user_id !== $customer->id, 403);
 
-        $reason = (string) $request->input('reason', 'Payment failed or cancelled at Razorpay checkout.');
-        $gatewayOrderId = $request->input('razorpay_order_id');
+        $validated = $request->validate([
+            'razorpay_order_id' => ['nullable', 'string', 'max:120'],
+            'reason' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $reason = (string) ($validated['reason'] ?? 'Payment failed or cancelled at Razorpay checkout.');
+        $gatewayOrderId = $validated['razorpay_order_id'] ?? null;
 
         $this->paymentService->markPaymentFailed($order, $gatewayOrderId, $reason, true);
 

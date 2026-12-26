@@ -10,7 +10,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class OtpAuthController extends Controller
@@ -26,46 +25,56 @@ class OtpAuthController extends Controller
         $capturedRef = $this->referralService->captureReferralCode($request);
 
         if ($request->boolean('reset')) {
-            $request->session()->forget(['otp_pending_phone', 'otp_pending_mode', 'otp_pending_name']);
+            $request->session()->forget([
+                'otp_pending_phone',
+                'otp_pending_country',
+                'otp_pending_national',
+                'otp_pending_mode',
+                'otp_pending_name',
+            ]);
         }
 
+        $pendingPhone = $request->session()->get('otp_pending_phone');
+        $cooldownRemaining = $pendingPhone
+            ? $this->otpService->getRemainingCooldownSeconds($pendingPhone, 'auth')
+            : 0;
+        $isDemoOtp = $this->otpService->isDemoOtpActive();
+        $demoCode = $isDemoOtp ? (string) config('services.sms.demo_otp_code') : null;
+
         return view('customer.auth.otp', [
-            'pendingPhone' => $request->session()->get('otp_pending_phone'),
-            'pendingMode' => $request->session()->get('otp_pending_mode', 'login'),
-            'pendingName' => $request->session()->get('otp_pending_name'),
+            'countryCodes' => OtpService::COUNTRY_CODES,
+            'selectedCountry' => old('country_code', $request->session()->get('otp_pending_country', '+91')),
+            'nationalPhone' => old('phone', $request->session()->get('otp_pending_national', '')),
+            'pendingPhone' => $pendingPhone,
+            'maskedPendingPhone' => $pendingPhone ? $this->otpService->maskPhone($pendingPhone) : null,
+            'cooldownRemaining' => $cooldownRemaining,
             'referralCode' => $capturedRef,
-            'isDemoOtp' => $this->otpService->isDemoOtpActive(),
-            'demoOtpCode' => $this->otpService->isDemoOtpActive() ? (string) config('services.sms.demo_otp_code') : null,
+            'isDemoOtp' => $isDemoOtp,
+            'demoOtpCode' => $demoCode,
+            'otpDigits' => $isDemoOtp && $demoCode ? strlen($demoCode) : 6,
         ]);
     }
 
     public function send(Request $request): RedirectResponse
     {
         $validated = $request->validate([
+            'country_code' => ['nullable', 'string', 'max:8'],
             'phone' => ['required', 'string', 'max:25', 'regex:/^[0-9+\-\s()]{7,25}$/'],
-            'mode' => ['nullable', 'in:login,register'],
             'name' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $phone = $this->otpService->normalizePhone($validated['phone']);
-        $mode = $validated['mode'] ?? 'login';
+        $countryCode = trim((string) ($validated['country_code'] ?? '+91')) ?: '+91';
+        $rawPhone = trim((string) $validated['phone']);
+        $phone = str_starts_with($rawPhone, '+')
+            ? $this->otpService->normalizePhone($rawPhone, $countryCode)
+            : $this->otpService->validateMobileNumber($countryCode, $rawPhone);
 
-        $existing = User::withTrashed()->where('phone', $phone)->first();
+        $existing = $this->otpService->findUserByPhone($phone);
 
         if ($existing && ($existing->trashed() || ! $existing->isActive())) {
             return back()->withInput()->withErrors([
                 'phone' => 'This account is inactive or suspended. Please contact support.',
             ]);
-        }
-
-        if ($mode === 'register' && $existing) {
-            return back()->withInput()->withErrors([
-                'phone' => 'An account with this mobile number already exists. Please sign in instead.',
-            ]);
-        }
-
-        if ($mode === 'login' && ! $existing) {
-            $mode = 'register';
         }
 
         $this->otpService->send($phone, 'auth', $request->ip());
@@ -74,18 +83,23 @@ class OtpAuthController extends Controller
             $this->referralService->captureReferralCode($request, (string) $request->input('referral_code'));
         }
 
+        $national = str_starts_with($phone, $countryCode)
+            ? substr($phone, strlen($countryCode))
+            : preg_replace('/\D/', '', $rawPhone);
+
         $request->session()->put([
             'otp_pending_phone' => $phone,
-            'otp_pending_mode' => $mode,
+            'otp_pending_country' => $countryCode,
+            'otp_pending_national' => $national,
+            'otp_pending_mode' => $existing ? 'login' : 'register',
             'otp_pending_name' => trim((string) ($validated['name'] ?? '')),
         ]);
 
         $successMsg = $this->otpService->isDemoOtpActive()
-            ? 'Verification code dispatched. Demo OTP mode is active.'
+            ? 'Verification code sent. Demo OTP mode is active.'
             : 'A 6-digit verification code has been sent to your mobile number.';
 
-        return redirect()->route('login.otp')
-            ->with('success', $successMsg);
+        return redirect()->route('login.otp')->with('success', $successMsg);
     }
 
     public function resend(Request $request): RedirectResponse
@@ -98,61 +112,99 @@ class OtpAuthController extends Controller
 
         $this->otpService->send($phone, 'auth', $request->ip());
 
-        return back()->with('success', 'A new OTP code has been dispatched.');
+        return redirect()->route('login.otp')
+            ->with('success', 'A new verification code has been sent.');
     }
 
     public function verify(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'phone' => ['required', 'string', 'max:25'],
+            'phone' => ['nullable', 'string', 'max:25'],
             'code' => ['required', 'string', $this->otpService->isDemoOtpActive() ? 'digits_between:4,6' : 'digits:6'],
         ]);
 
-        $phone = $this->otpService->normalizePhone($validated['phone']);
+        $sessionPhone = $request->session()->get('otp_pending_phone');
+        $phoneInput = $sessionPhone ?: (string) ($validated['phone'] ?? '');
+        if ($phoneInput === '') {
+            return redirect()->route('login.otp')
+                ->withErrors(['phone' => 'Session expired. Please enter your mobile number again.']);
+        }
 
-        $this->otpService->verify($phone, $validated['code'], 'auth');
+        $phone = $this->otpService->normalizePhone($phoneInput);
 
-        $existing = User::withTrashed()->where('phone', $phone)->first();
+        // Verify OTP securely against hashed value, expiry, max attempts & rate limiter
+        $this->otpService->verify($phone, $validated['code'], 'auth', $request->ip());
 
-        if ($existing && ($existing->trashed() || ! $existing->isActive())) {
+        $isNew = false;
+        $blocked = false;
+
+        $user = DB::transaction(function () use ($phone, $request, &$isNew, &$blocked) {
+            $existing = $this->otpService->findUserByPhone($phone, true);
+
+            if ($existing) {
+                if ($existing->trashed() || ! $existing->isActive()) {
+                    $blocked = true;
+                    return null;
+                }
+
+                // Upgrade legacy un-normalized phone to canonical E.164 when safe
+                $updates = [];
+                if (! $existing->hasVerifiedPhone()) {
+                    $updates['phone_verified_at'] = now();
+                }
+                if ($existing->phone !== $phone && ! User::withTrashed()->where('phone', $phone)->where('id', '!=', $existing->id)->exists()) {
+                    $updates['phone'] = $phone;
+                }
+                if ($updates !== []) {
+                    $existing->forceFill($updates)->save();
+                }
+
+                return $existing;
+            }
+
+            $isNew = true;
+            $name = trim((string) ($request->input('name') ?: $request->session()->get('otp_pending_name') ?: 'Maarto Customer'));
+
+            return User::create([
+                'name' => $name,
+                'email' => null,
+                'phone' => $phone,
+                'phone_verified_at' => now(),
+                'auth_provider' => 'otp',
+                'password' => null,
+                'status' => 'active',
+            ]);
+        });
+
+        if ($blocked || ! $user) {
+            $request->session()->forget([
+                'otp_pending_phone',
+                'otp_pending_country',
+                'otp_pending_national',
+                'otp_pending_mode',
+                'otp_pending_name',
+            ]);
             return redirect()->route('login.otp')->withErrors([
                 'phone' => 'This account is inactive or suspended. Please contact support.',
             ]);
         }
 
-        $isNew = false;
-
-        if (! $existing) {
-            $isNew = true;
-            $name = trim((string) ($request->input('name') ?: $request->session()->get('otp_pending_name') ?: 'Maarto Customer'));
-            $syntheticEmail = 'mobile.' . preg_replace('/\D/', '', $phone) . '.' . Str::lower(Str::random(4)) . '@phone.maarto.local';
-
-            $user = DB::transaction(function () use ($name, $phone, $syntheticEmail) {
-                return User::create([
-                    'name' => $name,
-                    'email' => $syntheticEmail,
-                    'phone' => $phone,
-                    'phone_verified_at' => now(),
-                    'auth_provider' => 'otp',
-                    'password' => null,
-                    'status' => 'active',
-                ]);
-            });
+        if ($isNew) {
             $user->ensureReferralCode();
-
             $refCode = $request->session()->get(ReferralService::SESSION_KEY) ?: $request->input('referral_code');
             if (! empty($refCode)) {
                 $this->referralService->attributeAndProcessRegistration($user, (string) $refCode);
             }
             $this->referralService->clearCapturedCode($request);
-        } else {
-            $user = $existing;
-            if (! $user->hasVerifiedPhone()) {
-                $user->forceFill(['phone_verified_at' => now()])->save();
-            }
         }
 
-        $request->session()->forget(['otp_pending_phone', 'otp_pending_mode', 'otp_pending_name']);
+        $request->session()->forget([
+            'otp_pending_phone',
+            'otp_pending_country',
+            'otp_pending_national',
+            'otp_pending_mode',
+            'otp_pending_name',
+        ]);
 
         Auth::guard('web')->login($user, true);
         $request->session()->regenerate();
@@ -165,7 +217,7 @@ class OtpAuthController extends Controller
 
         if ($isNew || $user->needsOnboarding()) {
             return redirect()->route('onboarding.show')
-                ->with('success', 'Mobile number verified! Complete your profile to get started.');
+                ->with('success', 'Mobile number verified! You can optionally complete your profile below or skip for now.');
         }
 
         return redirect()->intended(route('dashboard'));

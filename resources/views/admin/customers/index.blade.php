@@ -39,16 +39,17 @@
                     <label for="auth_provider" class="form-label small fw-medium mb-1">Method</label>
                     <select name="auth_provider" id="auth_provider" class="form-select form-select-sm">
                         <option value="">All Methods</option>
+                        <option value="otp" @selected(request('auth_provider') === 'otp')>Mobile OTP</option>
                         <option value="email" @selected(request('auth_provider') === 'email')>Email &amp; Password</option>
                         <option value="google" @selected(request('auth_provider') === 'google')>Google</option>
                     </select>
                 </div>
                 <div class="col-6 col-md-2">
-                    <label for="verified" class="form-label small fw-medium mb-1">Email Verified</label>
-                    <select name="verified" id="verified" class="form-select form-select-sm">
-                        <option value="">All</option>
-                        <option value="yes" @selected(request('verified') === 'yes')>Verified</option>
-                        <option value="no" @selected(request('verified') === 'no')>Unverified</option>
+                    <label for="profile_status" class="form-label small fw-medium mb-1">Profile</label>
+                    <select name="profile_status" id="profile_status" class="form-select form-select-sm">
+                        <option value="">All Profiles</option>
+                        <option value="complete" @selected(request('profile_status') === 'complete')>Complete</option>
+                        <option value="incomplete" @selected(request('profile_status') === 'incomplete')>Incomplete</option>
                     </select>
                 </div>
                 <div class="col-6 col-md-1">
@@ -79,9 +80,9 @@
                     <tr>
                         <th>ID</th>
                         <th>Customer</th>
-                        <th>Mobile</th>
+                        <th>Mobile Number</th>
                         <th>Method</th>
-                        <th>Verification</th>
+                        <th>Profile Status</th>
                         <th>Status</th>
                         <th>Last Login</th>
                         <th>Registered</th>
@@ -103,13 +104,17 @@
                                         <a href="{{ route('admin.customers.show', $customer) }}" class="fw-semibold text-dark text-decoration-none">
                                             {{ $customer->name }}
                                         </a>
-                                        <div class="text-meta">{{ $customer->email }}</div>
+                                        <div class="text-meta">{{ $customer->display_email ?: '—' }}</div>
                                     </div>
                                 </div>
                             </td>
-                            <td class="small">{{ $customer->phone ?: '-' }}</td>
+                            <td class="small fw-medium">{{ $customer->phone ?: '—' }}</td>
                             <td>
-                                @if($customer->auth_provider === 'google')
+                                @if($customer->auth_provider === 'otp')
+                                    <span class="badge badge-soft-success">
+                                        <i class="fa-solid fa-mobile-screen-button me-1"></i>Mobile OTP
+                                    </span>
+                                @elseif($customer->auth_provider === 'google')
                                     <span class="badge badge-soft-danger">
                                         <i class="fa-brands fa-google me-1"></i>Google
                                     </span>
@@ -120,10 +125,10 @@
                                 @endif
                             </td>
                             <td>
-                                @if($customer->hasVerifiedEmail())
-                                    <span class="badge badge-soft-success"><i class="fa-solid fa-check me-1"></i>Verified</span>
+                                @if($customer->isProfileCompleted())
+                                    <span class="badge badge-soft-success"><i class="fa-solid fa-check me-1"></i>Complete</span>
                                 @else
-                                    <span class="badge badge-soft-warning"><i class="fa-regular fa-clock me-1"></i>Pending</span>
+                                    <span class="badge badge-soft-warning"><i class="fa-regular fa-clock me-1"></i>Incomplete</span>
                                 @endif
                             </td>
                             <td><x-admin.status-badge :status="$customer->status" /></td>

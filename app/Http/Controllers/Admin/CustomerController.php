@@ -42,8 +42,24 @@ class CustomerController extends Controller
         }
 
         if ($provider = $request->input('auth_provider')) {
-            if (in_array($provider, ['email', 'google'], true)) {
+            if (in_array($provider, ['otp', 'email', 'google'], true)) {
                 $query->where('auth_provider', $provider);
+            }
+        }
+
+        if ($profileStatus = $request->input('profile_status')) {
+            if ($profileStatus === 'complete') {
+                $query->whereNotNull('onboarding_completed_at')
+                    ->whereNotNull('email')
+                    ->where('email', 'not like', '%@phone.maarto.local')
+                    ->where('name', '!=', 'Maarto Customer');
+            } elseif ($profileStatus === 'incomplete') {
+                $query->where(function ($sub) {
+                    $sub->whereNull('onboarding_completed_at')
+                        ->orWhereNull('email')
+                        ->orWhere('email', 'like', '%@phone.maarto.local')
+                        ->orWhere('name', '=', 'Maarto Customer');
+                });
             }
         }
 

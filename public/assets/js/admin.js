@@ -211,10 +211,10 @@ $(function () {
         }
     }
 
-    // Global Search Autocomplete (public navbar)
+    // Global Search Autocomplete (legacy navbar only — redesigned header uses maarto-header.js)
     const $searchInput = $('#globalSearchInput');
     const $searchMenu = $('#globalSearchResults');
-    if ($searchInput.length && $searchMenu.length) {
+    if ($searchInput.length && $searchMenu.length && !$searchInput.closest('[data-maarto-header]').length) {
         let searchTimer = null;
         $searchInput.on('input', function () {
             clearTimeout(searchTimer);

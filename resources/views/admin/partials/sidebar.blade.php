@@ -147,20 +147,42 @@
                     <span>Event Banners</span>
                 </a>
             @endif
-            @can('homepage_sections.view')
-                <a href="{{ route('admin.homepage-sections.index') }}"
-                   class="sidebar-link {{ request()->routeIs('admin.homepage-sections.*') ? 'active' : '' }}">
-                    <i class="fa-solid fa-table-columns"></i>
-                    <span>Homepage Sections</span>
-                </a>
-            @endcan
-            @can('banners.view')
-                <a href="{{ route('admin.banners.index') }}"
-                   class="sidebar-link {{ request()->routeIs('admin.banners.*') ? 'active' : '' }}">
-                    <i class="fa-regular fa-images"></i>
-                    <span>Banners</span>
-                </a>
-            @endcan
+            @if($admin && ($admin->can('homepage_sections.view') || $admin->can('banners.view')))
+                @php
+                    $homepageOpen = request()->routeIs('admin.hero-media.*') || request()->routeIs('admin.homepage-sections.*') || request()->routeIs('admin.banners.*');
+                @endphp
+                <button type="button"
+                        class="sidebar-link sidebar-submenu-toggle {{ $homepageOpen ? 'active' : '' }}"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#homepageManagementMenu"
+                        aria-expanded="{{ $homepageOpen ? 'true' : 'false' }}"
+                        aria-controls="homepageManagementMenu">
+                    <i class="fa-solid fa-house-laptop"></i>
+                    <span>Homepage Management</span>
+                    <i class="fa-solid fa-chevron-down submenu-chevron"></i>
+                </button>
+                <div class="collapse sidebar-submenu {{ $homepageOpen ? 'show' : '' }}" id="homepageManagementMenu">
+                    @can('homepage_sections.view')
+                        <a href="{{ route('admin.hero-media.index') }}"
+                           class="sidebar-link {{ request()->routeIs('admin.hero-media.*') ? 'active' : '' }}">
+                            <i class="fa-solid fa-photo-film"></i>
+                            <span>Hero Media Management</span>
+                        </a>
+                        <a href="{{ route('admin.homepage-sections.index') }}"
+                           class="sidebar-link {{ request()->routeIs('admin.homepage-sections.*') ? 'active' : '' }}">
+                            <i class="fa-solid fa-table-columns"></i>
+                            <span>Homepage Sections</span>
+                        </a>
+                    @endcan
+                    @can('banners.view')
+                        <a href="{{ route('admin.banners.index') }}"
+                           class="sidebar-link {{ request()->routeIs('admin.banners.*') ? 'active' : '' }}">
+                            <i class="fa-regular fa-images"></i>
+                            <span>Banners</span>
+                        </a>
+                    @endcan
+                </div>
+            @endif
             @can('reviews.view')
                 <a href="{{ route('admin.reviews.index') }}"
                    class="sidebar-link {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}">
@@ -214,6 +236,11 @@
                    class="sidebar-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
                     <i class="fa-solid fa-gear"></i>
                     <span>Settings</span>
+                </a>
+                <a href="{{ route('admin.integrations.index') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.integrations.*') ? 'active' : '' }}">
+                    <i class="fa-solid fa-plug-circle-bolt"></i>
+                    <span>API Integrations</span>
                 </a>
             @endcan
             @can('voice_assistant.view')

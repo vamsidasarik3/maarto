@@ -17,6 +17,10 @@
     <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}?v={{ filemtime(public_path('assets/css/admin.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/css/maarto-public.css') }}?v={{ filemtime(public_path('assets/css/maarto-public.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/css/maarto-motion.css') }}?v={{ filemtime(public_path('assets/css/maarto-motion.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/maarto-header.css') }}?v={{ filemtime(public_path('assets/css/maarto-header.css')) }}">
+    @if(request()->routeIs('home'))
+        <link rel="stylesheet" href="{{ asset('assets/css/maarto-hero.css') }}?v={{ filemtime(public_path('assets/css/maarto-hero.css')) }}">
+    @endif
     @if(config('voice_assistant.enabled', true))
         <link rel="stylesheet" href="{{ asset('assets/css/maarto-voice.css') }}?v={{ filemtime(public_path('assets/css/maarto-voice.css')) }}">
     @endif
@@ -43,7 +47,11 @@
     <script src="{{ asset('assets/plugins/bootstrap/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('assets/plugins/gsap/gsap.min.js') }}"></script>
     <script src="{{ asset('assets/plugins/gsap/ScrollTrigger.min.js') }}"></script>
-    <script src="{{ asset('assets/js/admin.js') }}"></script>
+    <script src="{{ asset('assets/js/admin.js') }}?v={{ filemtime(public_path('assets/js/admin.js')) }}"></script>
+    <script src="{{ asset('assets/js/maarto-header.js') }}?v={{ filemtime(public_path('assets/js/maarto-header.js')) }}"></script>
+    @if(request()->routeIs('home'))
+        <script src="{{ asset('assets/js/maarto-hero.js') }}?v={{ filemtime(public_path('assets/js/maarto-hero.js')) }}"></script>
+    @endif
     <script src="{{ asset('assets/js/maarto-motion.js') }}?v={{ filemtime(public_path('assets/js/maarto-motion.js')) }}"></script>
     @if(config('voice_assistant.enabled', true))
         <script src="{{ asset('assets/js/voice-assistant/stt-adapter.js') }}?v={{ filemtime(public_path('assets/js/voice-assistant/stt-adapter.js')) }}"></script>

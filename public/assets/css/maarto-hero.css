@@ -1,0 +1,516 @@
+/* ==========================================================================
+   Maarto Homepage Hero — Unified Flagship 70/30 Glass-Bezel Showcase Stage
+   Strict Brand Palette: #FB7F2D (Orange) | #D95F14 (Ember) | #109E1C (Green)
+   Scoped strictly to the homepage hero section.
+   ========================================================================== */
+
+/* Uniform solid #FB7F30 header + hero background (no gradients, overlays, or shading) */
+body.is-homepage .maarto-hero-wrap,
+body.is-homepage .maarto-hero-wrap.maarto-hero-wrap--green,
+body.is-homepage .maarto-hero-wrap.maarto-hero-wrap--rich {
+    background-color: #FB7F30;
+    background-image: none;
+}
+
+body.is-homepage .maarto-hero-wrap::before,
+body.is-homepage .maarto-hero-wrap::after,
+body.is-homepage .maarto-hero-grid-dots,
+body.is-homepage .maarto-hero-blob,
+body.is-homepage .maarto-hero-blob--a,
+body.is-homepage .maarto-hero-blob--b,
+body.is-homepage .maarto-hero-blob--c {
+    display: none !important;
+    background: none !important;
+}
+
+body.is-homepage .maarto-hero-bg-layer {
+    background-color: #FB7F30;
+    background-image: none;
+}
+
+.mhv-hero-section {
+    position: relative;
+    padding: 0.7rem 0 2.75rem;
+    z-index: 3;
+    background-color: #FB7F30;
+    background-image: none;
+}
+
+/* Soft subtle stage architectural grid behind bezel (ultra restrained) */
+.mhv-stage-aura {
+    position: relative;
+    perspective: 1400px;
+}
+
+/* Unified frosted glassmorphic console bezel hugging both 70% video & 30% gallery */
+.mhv-shell {
+    position: relative;
+    padding: 6px;
+    border-radius: 26px;
+    background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.42) 0%,
+        rgba(255, 255, 255, 0.18) 52%,
+        rgba(255, 255, 255, 0.30) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.48);
+    box-shadow:
+        0 30px 70px -18px rgba(122, 42, 0, 0.42),
+        0 10px 26px -8px rgba(15, 23, 42, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transform-style: preserve-3d;
+}
+
+/* Subtle warm glow underneath the unified showcase bezel */
+.mhv-shell::after {
+    content: "";
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: -18px;
+    height: 28px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(122, 42, 0, 0.36) 0%, transparent 72%);
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* Tight 5px precision seam between 70% video & 30% rotating gallery */
+.mhv-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+    gap: 5px;
+    align-items: stretch;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.mhv-grid--single {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* --------------------------------------------------------------------------
+   LEFT (70%): Cinematic Unobstructed Continuous Video Stage
+   -------------------------------------------------------------------------- */
+.mhv-video-card {
+    position: relative;
+    min-width: 0;
+    width: 100%;
+    height: 468px;
+    border-radius: 20px 8px 8px 20px;
+    overflow: hidden;
+    background-color: #141110;
+    isolation: isolate;
+}
+
+.mhv-video-el {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    background-color: #141110;
+}
+
+/* Very subtle edge vignette so white bezel meets video cleanly */
+.mhv-video-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 -48px 60px -36px rgba(15, 23, 42, 0.28);
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* Compact glass control bar (Pause/Play + Mute/Unmute) */
+.mhv-video-controls {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(20, 17, 16, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.mhv-video-ctrl-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 0;
+    background: transparent;
+    color: #FFFFFF;
+    font-size: 0.78rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.18s ease, transform 0.15s ease;
+}
+
+.mhv-video-ctrl-btn:hover {
+    background-color: var(--maarto-orange, #FB7F2D);
+    transform: scale(1.06);
+}
+
+.mhv-video-ctrl-btn:focus-visible {
+    outline: 2px solid #FFFFFF;
+    outline-offset: 2px;
+}
+
+/* Subtle bottom-left live ambient indicator dot (zero marketing text!) */
+.mhv-live-dot-pill {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px 5px 8px;
+    border-radius: 999px;
+    background: rgba(20, 17, 16, 0.48);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: rgba(255, 255, 255, 0.94);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    pointer-events: none;
+}
+
+.mhv-live-pulse {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #2BE03B;
+    flex-shrink: 0;
+}
+
+.mhv-live-pulse::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 1.5px solid #2BE03B;
+    opacity: 0;
+    animation: mhvPulseRing 2.2s ease-out infinite;
+}
+
+.mhv-video-card.is-paused .mhv-live-pulse {
+    background-color: rgba(255, 255, 255, 0.55);
+}
+
+.mhv-video-card.is-paused .mhv-live-pulse::after {
+    animation: none;
+}
+
+/* --------------------------------------------------------------------------
+   RIGHT (30%): Focus / Defocus Animated Rotating Image Gallery
+   -------------------------------------------------------------------------- */
+.mhv-gallery-card {
+    position: relative;
+    min-width: 0;
+    width: 100%;
+    height: 468px;
+    border-radius: 8px 20px 20px 8px;
+    overflow: hidden;
+    background-color: #141110;
+    isolation: isolate;
+}
+
+.mhv-gallery-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.mhv-slide {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    visibility: hidden;
+    text-decoration: none;
+    display: block;
+}
+
+.mhv-slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    z-index: 2;
+}
+
+.mhv-slide-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+    display: block;
+    transform-origin: center center;
+}
+
+.mhv-slide-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(20, 17, 16, 0.04) 0%,
+        rgba(20, 17, 16, 0.0) 40%,
+        rgba(20, 17, 16, 0.84) 100%
+    );
+    pointer-events: none;
+}
+
+.mhv-slide-caption {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 34px;
+    z-index: 2;
+    color: #FFFFFF;
+}
+
+.mhv-slide-tag {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background-color: var(--maarto-orange, #FB7F2D);
+    color: #FFFFFF;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    margin-bottom: 0.38rem;
+    box-shadow: 0 4px 12px rgba(251, 127, 45, 0.36);
+}
+
+.mhv-slide-tag--green {
+    background-color: var(--maarto-green, #109E1C);
+    box-shadow: 0 4px 12px rgba(16, 158, 28, 0.36);
+}
+
+.mhv-slide-title {
+    display: block;
+    font-family: var(--maarto-font-heading, 'Nunito Sans', sans-serif);
+    font-size: 1.08rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #FFFFFF;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.42);
+}
+
+.mhv-slide-meta {
+    display: block;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.88);
+    margin-top: 0.16rem;
+    line-height: 1.35;
+}
+
+/* Hover-revealed minimal Prev / Next arrows */
+.mhv-gallery-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 6;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    background: rgba(20, 17, 16, 0.44);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #FFFFFF;
+    font-size: 0.74rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s ease, background-color 0.18s ease, transform 0.18s ease;
+}
+
+.mhv-gallery-card:hover .mhv-gallery-nav,
+.mhv-gallery-card:focus-within .mhv-gallery-nav {
+    opacity: 1;
+}
+
+.mhv-gallery-nav:hover {
+    background-color: var(--maarto-orange, #FB7F2D);
+    border-color: var(--maarto-orange, #FB7F2D);
+    transform: translateY(-50%) scale(1.06);
+}
+
+.mhv-gallery-nav--prev { left: 10px; }
+.mhv-gallery-nav--next { right: 10px; }
+
+/* Animated Linear Progress Bars (syncs with exact GSAP rotation duration) */
+.mhv-gallery-dots {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 14px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.mhv-gallery-dot {
+    flex: 1 1 0;
+    height: 3.5px;
+    border-radius: 999px;
+    border: 0;
+    padding: 0;
+    background-color: rgba(255, 255, 255, 0.32);
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+}
+
+.mhv-gallery-dot-fill {
+    position: absolute;
+    inset: 0;
+    background-color: var(--maarto-orange, #FB7F2D);
+    transform-origin: left center;
+    transform: scaleX(0);
+    border-radius: inherit;
+}
+
+.mhv-gallery-dot.is-complete .mhv-gallery-dot-fill {
+    transform: scaleX(1);
+    background-color: rgba(255, 255, 255, 0.85);
+}
+
+/* Soft edge frame inside gallery matching video */
+.mhv-gallery-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 3;
+}
+
+/* Crisp subtle scroll cue pulse ring */
+@keyframes mhvPulseRing {
+    0% { transform: scale(0.9); opacity: 0.78; }
+    100% { transform: scale(2.1); opacity: 0; }
+}
+
+/* Balanced breathing room below hero */
+body.is-homepage #services.maarto-section {
+    padding-top: 3.6rem !important;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Breakpoints (Desktop 70/30 -> Tablet 60/40 -> Mobile Stack)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1199.98px) {
+    .mhv-video-card,
+    .mhv-gallery-card {
+        height: 410px;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .mhv-hero-section {
+        padding: 0.6rem 0 2.15rem;
+    }
+
+    .mhv-shell {
+        padding: 5px;
+        border-radius: 22px;
+    }
+
+    .mhv-grid {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        gap: 4px;
+        border-radius: 17px;
+    }
+
+    .mhv-video-card,
+    .mhv-gallery-card {
+        height: 315px;
+    }
+
+    .mhv-video-card { border-radius: 17px 7px 7px 17px; }
+    .mhv-gallery-card { border-radius: 7px 17px 17px 7px; }
+
+    .mhv-gallery-nav {
+        display: none;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .mhv-hero-section {
+        padding: 0.55rem 0 1.8rem;
+    }
+
+    .mhv-shell {
+        padding: 4px;
+        border-radius: 20px;
+    }
+
+    .mhv-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+        border-radius: 16px;
+    }
+
+    .mhv-video-card {
+        height: auto;
+        aspect-ratio: 16 / 9;
+        border-radius: 16px 16px 6px 6px;
+    }
+
+    .mhv-gallery-card {
+        height: auto;
+        aspect-ratio: 16 / 10;
+        border-radius: 6px 6px 16px 16px;
+    }
+
+    .mhv-slide-caption {
+        bottom: 30px;
+    }
+
+    .mhv-live-dot-pill {
+        left: 10px;
+        bottom: 10px;
+        font-size: 0.7rem;
+        padding: 4px 9px 4px 7px;
+    }
+
+    .mhv-video-controls {
+        top: 10px;
+        right: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mhv-live-pulse::after {
+        animation: none !important;
+    }
+
+    .mhv-slide,
+    .mhv-slide-img {
+        transition: opacity 0.3s ease !important;
+        filter: none !important;
+        transform: none !important;
+    }
+}

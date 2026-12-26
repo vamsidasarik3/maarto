@@ -10,7 +10,7 @@
 @endsection
 
 @section('content')
-    <x-admin.page-title :title="$customer->name" :subtitle="$customer->email">
+    <x-admin.page-title :title="$customer->name" :subtitle="$customer->display_email ?: ($customer->phone ?: 'Mobile OTP User')">
         <x-slot:actions>
             @can('customers.edit')
                 <a href="{{ route('admin.customers.edit', $customer) }}" class="btn btn-primary btn-sm">
@@ -34,13 +34,16 @@
                         <span class="avatar-circle avatar-lg bg-primary-subtle text-primary mx-auto mb-3">{{ $customer->initials }}</span>
                     @endif
                     <h2 class="h5 fw-bold mb-1">{{ $customer->name }}</h2>
-                    <p class="text-muted small mb-2">{{ $customer->email }}</p>
+                    <p class="text-muted small mb-2">{{ $customer->display_email ?: 'No email added yet' }}</p>
                     <x-admin.status-badge :status="$customer->status" />
-                    <div class="mt-2">
-                        @if($customer->hasVerifiedEmail())
-                            <span class="badge badge-soft-success"><i class="fa-solid fa-check me-1"></i>Email Verified</span>
+                    <div class="mt-2 d-flex flex-wrap justify-content-center gap-1">
+                        @if($customer->hasVerifiedPhone())
+                            <span class="badge badge-soft-success"><i class="fa-solid fa-mobile-screen-button me-1"></i>Mobile Verified</span>
+                        @endif
+                        @if($customer->isProfileCompleted())
+                            <span class="badge badge-soft-success"><i class="fa-solid fa-check me-1"></i>Profile Complete</span>
                         @else
-                            <span class="badge badge-soft-warning"><i class="fa-regular fa-clock me-1"></i>Verification Pending</span>
+                            <span class="badge badge-soft-warning"><i class="fa-regular fa-clock me-1"></i>Profile Incomplete</span>
                         @endif
                     </div>
 
@@ -49,9 +52,9 @@
                         <dt class="col-5 text-muted">Customer ID</dt>
                         <dd class="col-7">#{{ $customer->id }}</dd>
                         <dt class="col-5 text-muted">Mobile</dt>
-                        <dd class="col-7">{{ $customer->phone ?: '-' }}</dd>
+                        <dd class="col-7">{{ $customer->phone ?: '—' }}</dd>
                         <dt class="col-5 text-muted">Method</dt>
-                        <dd class="col-7">{{ $customer->auth_provider === 'google' ? 'Google' : 'Email & Password' }}</dd>
+                        <dd class="col-7">{{ match($customer->auth_provider) { 'otp' => 'Mobile OTP', 'google' => 'Google', default => 'Email & Password' } }}</dd>
                         <dt class="col-5 text-muted">Registered</dt>
                         <dd class="col-7">{{ $customer->created_at?->format('d M Y, h:i A') }}</dd>
                         <dt class="col-5 text-muted">Last Login</dt>

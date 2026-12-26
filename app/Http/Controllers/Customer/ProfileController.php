@@ -31,16 +31,17 @@ class ProfileController extends Controller
         $normalizedPhone = $request->filled('phone')
             ? $otpService->normalizePhone((string) $request->input('phone'))
             : null;
+        $rawEmail = Str::lower(trim((string) $request->input('email', '')));
 
         $request->merge([
-            'email' => Str::lower(trim((string) $request->input('email'))),
+            'email' => $rawEmail !== '' ? $rawEmail : null,
             'phone' => $normalizedPhone,
         ]);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => [
-                'required',
+                'nullable',
                 'string',
                 'email',
                 'max:255',
@@ -74,11 +75,12 @@ class ProfileController extends Controller
             $customer->profile_image = $request->file('profile_image')->store('customer-profiles', 'public');
         }
 
-        $emailChanged = $customer->email !== $validated['email'];
+        $newEmail = $validated['email'] ?? null;
+        $emailChanged = ($customer->display_email ?: null) !== $newEmail;
         $phoneChanged = ($customer->phone ?: null) !== ($validated['phone'] ?: null);
 
         $customer->name = $validated['name'];
-        $customer->email = $validated['email'];
+        $customer->email = $newEmail;
         $customer->phone = $validated['phone'] ?? null;
         $customer->date_of_birth = $validated['date_of_birth'] ?? null;
         $customer->gender = $validated['gender'] ?? null;
@@ -94,11 +96,21 @@ class ProfileController extends Controller
 
         $customer->save();
 
-        if ($emailChanged) {
-            $customer->sendEmailVerificationNotification();
+        if ($emailChanged && $newEmail && ! $customer->hasVerifiedPhone()) {
+            try {
+                $customer->sendEmailVerificationNotification();
+            } catch (\Throwable $e) {
+            }
 
             return redirect()->route('verification.notice')
                 ->with('warning', 'Your email address was updated. Please verify your new email address.');
+        }
+
+        if ($emailChanged && $newEmail) {
+            try {
+                $customer->sendEmailVerificationNotification();
+            } catch (\Throwable $e) {
+            }
         }
 
         $message = $phoneChanged && $customer->phone

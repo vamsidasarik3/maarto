@@ -53,10 +53,10 @@
                             @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-12 col-md-6">
-                            <label for="email" class="form-label small fw-semibold">Email Address <span class="text-danger">*</span></label>
-                            <input type="email" name="email" id="email" value="{{ old('email', $customer->email) }}"
-                                   class="form-control @error('email') is-invalid @enderror" required>
-                            <div class="form-text">Changing your email triggers verification.</div>
+                            <label for="email" class="form-label small fw-semibold">Email Address <span class="text-muted fw-normal">(Optional)</span></label>
+                            <input type="email" name="email" id="email" value="{{ old('email', $customer->display_email) }}"
+                                   class="form-control @error('email') is-invalid @enderror" placeholder="you@example.com">
+                            <div class="form-text">Optional — adding or changing an email sends a verification link.</div>
                             @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-12 col-md-6">

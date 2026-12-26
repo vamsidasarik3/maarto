@@ -30,6 +30,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->validateCsrfTokens(except: [
             'webhooks/razorpay',
+            'webhooks/whatsapp',
+            'webhooks/delivery-updates',
+            'digilocker/done',
         ]);
 
         $middleware->alias([

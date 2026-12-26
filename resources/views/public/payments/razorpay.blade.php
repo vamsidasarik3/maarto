@@ -15,7 +15,7 @@
                         <div class="d-flex justify-content-between align-items-start gap-2 mb-3 pb-3 border-bottom">
                             <div>
                                 <span class="badge rounded-pill mb-2" style="background-color: rgba(248,207,69,0.28); color: var(--maarto-dark-text);">
-                                    Razorpay {{ strtoupper(config('services.razorpay.mode', 'test')) }} Mode
+                                    Razorpay {{ strtoupper(config('services.razorpay.mode', 'sandbox')) }} Mode
                                 </span>
                                 <h1 class="h4 fw-bold mb-0">Order {{ $order->order_number }}</h1>
                             </div>
@@ -30,7 +30,7 @@
                             <dd class="col-sm-8 fw-semibold">{{ $customer->name }}</dd>
 
                             <dt class="col-sm-4 text-muted">Email</dt>
-                            <dd class="col-sm-8">{{ $customer->email }}</dd>
+                            <dd class="col-sm-8">{{ $customer->email ?: 'Not provided' }}</dd>
 
                             <dt class="col-sm-4 text-muted">Mobile</dt>
                             <dd class="col-sm-8">{{ $customer->phone ?: 'Not provided' }}</dd>
@@ -88,10 +88,10 @@
             order_id: @json($payment->gateway_order_id),
             prefill: {
                 name: @json($customer->name),
-                email: @json($customer->email),
+                email: @json($customer->email ?? ''),
                 contact: @json($customer->phone ?? '')
             },
-            theme: { color: '#FE760E' },
+            theme: { color: '#FB7F2D' },
             handler: function (response) {
                 showBanner('alert-info', 'Verifying payment signature with server...');
                 $.ajax({

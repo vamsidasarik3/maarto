@@ -6,8 +6,8 @@ use App\Contracts\RazorpayGatewayInterface;
 use App\Contracts\SmsGatewayInterface;
 use App\Contracts\VoiceAssistant\AiProviderInterface;
 use App\Contracts\VoiceAssistant\ConversationStoreInterface;
+use App\Services\Integrations\SMS\SmsService;
 use App\Services\Payments\RazorpayApiGateway;
-use App\Services\Sms\LogSmsGateway;
 use App\Services\VoiceAssistant\ConversationContextStore;
 use App\Services\VoiceAssistant\MaartoToolRegistry;
 use App\Services\VoiceAssistant\Providers\GeminiTextProvider;
@@ -42,7 +42,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(SmsGatewayInterface::class, LogSmsGateway::class);
+        $this->app->bind(SmsGatewayInterface::class, SmsService::class);
         $this->app->bind(RazorpayGatewayInterface::class, RazorpayApiGateway::class);
 
         $this->app->bind(AiProviderInterface::class, GeminiTextProvider::class);

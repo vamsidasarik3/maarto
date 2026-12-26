@@ -93,7 +93,7 @@
             @can('payments.refund')
                 @if($payment->isCaptured() && $payment->refundableAmount() > 0)
                     <div class="card">
-                        <div class="card-header">Initiate Refund (Test Mode)</div>
+                        <div class="card-header">Initiate Refund ({{ strtoupper(config('services.razorpay.mode', 'sandbox')) }} Mode)</div>
                         <div class="card-body">
                             <form action="{{ route('admin.payments.refund', $payment) }}" method="POST">
                                 @csrf

@@ -16,7 +16,9 @@ use App\Http\Controllers\Admin\EventBannerController as AdminEventBannerControll
 use App\Http\Controllers\Admin\EventCategoryController as AdminEventCategoryController;
 use App\Http\Controllers\Admin\EventPerformerController as AdminEventPerformerController;
 use App\Http\Controllers\Admin\EventRequestController as AdminEventRequestController;
+use App\Http\Controllers\Admin\HeroMediaController as AdminHeroMediaController;
 use App\Http\Controllers\Admin\HomepageSectionController as AdminHomepageSectionController;
+use App\Http\Controllers\Admin\IntegrationController as AdminIntegrationController;
 use App\Http\Controllers\Admin\InventoryController as AdminInventoryController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
@@ -55,6 +57,8 @@ use App\Http\Controllers\Public\CatalogController;
 use App\Http\Controllers\Public\CheckoutController as PublicCheckoutController;
 use App\Http\Controllers\Public\EventsController as PublicEventsController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\IntegrationApiController;
+use App\Http\Controllers\Public\IntegrationWebhookController;
 use App\Http\Controllers\Public\PaymentController as PublicPaymentController;
 use App\Http\Controllers\Public\PolicyController;
 use App\Http\Controllers\Public\RazorpayWebhookController;
@@ -94,6 +98,17 @@ Route::get('refund-policy', [PolicyController::class, 'refund'])->name('policies
 
 // Razorpay Webhook (CSRF excluded in bootstrap/app.php)
 Route::post('webhooks/razorpay', [RazorpayWebhookController::class, 'handle'])->name('webhooks.razorpay');
+
+// Third-Party Integration Webhooks & Callbacks (CSRF excluded in bootstrap/app.php)
+Route::get('webhooks/whatsapp', [IntegrationWebhookController::class, 'verifyWhatsApp'])->name('webhooks.whatsapp.verify');
+Route::post('webhooks/whatsapp', [IntegrationWebhookController::class, 'handleWhatsApp'])->name('webhooks.whatsapp.handle');
+Route::post('webhooks/delivery-updates', [IntegrationWebhookController::class, 'handleShiprocket'])->name('webhooks.shiprocket');
+Route::match(['get', 'post'], 'digilocker/done', [IntegrationWebhookController::class, 'handleDigiLockerCallback'])->name('surepass.digilocker.callback');
+
+// Throttled Google Maps / Places server proxy & signed private file download
+Route::get('api/maps/geocode', [IntegrationApiController::class, 'geocode'])->middleware('throttle:30,1')->name('api.maps.geocode');
+Route::get('api/maps/autocomplete', [IntegrationApiController::class, 'placesAutocomplete'])->middleware('throttle:30,1')->name('api.maps.autocomplete');
+Route::get('files/private/{path}', [IntegrationApiController::class, 'downloadPrivateFile'])->name('files.private.download');
 
 /*
 |--------------------------------------------------------------------------
@@ -207,6 +222,10 @@ Route::middleware('customer.auth')->group(function () {
 
         Route::get('account-settings', [CustomerSettingsController::class, 'index'])->name('account.settings');
         Route::patch('account-settings/preferences', [CustomerSettingsController::class, 'updatePreferences'])->name('account.preferences');
+
+        // FCM Device Token Registration (Customer & Technician)
+        Route::post('api/devices/fcm-token', [IntegrationApiController::class, 'registerFcmToken'])->name('api.devices.fcm.store');
+        Route::delete('api/devices/fcm-token', [IntegrationApiController::class, 'removeFcmToken'])->name('api.devices.fcm.destroy');
 
         Route::post('reviews', [PublicReviewController::class, 'store'])->name('reviews.store');
     });
@@ -378,6 +397,16 @@ Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function
             ->name('update');
     });
 
+    // Third-Party API Integrations
+    Route::prefix('integrations')->name('integrations.')->group(function () {
+        Route::get('/', [AdminIntegrationController::class, 'index'])
+            ->middleware('permission:settings.view,admin')
+            ->name('index');
+        Route::patch('{integration}/toggle', [AdminIntegrationController::class, 'toggle'])
+            ->middleware('permission:settings.edit,admin')
+            ->name('toggle');
+    });
+
     // Admin Profile
     Route::prefix('profile')->name('profile.')->group(function () {
         Route::get('/', [ProfileController::class, 'edit'])
@@ -449,6 +478,18 @@ Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function
     Route::prefix('inventory')->name('inventory.')->group(function () {
         Route::get('/', [AdminInventoryController::class, 'index'])->middleware('permission:inventory.view,admin')->name('index');
         Route::post('{product}/adjust', [AdminInventoryController::class, 'adjust'])->middleware('permission:inventory.adjust,admin')->name('adjust');
+    });
+
+    // Homepage Hero Media Management
+    Route::prefix('hero-media')->name('hero-media.')->group(function () {
+        Route::get('/', [AdminHeroMediaController::class, 'index'])->middleware('permission:homepage_sections.view,admin')->name('index');
+        Route::post('videos', [AdminHeroMediaController::class, 'storeVideo'])->middleware('permission:homepage_sections.create,admin')->name('videos.store');
+        Route::put('videos/{heroMedia}', [AdminHeroMediaController::class, 'updateVideo'])->middleware('permission:homepage_sections.edit,admin')->name('videos.update');
+        Route::post('images', [AdminHeroMediaController::class, 'storeImages'])->middleware('permission:homepage_sections.create,admin')->name('images.store');
+        Route::put('images/{heroMedia}', [AdminHeroMediaController::class, 'updateImage'])->middleware('permission:homepage_sections.edit,admin')->name('images.update');
+        Route::patch('{heroMedia}/toggle', [AdminHeroMediaController::class, 'toggle'])->middleware('permission:homepage_sections.edit,admin')->name('toggle');
+        Route::delete('{heroMedia}', [AdminHeroMediaController::class, 'destroy'])->middleware('permission:homepage_sections.delete,admin')->name('destroy');
+        Route::put('settings', [AdminHeroMediaController::class, 'updateSettings'])->middleware('permission:homepage_sections.edit,admin')->name('settings.update');
     });
 
     // Homepage Sections

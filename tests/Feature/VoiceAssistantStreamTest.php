@@ -67,6 +67,6 @@ class VoiceAssistantStreamTest extends TestCase
         $response->assertOk();
         $response->assertSee('data-stream-url=', false);
         $response->assertSee('data-silence-ms="1200"', false);
-        $response->assertSee('rel="modulepreload"', false);
+        $response->assertSee('assets/js/voice-assistant/orchestrator.js', false);
     }
 }

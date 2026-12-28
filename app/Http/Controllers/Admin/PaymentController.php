@@ -112,4 +112,36 @@ class PaymentController extends Controller
             return back()->with('error', $e->getMessage());
         }
     }
+
+    public function restoreWallet(Request $request, Payment $payment): RedirectResponse
+    {
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'max:255'],
+        ]);
+
+        try {
+            $txn = $this->paymentService->restoreWalletForRefundedOrder(
+                $payment,
+                trim($validated['reason']),
+                (int) auth('admin')->id()
+            );
+
+            $this->activityLog->log(
+                module: 'payments',
+                description: "Manually restored ₹" . number_format((float) $txn->amount, 2) . " wallet balance for refunded Payment #{$payment->id}",
+                subject: $payment,
+                properties: [
+                    'wallet_transaction_id' => $txn->id,
+                    'reference' => $txn->reference,
+                    'amount' => $txn->amount,
+                    'reason' => trim($validated['reason']),
+                ],
+                event: 'wallet_restored'
+            );
+
+            return back()->with('success', 'Applied wallet balance restored (₹' . number_format((float) $txn->amount, 2) . ').');
+        } catch (Throwable $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
 }

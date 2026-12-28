@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/maarto-tokens.css') }}?v={{ filemtime(public_path('assets/css/maarto-tokens.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/css/admin-theme.css') }}?v={{ filemtime(public_path('assets/css/admin-theme.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}?v={{ filemtime(public_path('assets/css/admin.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/admin-modern.css') }}?v={{ filemtime(public_path('assets/css/admin-modern.css')) }}">
     @stack('styles')
 </head>
 <body>

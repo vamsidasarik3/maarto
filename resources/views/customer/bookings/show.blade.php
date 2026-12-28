@@ -9,9 +9,19 @@
                 <div class="small text-muted">Service Booking Reference</div>
                 <h1 class="h4 fw-bold mb-0">{{ $booking->booking_number }}</h1>
             </div>
-            <a href="{{ route('bookings.index') }}" class="btn btn-light border btn-pill-sm">
-                <i class="fa-solid fa-arrow-left me-1"></i>Back to Bookings
-            </a>
+            <div class="d-flex flex-wrap gap-2">
+                @if(in_array($booking->status, ['pending', 'confirmed', 'technician_assigned'], true))
+                    <form action="{{ route('bookings.cancel', $booking) }}" method="POST" onsubmit="return confirm('Cancel this service booking?');">
+                        @csrf
+                        <button type="submit" class="btn btn-outline-danger btn-pill-sm">
+                            <i class="fa-solid fa-xmark me-1"></i>Cancel Booking
+                        </button>
+                    </form>
+                @endif
+                <a href="{{ route('bookings.index') }}" class="btn btn-light border btn-pill-sm">
+                    <i class="fa-solid fa-arrow-left me-1"></i>Back to Bookings
+                </a>
+            </div>
         </div>
     </div>
 

@@ -6,6 +6,7 @@ use App\Models\AdminUser;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Category;
+use App\Models\OtpCode;
 use App\Models\Product;
 use App\Models\Referral;
 use App\Models\ReferralCommission;
@@ -36,22 +37,39 @@ class ReferralProgrammeTest extends TestCase
 
     private function registerCustomer(string $name, string $email, string $phone, ?string $refCode = null): User
     {
-        $payload = [
-            'name' => $name,
-            'email' => $email,
-            'phone' => $phone,
-            'password' => 'Password123',
-            'password_confirmation' => 'Password123',
-            'terms' => '1',
-        ];
-        if ($refCode !== null) {
-            $payload['referral_code'] = $refCode;
+        static $ipOctet = 10;
+        $ip = '10.0.0.' . ($ipOctet++);
+        if ($ipOctet > 240) {
+            $ipOctet = 10;
         }
 
-        auth('web')->logout();
-        $this->post('/register', $payload)->assertRedirect(route('verification.notice'));
+        config()->set('services.sms.demo_otp_enabled', false);
+        config()->set('integrations.sms.otp_length', 6);
 
-        return User::where('email', $email)->firstOrFail();
+        auth('web')->logout();
+        $client = $this->withServerVariables(['REMOTE_ADDR' => $ip]);
+
+        if ($refCode !== null) {
+            $client->get(route('login', ['ref' => $refCode]))->assertOk();
+        }
+
+        $client->post(route('login.otp.send'), [
+            'phone' => $phone,
+            'name' => $name,
+        ])->assertRedirect(route('login.otp'));
+
+        $otp = OtpCode::where('phone', $phone)->latest('id')->firstOrFail();
+        $otp->update(['code_hash' => Hash::make('654321')]);
+
+        $client->post(route('login.otp.verify'), [
+            'phone' => $phone,
+            'code' => '654321',
+        ])->assertRedirect(route('onboarding.show'));
+
+        $user = User::where('phone', $phone)->firstOrFail();
+        $user->forceFill(['email' => $email])->save();
+
+        return $user->fresh();
     }
 
     public function test_1_2_3_multilevel_referral_tree_and_commissions_a_b_e_k(): void
@@ -101,7 +119,8 @@ class ReferralProgrammeTest extends TestCase
 
     public function test_5_invalid_referral_code_is_rejected_on_registration(): void
     {
-        $response = $this->from('/register')->post('/register', [
+        // Legacy POST /register is removed and cannot create accounts
+        $this->post('/register', [
             'name' => 'Bad Code User',
             'email' => 'badcode@example.com',
             'phone' => '+919800000011',
@@ -109,11 +128,13 @@ class ReferralProgrammeTest extends TestCase
             'password_confirmation' => 'Password123',
             'referral_code' => 'NO_SUCH_CODE',
             'terms' => '1',
-        ]);
-
-        $response->assertRedirect('/register');
-        $response->assertSessionHasErrors('referral_code');
+        ])->assertStatus(405);
         $this->assertDatabaseMissing('users', ['email' => 'badcode@example.com']);
+
+        // Invalid referral code during OTP registration creates customer cleanly with NO referral attribution
+        $user = $this->registerCustomer('Bad Code User', 'badcode@example.com', '+919800000011', 'NO_SUCH_CODE');
+        $this->assertNull($user->referred_by);
+        $this->assertSame(0, ReferralCommission::where('referred_user_id', $user->id)->count());
     }
 
     public function test_6_duplicate_commission_is_prevented(): void

@@ -3,13 +3,16 @@
 namespace App\Http\Controllers\Customer\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\OtpCode;
 use App\Models\User;
 use App\Services\Auth\OtpService;
 use App\Services\ReferralService;
+use App\Support\DatabaseRetry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class OtpAuthController extends Controller
@@ -51,7 +54,7 @@ class OtpAuthController extends Controller
             'referralCode' => $capturedRef,
             'isDemoOtp' => $isDemoOtp,
             'demoOtpCode' => $demoCode,
-            'otpDigits' => $isDemoOtp && $demoCode ? strlen($demoCode) : 6,
+            'otpDigits' => $isDemoOtp && $demoCode ? strlen($demoCode) : $this->otpService->otpLength(),
         ]);
     }
 
@@ -97,7 +100,7 @@ class OtpAuthController extends Controller
 
         $successMsg = $this->otpService->isDemoOtpActive()
             ? 'Verification code sent. Demo OTP mode is active.'
-            : 'A 6-digit verification code has been sent to your mobile number.';
+            : 'OTP sent successfully. Please check your mobile.';
 
         return redirect()->route('login.otp')->with('success', $successMsg);
     }
@@ -118,9 +121,10 @@ class OtpAuthController extends Controller
 
     public function verify(Request $request): RedirectResponse
     {
+        $expectedLen = $this->otpService->otpLength();
         $validated = $request->validate([
             'phone' => ['nullable', 'string', 'max:25'],
-            'code' => ['required', 'string', $this->otpService->isDemoOtpActive() ? 'digits_between:4,6' : 'digits:6'],
+            'code' => ['required', 'string', $this->otpService->isDemoOtpActive() ? 'digits_between:4,' . max(6, $expectedLen) : 'digits:' . $expectedLen],
         ]);
 
         $sessionPhone = $request->session()->get('otp_pending_phone');
@@ -132,18 +136,36 @@ class OtpAuthController extends Controller
 
         $phone = $this->otpService->normalizePhone($phoneInput);
 
-        // Verify OTP securely against hashed value, expiry, max attempts & rate limiter
-        $this->otpService->verify($phone, $validated['code'], 'auth', $request->ip());
+        // Validate OTP code, expiry, attempt limit & rate limiter WITHOUT marking verified_at yet,
+        // so OTP consumption and customer resolution/creation commit atomically inside the retried transaction.
+        $verifiedOtp = $this->otpService->verify($phone, $validated['code'], 'auth', $request->ip(), consume: false);
 
         $isNew = false;
         $blocked = false;
 
-        $user = DB::transaction(function () use ($phone, $request, &$isNew, &$blocked) {
+        $user = DatabaseRetry::transaction(function () use ($phone, $request, $verifiedOtp, &$isNew, &$blocked) {
+            // Reset per-attempt flags in case a transient MySQL deadlock (40001/1213) triggers a retry
+            $isNew = false;
+            $blocked = false;
+
+            $lockedOtp = OtpCode::query()
+                ->where('id', $verifiedOtp->id)
+                ->whereNull('verified_at')
+                ->lockForUpdate()
+                ->first();
+
+            if (! $lockedOtp) {
+                throw ValidationException::withMessages([
+                    'code' => 'This OTP has already been used. Please request a new verification code.',
+                ]);
+            }
+
             $existing = $this->otpService->findUserByPhone($phone, true);
 
             if ($existing) {
                 if ($existing->trashed() || ! $existing->isActive()) {
                     $blocked = true;
+                    $lockedOtp->forceFill(['verified_at' => now()])->save();
                     return null;
                 }
 
@@ -159,21 +181,42 @@ class OtpAuthController extends Controller
                     $existing->forceFill($updates)->save();
                 }
 
+                $lockedOtp->forceFill(['verified_at' => now()])->save();
+
                 return $existing;
             }
 
-            $isNew = true;
             $name = trim((string) ($request->input('name') ?: $request->session()->get('otp_pending_name') ?: 'Maarto Customer'));
 
-            return User::create([
-                'name' => $name,
-                'email' => null,
-                'phone' => $phone,
-                'phone_verified_at' => now(),
-                'auth_provider' => 'otp',
-                'password' => null,
-                'status' => 'active',
-            ]);
+            try {
+                $created = DB::transaction(function () use ($name, $phone) {
+                    return User::create([
+                        'name' => $name,
+                        'email' => null,
+                        'phone' => $phone,
+                        'phone_verified_at' => now(),
+                        'auth_provider' => 'otp',
+                        'password' => null,
+                        'status' => 'active',
+                    ]);
+                });
+                $isNew = true;
+                $lockedOtp->forceFill(['verified_at' => now()])->save();
+
+                return $created;
+            } catch (\Illuminate\Database\UniqueConstraintViolationException) {
+                // Concurrent OTP verification already created the customer row; authenticate that single record.
+                $winner = $this->otpService->findUserByPhone($phone, true);
+                if (! $winner || $winner->trashed() || ! $winner->isActive()) {
+                    $blocked = true;
+                    $lockedOtp->forceFill(['verified_at' => now()])->save();
+                    return null;
+                }
+
+                $lockedOtp->forceFill(['verified_at' => now()])->save();
+
+                return $winner;
+            }
         });
 
         if ($blocked || ! $user) {

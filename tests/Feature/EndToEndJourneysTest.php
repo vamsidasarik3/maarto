@@ -6,6 +6,8 @@ use App\Models\AdminUser;
 use App\Models\Banner;
 use App\Models\Category;
 use App\Models\HomepageSection;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\OtpCode;
 use App\Models\Product;
 use App\Models\Review;
@@ -58,7 +60,7 @@ class EndToEndJourneysTest extends TestCase
                 'email' => 'aarav@example.com',
                 'default_city' => 'Hyderabad',
             ])
-            ->assertRedirect(route('browse'));
+            ->assertRedirect(route('dashboard'));
 
         $user->refresh();
         $this->assertNotNull($user->onboarding_completed_at);
@@ -80,17 +82,24 @@ class EndToEndJourneysTest extends TestCase
     {
         $customer = User::factory()->create([
             'email' => 'returning@example.com',
-            'password' => 'SecretPass123!',
+            'phone' => '+919876599999',
+            'phone_verified_at' => now(),
+            'auth_provider' => 'otp',
+            'password' => null,
             'status' => 'active',
             'email_verified_at' => now(),
             'onboarding_completed_at' => now(),
         ]);
 
-        // Login
-        $this->post(route('login.submit'), [
-            'email' => 'returning@example.com',
-            'password' => 'SecretPass123!',
-            'remember' => '1',
+        // Returning customer logs in via Mobile + OTP
+        $this->post(route('login.otp.send'), ['phone' => '+919876599999'])
+            ->assertRedirect(route('login.otp'));
+        $otp = OtpCode::where('phone', '+919876599999')->latest('id')->firstOrFail();
+        $otp->update(['code_hash' => Hash::make('654321')]);
+
+        $this->post(route('login.otp.verify'), [
+            'phone' => '+919876599999',
+            'code' => '654321',
         ])->assertRedirect(route('dashboard'));
 
         // Session persists across pages
@@ -296,6 +305,26 @@ class EndToEndJourneysTest extends TestCase
             'status' => 'active',
             'email_verified_at' => now(),
             'onboarding_completed_at' => now(),
+        ]);
+
+        // R009: product review requires a delivered order containing the product
+        $order = Order::create([
+            'order_number' => 'MRT-E2E-REV-1',
+            'user_id' => $customer->id,
+            'subtotal' => $product->price,
+            'total_amount' => $product->price,
+            'payable_amount' => $product->price,
+            'payment_method' => 'cod',
+            'payment_status' => 'paid',
+            'status' => 'delivered',
+        ]);
+        OrderItem::create([
+            'order_id' => $order->id,
+            'product_id' => $product->id,
+            'product_title' => $product->title,
+            'quantity' => 1,
+            'unit_price' => $product->price,
+            'line_total' => $product->price,
         ]);
 
         $this->actingAs($customer, 'web')

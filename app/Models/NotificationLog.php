@@ -11,10 +11,14 @@ class NotificationLog extends Model
         'user_id',
         'channel',
         'event_type',
+        'idempotency_key',
         'target_masked',
+        'title',
+        'message',
         'status',
         'provider_reference_id',
         'error_message',
+        'metadata',
         'queued_at',
         'sent_at',
     ];
@@ -22,6 +26,7 @@ class NotificationLog extends Model
     protected function casts(): array
     {
         return [
+            'metadata' => 'array',
             'queued_at' => 'datetime',
             'sent_at' => 'datetime',
         ];

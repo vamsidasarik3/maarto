@@ -28,3 +28,5 @@ yarn-error.log
 /backups
 /storage/logs/deployments.log
 /video/
+/credentials.txt
+/config.yml

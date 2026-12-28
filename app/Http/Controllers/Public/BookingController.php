@@ -68,6 +68,19 @@ class BookingController extends Controller
             'verification_pin' => (string) random_int(1000, 9999),
         ]);
 
+        app(\App\Services\Notifications\NotificationDispatcher::class)->dispatch(
+            $customer,
+            'booking_created',
+            [
+                'booking_number' => $booking->booking_number,
+                'service_name' => (string) $service->title,
+                'status' => 'Pending Confirmation',
+            ],
+            $booking,
+            route('bookings.show', $booking, false),
+            "booking:{$booking->id}:created"
+        );
+
         return redirect()->route('bookings.index')
             ->with('success', "Service booking {$booking->booking_number} submitted! Status: Pending confirmation.");
     }
@@ -139,6 +152,55 @@ class BookingController extends Controller
             return back()->with('error', 'No pending extra parts approval for this booking.');
         }
 
+        app(\App\Services\Notifications\NotificationDispatcher::class)->dispatch(
+            $customer,
+            'booking_extra_parts_responded',
+            [
+                'booking_number' => $booking->booking_number,
+                'status' => $validated['decision'] === 'approve' ? 'Approved' : 'Declined',
+            ],
+            $booking,
+            route('bookings.show', $booking, false),
+            "booking:{$booking->id}:extra_resp:{$validated['decision']}"
+        );
+
         return back()->with('success', $message);
+    }
+
+    public function cancel(Request $request, ServiceBooking $booking): RedirectResponse
+    {
+        $customer = $request->user('web');
+        abort_if($booking->user_id !== $customer->id, 403, 'You do not have permission to cancel this booking.');
+
+        $cancelled = \App\Support\DatabaseRetry::transaction(function () use ($booking) {
+            /** @var ServiceBooking $locked */
+            $locked = ServiceBooking::query()->where('id', $booking->id)->lockForUpdate()->firstOrFail();
+
+            if (! in_array($locked->status, ['pending', 'confirmed', 'technician_assigned'], true)) {
+                return false;
+            }
+
+            $locked->update(['status' => 'cancelled']);
+
+            return true;
+        });
+
+        if (! $cancelled) {
+            return back()->with('error', 'This booking can no longer be cancelled at its current stage.');
+        }
+
+        app(\App\Services\Notifications\NotificationDispatcher::class)->dispatch(
+            $customer,
+            'booking_status_updated',
+            [
+                'booking_number' => $booking->booking_number,
+                'status' => 'Cancelled',
+            ],
+            $booking,
+            route('bookings.show', $booking, false),
+            "booking:{$booking->id}:status:cancelled"
+        );
+
+        return back()->with('success', "Booking {$booking->booking_number} has been cancelled.");
     }
 }

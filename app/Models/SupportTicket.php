@@ -8,6 +8,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SupportTicket extends Model
 {
+    public const STATUSES = ['open', 'in_progress', 'resolved', 'closed'];
+
+    public const CATEGORIES = ['booking', 'order', 'wallet', 'referral', 'account', 'general'];
+
+    public const PRIORITIES = ['low', 'normal', 'high'];
+
     protected $fillable = [
         'ticket_number',
         'category',

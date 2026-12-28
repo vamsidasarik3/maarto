@@ -7,6 +7,24 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ServiceBooking extends Model
 {
+    public const STATUSES = [
+        'pending',
+        'confirmed',
+        'technician_assigned',
+        'in_progress',
+        'completed',
+        'cancelled',
+    ];
+
+    public const ALLOWED_TRANSITIONS = [
+        'pending' => ['pending', 'confirmed', 'technician_assigned', 'cancelled'],
+        'confirmed' => ['confirmed', 'technician_assigned', 'in_progress', 'cancelled'],
+        'technician_assigned' => ['technician_assigned', 'in_progress', 'cancelled'],
+        'in_progress' => ['in_progress', 'completed', 'cancelled'],
+        'completed' => ['completed'],
+        'cancelled' => ['cancelled'],
+    ];
+
     protected $fillable = [
         'booking_number',
         'user_id',

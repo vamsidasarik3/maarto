@@ -35,8 +35,8 @@
                             <div class="col-md-4">
                                 <label class="form-label small fw-semibold">Status</label>
                                 <select name="status" class="form-select form-select-sm">
-                                    @foreach(['pending', 'confirmed', 'in_progress', 'completed', 'cancelled'] as $st)
-                                        <option value="{{ $st }}" @selected($booking->status === $st)>{{ ucfirst(str_replace('_', ' ', $st)) }}</option>
+                                    @foreach(\App\Models\ServiceBooking::STATUSES as $st)
+                                        <option value="{{ $st }}" @selected($booking->status === $st)>{{ ucwords(str_replace('_', ' ', $st)) }}</option>
                                     @endforeach
                                 </select>
                             </div>

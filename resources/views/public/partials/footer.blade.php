@@ -24,8 +24,6 @@
                 <div class="maarto-footer-heading">Customer</div>
                 <ul class="list-unstyled mb-0">
                     <li><a href="{{ route('login.otp') }}" class="maarto-footer-link">Mobile OTP Sign In</a></li>
-                    <li><a href="{{ route('login') }}" class="maarto-footer-link">Customer Sign In</a></li>
-                    <li><a href="{{ route('register') }}" class="maarto-footer-link">Create Account</a></li>
                     <li><a href="{{ route('cart.index') }}" class="maarto-footer-link">Shopping Cart</a></li>
                 </ul>
             </div>
@@ -37,7 +35,6 @@
                     <li><a href="{{ route('bookings.index') }}" class="maarto-footer-link">My Bookings</a></li>
                     <li><a href="{{ route('addresses.index') }}" class="maarto-footer-link">Saved Addresses</a></li>
                     <li><a href="{{ route('support.index') }}" class="maarto-footer-link">Help &amp; Support</a></li>
-                    <li><a href="{{ route('password.request') }}" class="maarto-footer-link">Reset Password</a></li>
                     <li><a href="{{ route('policies.privacy') }}" class="maarto-footer-link">Privacy Policy</a></li>
                     <li><a href="{{ route('policies.terms') }}" class="maarto-footer-link">Terms &amp; Conditions</a></li>
                     <li><a href="{{ route('policies.refund') }}" class="maarto-footer-link">Refund Policy</a></li>

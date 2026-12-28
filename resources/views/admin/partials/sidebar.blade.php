@@ -37,6 +37,11 @@
                     <i class="fa-solid fa-users"></i>
                     <span>Customers</span>
                 </a>
+                <a href="{{ route('admin.support.index') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.support.*') ? 'active' : '' }}">
+                    <i class="fa-regular fa-life-ring"></i>
+                    <span>Support Tickets</span>
+                </a>
             @endcan
             @can('addresses.view')
                 <a href="{{ route('admin.addresses.index') }}"
@@ -241,6 +246,11 @@
                    class="sidebar-link {{ request()->routeIs('admin.integrations.*') ? 'active' : '' }}">
                     <i class="fa-solid fa-plug-circle-bolt"></i>
                     <span>API Integrations</span>
+                </a>
+                <a href="{{ route('admin.notifications.index') }}"
+                   class="sidebar-link {{ request()->routeIs('admin.notifications.*') ? 'active' : '' }}">
+                    <i class="fa-regular fa-bell"></i>
+                    <span>Notifications</span>
                 </a>
             @endcan
             @can('voice_assistant.view')

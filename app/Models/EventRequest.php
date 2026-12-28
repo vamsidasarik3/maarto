@@ -21,6 +21,8 @@ class EventRequest extends Model
 
     protected $fillable = [
         'request_number',
+        'confirmation_token_hash',
+        'confirmation_token_expires_at',
         'user_id',
         'event_category_id',
         'customer_name',
@@ -45,6 +47,10 @@ class EventRequest extends Model
         'contacted_at',
     ];
 
+    protected $hidden = [
+        'confirmation_token_hash',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -55,7 +61,22 @@ class EventRequest extends Model
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
             'contacted_at' => 'datetime',
+            'confirmation_token_expires_at' => 'datetime',
         ];
+    }
+
+    public function hasValidConfirmationToken(?string $plainToken): bool
+    {
+        $token = trim((string) $plainToken);
+        if ($token === '' || empty($this->confirmation_token_hash)) {
+            return false;
+        }
+
+        if ($this->confirmation_token_expires_at && now()->greaterThan($this->confirmation_token_expires_at)) {
+            return false;
+        }
+
+        return hash_equals((string) $this->confirmation_token_hash, hash('sha256', $token));
     }
 
     public function user(): BelongsTo

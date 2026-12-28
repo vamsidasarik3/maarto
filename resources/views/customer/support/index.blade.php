@@ -64,7 +64,12 @@
                         </div>
                         <p class="small text-muted mb-2">{{ \Illuminate\Support\Str::limit($ticket->message, 120) }}</p>
                         <div class="d-flex justify-content-between align-items-center small text-muted">
-                            <span>{{ $ticket->replies_count }} message(s)</span>
+                            <span>
+                                {{ $ticket->replies_count }} message(s)
+                                @if(($ticket->unread_admin_replies_count ?? 0) > 0)
+                                    <span class="badge rounded-pill ms-1" style="background-color: var(--maarto-action); color: var(--maarto-dark-text);">{{ $ticket->unread_admin_replies_count }} unread reply</span>
+                                @endif
+                            </span>
                             <span>Updated {{ $ticket->updated_at?->diffForHumans() }}</span>
                         </div>
                     </a>

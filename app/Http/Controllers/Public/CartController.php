@@ -5,16 +5,11 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\CartItem;
 use App\Models\Coupon;
-use App\Models\Order;
-use App\Models\OrderItem;
 use App\Models\Product;
-use App\Models\StockAdjustment;
 use App\Services\Commerce\CartService;
 use App\Services\Commerce\PricingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class CartController extends Controller
@@ -34,7 +29,7 @@ class CartController extends Controller
             $cart->load('items.product');
             $customer = $request->user('web');
             $defaultPostal = $customer?->addresses()->where('is_default', true)->value('postal_code');
-            $pricing = $this->pricingService->calculate($cart, $defaultPostal);
+            $pricing = $this->pricingService->calculate($cart, $defaultPostal, $customer);
         }
 
         return view('public.cart', compact('cart', 'pricing'));
@@ -181,106 +176,16 @@ class CartController extends Controller
         return back()->with('success', 'Coupon removed.');
     }
 
-    public function checkout(Request $request): RedirectResponse
+    /**
+     * Legacy POST /cart/checkout alias — delegates strictly to the canonical CheckoutController::store()
+     * so there is only ONE authoritative checkout business-logic path.
+     */
+    public function checkout(Request $request, CheckoutController $checkoutController): RedirectResponse
     {
-        $customer = $request->user('web');
-        $cart = $this->cartService->resolve($request, false);
-
-        if (! $cart || $cart->items()->count() === 0) {
-            return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
+        if (! $request->filled('payment_method')) {
+            $request->merge(['payment_method' => 'cod']);
         }
 
-        $validated = $request->validate([
-            'address_id' => ['required', 'integer', 'exists:customer_addresses,id'],
-        ]);
-
-        $address = $customer->addresses()->where('id', $validated['address_id'])->first();
-        if (! $address) {
-            abort(403, 'Selected address does not belong to your account.');
-        }
-
-        $order = DB::transaction(function () use ($customer, $cart, $address) {
-            $cart->load('items');
-            $productIds = $cart->items->pluck('product_id')->unique()->values()->all();
-
-            // Pessimistic lock prevents concurrent overselling
-            $lockedProducts = Product::withTrashed()
-                ->whereIn('id', $productIds)
-                ->lockForUpdate()
-                ->get()
-                ->keyBy('id');
-
-            foreach ($cart->items as $item) {
-                $product = $lockedProducts->get($item->product_id);
-                if (! $product || $product->trashed() || ! $product->is_active) {
-                    return back()->with('error', ($product?->title ?? 'A product in your cart') . ' is no longer available.');
-                }
-                if ($item->variant !== null && ! empty($product->variants) && ! in_array($item->variant, $product->variants, true)) {
-                    return back()->with('error', "Variant '{$item->variant}' for {$product->title} is no longer available.");
-                }
-                if ((int) $product->stock_qty < (int) $item->quantity) {
-                    return back()->with('error', "Insufficient stock for {$product->title}. Available: {$product->stock_qty}.");
-                }
-                $item->setRelation('product', $product);
-            }
-
-            $pricing = $this->pricingService->calculate($cart, $address->postal_code);
-
-            $order = Order::create([
-                'order_number' => 'MRT-ORD-' . strtoupper(Str::random(7)),
-                'user_id' => $customer->id,
-                'address_id' => $address->id,
-                'address_snapshot' => $address->toSnapshot(),
-                'coupon_code' => $pricing['applied_coupon']?->code,
-                'subtotal' => $pricing['subtotal'],
-                'discount_amount' => $pricing['coupon_discount'],
-                'tax_amount' => $pricing['tax_amount'],
-                'delivery_charge' => $pricing['delivery_charge'],
-                'other_charges' => $pricing['other_charges'],
-                'total_amount' => $pricing['total_amount'],
-                'payment_status' => 'pending',
-                'status' => 'pending',
-            ]);
-
-            foreach ($cart->items as $item) {
-                $product = $lockedProducts->get($item->product_id);
-                $bd = $pricing['item_breakdowns'][$item->id];
-
-                OrderItem::create([
-                    'order_id' => $order->id,
-                    'product_id' => $product->id,
-                    'product_title' => $product->title,
-                    'product_image' => $product->image,
-                    'variant' => $item->variant,
-                    'quantity' => $item->quantity,
-                    'unit_price' => $bd['live_unit_price'],
-                    'line_total' => $bd['line_total'],
-                ]);
-
-                $prevQty = (int) $product->stock_qty;
-                $newQty = max(0, $prevQty - (int) $item->quantity);
-                $product->forceFill(['stock_qty' => $newQty])->save();
-
-                StockAdjustment::create([
-                    'product_id' => $product->id,
-                    'admin_user_id' => null,
-                    'change_qty' => -1 * (int) $item->quantity,
-                    'previous_qty' => $prevQty,
-                    'new_qty' => $newQty,
-                    'reason' => "Customer Order {$order->order_number}",
-                ]);
-            }
-
-            $this->cartService->clear($cart);
-
-            return $order;
-        });
-
-        if ($order instanceof RedirectResponse) {
-            return $order;
-        }
-
-        return redirect()->route('orders.show', $order)
-            ->with('success', "Order {$order->order_number} placed! Payment status: Pending.");
+        return $checkoutController->store($request);
     }
 }

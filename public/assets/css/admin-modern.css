@@ -1,0 +1,273 @@
+/**
+ * Maarto Admin — Modern UI Polish Layer
+ * Enhances visual depth, typography, sidebar, topbar, tables, cards, buttons,
+ * and forms while preserving Maarto brand colors (#FB7F2D / #109E1C) and dark mode.
+ */
+
+:root {
+    --adm-radius-card: 16px;
+    --adm-radius-control: 10px;
+    --adm-radius-pill: 999px;
+    --adm-border-hairline: rgba(15, 23, 42, 0.07);
+    --adm-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+    --adm-shadow-card: 0 4px 16px -4px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
+    --adm-shadow-hover: 0 12px 28px -8px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.04);
+    --adm-shadow-primary: 0 6px 16px -4px rgba(251, 127, 45, 0.35);
+    --adm-canvas: #F4F6FA;
+    --adm-header-glass: rgba(255, 255, 255, 0.86);
+    --adm-sidebar-surface: linear-gradient(180deg, #FFFFFF 0%, #FBFCFE 100%);
+    --adm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+    --adm-border-hairline: rgba(255, 255, 255, 0.08);
+    --adm-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --adm-shadow-card: 0 8px 24px -6px rgba(0, 0, 0, 0.45);
+    --adm-shadow-hover: 0 16px 36px -8px rgba(0, 0, 0, 0.55);
+    --adm-canvas: #0F172A;
+    --adm-header-glass: rgba(15, 23, 42, 0.82);
+    --adm-sidebar-surface: linear-gradient(180deg, #111827 0%, #0F172A 100%);
+}
+
+/* Global canvas & typography refinement */
+body {
+    background-color: var(--adm-canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.admin-content {
+    padding: 1.75rem 1.75rem 2.25rem;
+}
+
+@media (max-width: 767.98px) {
+    .admin-content {
+        padding: 1rem 1rem 1.75rem;
+    }
+}
+
+/* Modern Frosted Sticky Top Header */
+.admin-header {
+    background: var(--adm-header-glass) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--adm-border-hairline) !important;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.02);
+}
+
+/* Elevated Sidebar Shell */
+.admin-sidebar {
+    background: var(--adm-sidebar-surface) !important;
+    border-right: 1px solid var(--adm-border-hairline) !important;
+    box-shadow: 4px 0 24px -12px rgba(15, 23, 42, 0.06);
+}
+
+.sidebar-brand {
+    border-bottom: 1px solid var(--adm-border-hairline);
+    padding: 0 1.25rem;
+}
+
+.sidebar-nav {
+    padding: 0.75rem 0.75rem 1.25rem;
+}
+
+.sidebar-section-title {
+    font-size: 0.67rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.09em !important;
+    text-transform: uppercase;
+    color: #94A3B8 !important;
+    padding: 1rem 0.85rem 0.4rem !important;
+}
+
+.sidebar-link {
+    position: relative;
+    border-radius: 10px !important;
+    margin: 2px 0 !important;
+    padding: 0.58rem 0.85rem !important;
+    font-size: 0.875rem !important;
+    font-weight: 600 !important;
+    transition: background-color 0.18s var(--adm-ease), color 0.18s var(--adm-ease), transform 0.18s var(--adm-ease);
+}
+
+.sidebar-link i {
+    transition: transform 0.18s var(--adm-ease), color 0.18s var(--adm-ease);
+}
+
+.sidebar-link:hover {
+    transform: translateX(2px);
+}
+
+.sidebar-link.active {
+    background: linear-gradient(90deg, rgba(251, 127, 45, 0.14) 0%, rgba(251, 127, 45, 0.06) 100%) !important;
+    color: #E06312 !important;
+    font-weight: 700 !important;
+}
+
+[data-theme="dark"] .sidebar-link.active {
+    color: #FB9B5A !important;
+}
+
+.sidebar-link.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 20%;
+    bottom: 20%;
+    width: 3px;
+    border-radius: 0 4px 4px 0;
+    background: var(--primary-color, #FB7F2D);
+}
+
+.sidebar-footer {
+    border-top: 1px solid var(--adm-border-hairline);
+    padding: 0.85rem;
+}
+
+.sidebar-profile-card {
+    border-radius: 12px !important;
+    border: 1px solid var(--adm-border-hairline);
+    transition: box-shadow 0.2s var(--adm-ease), transform 0.2s var(--adm-ease);
+}
+
+.sidebar-profile-card:hover {
+    box-shadow: var(--adm-shadow-sm);
+    transform: translateY(-1px);
+}
+
+/* Modern Cards & Stat Tiles */
+.admin-content .card {
+    border-radius: var(--adm-radius-card) !important;
+    border: 1px solid var(--adm-border-hairline) !important;
+    box-shadow: var(--adm-shadow-card) !important;
+    transition: box-shadow 0.22s var(--adm-ease), transform 0.22s var(--adm-ease), border-color 0.22s var(--adm-ease);
+    overflow: hidden;
+}
+
+.admin-content .card-header {
+    padding: 1rem 1.25rem;
+    font-weight: 700;
+    font-size: 0.92rem;
+    border-bottom: 1px solid var(--adm-border-hairline);
+    background-color: transparent;
+}
+
+.admin-content .card-body {
+    padding: 1.25rem;
+}
+
+.admin-content .stat-card:hover,
+.admin-content a.card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--adm-shadow-hover) !important;
+    border-color: rgba(251, 127, 45, 0.22) !important;
+}
+
+/* Refined Tables */
+.admin-content .table {
+    --bs-table-hover-bg: rgba(251, 127, 45, 0.035);
+    margin-bottom: 0;
+}
+
+.admin-content .table thead th {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #64748B;
+    background-color: rgba(248, 250, 252, 0.9);
+    border-bottom: 1px solid var(--adm-border-hairline);
+    padding: 0.85rem 1rem;
+    white-space: nowrap;
+}
+
+[data-theme="dark"] .admin-content .table thead th {
+    color: #94A3B8;
+    background-color: rgba(30, 41, 59, 0.65);
+}
+
+.admin-content .table tbody td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--adm-border-hairline);
+    vertical-align: middle;
+}
+
+.admin-content .table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* Tactile Modern Buttons */
+.admin-content .btn,
+.auth-card .btn {
+    border-radius: var(--adm-radius-control);
+    font-weight: 600;
+    transition: transform 0.16s var(--adm-ease), box-shadow 0.16s var(--adm-ease), background-color 0.16s var(--adm-ease);
+}
+
+.admin-content .btn-sm {
+    border-radius: 8px;
+}
+
+.admin-content .btn-primary,
+.auth-card .btn-primary {
+    background: linear-gradient(135deg, #FB7F2D 0%, #EE6A16 100%) !important;
+    border: 0 !important;
+    color: #FFFFFF !important;
+    box-shadow: var(--adm-shadow-primary);
+}
+
+.admin-content .btn-primary:hover,
+.auth-card .btn-primary:hover {
+    background: linear-gradient(135deg, #F0711E 0%, #DF5F10 100%) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px -6px rgba(251, 127, 45, 0.45);
+}
+
+.admin-content .btn-outline-primary {
+    border-color: rgba(251, 127, 45, 0.4);
+    color: #E06312;
+}
+
+.admin-content .btn-outline-primary:hover {
+    background-color: #FB7F2D;
+    border-color: #FB7F2D;
+    color: #FFFFFF;
+}
+
+/* Crisp Form Controls */
+.admin-content .form-control,
+.admin-content .form-select,
+.auth-card .form-control {
+    border-radius: var(--adm-radius-control);
+    border-color: var(--adm-border-hairline);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.admin-content .form-control:focus,
+.admin-content .form-select:focus,
+.auth-card .form-control:focus {
+    border-color: #FB7F2D;
+    box-shadow: 0 0 0 3px rgba(251, 127, 45, 0.16);
+}
+
+/* Soft Pill Badges */
+.admin-content .badge {
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    border-radius: var(--adm-radius-pill);
+    padding: 0.36em 0.72em;
+}
+
+/* Modern Auth Card */
+.auth-wrapper {
+    background:
+        radial-gradient(circle at 12% 18%, rgba(251, 127, 45, 0.12), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(16, 158, 28, 0.10), transparent 42%),
+        var(--adm-canvas) !important;
+}
+
+.auth-card {
+    border-radius: 20px !important;
+    border: 1px solid var(--adm-border-hairline) !important;
+    box-shadow: 0 24px 60px -20px rgba(15, 23, 42, 0.16) !important;
+}

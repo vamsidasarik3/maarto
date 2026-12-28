@@ -89,7 +89,21 @@ class CartAndBookingTest extends TestCase
             'status' => 'pending',
         ]);
 
-        // Submit review (pending approval)
+        $booking = \App\Models\ServiceBooking::where('user_id', $customer->id)->where('service_id', $service->id)->firstOrFail();
+
+        // Incomplete/pending booking cannot be reviewed (R009)
+        $this->actingAs($customer, 'web')
+            ->post(route('reviews.store'), [
+                'type' => 'service',
+                'id' => $service->id,
+                'rating' => 5,
+                'title' => 'Too early',
+                'comment' => 'Pending booking review should be blocked.',
+            ])
+            ->assertSessionHas('error');
+
+        // Completed booking can submit review (pending moderation)
+        $booking->update(['status' => 'completed']);
         $this->actingAs($customer, 'web')
             ->post(route('reviews.store'), [
                 'type' => 'service',

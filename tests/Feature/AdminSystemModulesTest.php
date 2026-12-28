@@ -34,9 +34,9 @@ class AdminSystemModulesTest extends TestCase
         $this->actingAs($this->superAdmin, 'admin')
             ->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee('Total Administrators')
-            ->assertSee('Total Roles')
-            ->assertSee('Total Permissions');
+            ->assertSee('New Users')
+            ->assertSee('Revenue')
+            ->assertSee('Last Activity by Admin');
     }
 
     public function test_admin_can_update_profile_and_password(): void

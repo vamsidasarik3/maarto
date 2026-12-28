@@ -18,21 +18,24 @@ class DemoCustomerAndAuthUiTest extends TestCase
 
     public function test_customer_auth_pages_render_inside_maarto_site_layout(): void
     {
-        foreach (['/login', '/register', '/forgot-password', '/login/otp'] as $uri) {
+        foreach (['/login', '/login/otp'] as $uri) {
             $response = $this->get($uri);
 
             $response->assertStatus(200)
                 ->assertSee('Services')
                 ->assertSee('Products')
                 ->assertSee('How It Works')
-                ->assertSee('maarto-navbar')
-                ->assertSee('maarto-footer');
+                ->assertSee('mh-navbar')
+                ->assertSee('maarto-footer')
+                ->assertDontSee('Sign in with Email')
+                ->assertDontSee('Forgot password')
+                ->assertDontSee('Create Account')
+                ->assertDontSee('Continue with Google');
         }
 
-        $this->get('/register')
-            ->assertStatus(200)
-            ->assertSee('data-password-strength', false)
-            ->assertSee('pwStrengthFill', false);
+        // Unified Mobile+OTP auth: /register redirects to /login (no separate signup page)
+        $this->get('/register')->assertRedirect(route('login'));
+        $this->get('/forgot-password')->assertNotFound();
     }
 
     public function test_demo_credentials_card_respects_demo_mode_configuration(): void
@@ -41,6 +44,7 @@ class DemoCustomerAndAuthUiTest extends TestCase
         config()->set('app.demo_customer_email', 'demo.customer@maarto.in');
         config()->set('app.demo_customer_password', 'Demo@12345');
 
+        // Primary mobile-OTP login screen never exposes email demo credentials card
         $this->get('/login')
             ->assertStatus(200)
             ->assertDontSee('Demo Customer Account')
@@ -50,12 +54,14 @@ class DemoCustomerAndAuthUiTest extends TestCase
 
         $this->get('/login')
             ->assertStatus(200)
-            ->assertSee('Demo Customer Account')
-            ->assertSee('demo.customer@maarto.in')
-            ->assertSee('Demo@12345')
-            ->assertSee('Copy Email')
-            ->assertSee('Copy Password')
-            ->assertSee('Copy All Credentials');
+            ->assertDontSee('Demo Customer Account');
+
+        // ?mode=email no longer offers an alternative email/password login form
+        $this->get('/login?mode=email')
+            ->assertStatus(200)
+            ->assertSee('Sign In to Maarto')
+            ->assertDontSee('Sign In with Email')
+            ->assertDontSee('type="password"', false);
     }
 
     public function test_demo_customer_seeder_is_idempotent_and_allows_customer_dashboard_flow(): void
@@ -81,13 +87,13 @@ class DemoCustomerAndAuthUiTest extends TestCase
 
         $this->assertEquals(2, DB::table('wallet_transactions')->where('user_id', $customer->id)->count());
 
-        // Sign in through normal customer login flow
-        $loginResponse = $this->post('/login', [
+        // Customer signs in via mobile OTP (legacy email/password POST /login is unavailable)
+        $this->post('/login', [
             'email' => 'demo.customer@maarto.in',
             'password' => 'Demo@12345',
-        ]);
-        $loginResponse->assertRedirect(route('dashboard'));
-        $this->assertAuthenticatedAs($customer, 'web');
+        ])->assertStatus(405);
+
+        $this->actingAs($customer, 'web');
 
         // Dashboard renders populated demo items
         $this->get('/dashboard')

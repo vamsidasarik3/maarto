@@ -35,7 +35,7 @@ class VerificationT004ToT010Test extends TestCase
         $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
     }
 
-    public function test_t006_otp_user_without_password_gets_otp_hint_on_email_login(): void
+    public function test_t006_legacy_email_login_endpoint_is_removed(): void
     {
         User::factory()->create([
             'email' => 'otpuser@example.com',
@@ -45,13 +45,11 @@ class VerificationT004ToT010Test extends TestCase
             'status' => 'active',
         ]);
 
-        $this->post(route('login.submit'), [
+        $this->post('/login', [
             'email' => 'otpuser@example.com',
             'password' => 'SomePassword1',
-        ])->assertSessionHasErrors('email');
-
-        $errors = session('errors')->get('email');
-        $this->assertStringContainsString('Mobile OTP', $errors[0]);
+        ])->assertStatus(405);
+        $this->assertGuest('web');
     }
 
     public function test_t007_onboarding_skip_persists_and_completed_user_is_not_reprompted(): void
@@ -65,7 +63,7 @@ class VerificationT004ToT010Test extends TestCase
         $this->actingAs($customer, 'web')
             ->get(route('onboarding.show'))
             ->assertOk()
-            ->assertSee('Step 1 of 2');
+            ->assertSee('Mobile Verified');
 
         $this->actingAs($customer, 'web')
             ->post(route('onboarding.store'), ['skip' => '1'])

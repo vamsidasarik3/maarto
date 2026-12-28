@@ -59,7 +59,22 @@ class EventRequestController extends Controller
             $validated['contacted_at'] = now();
         }
 
+        $oldStatus = (string) $eventRequest->status;
         $eventRequest->update($validated);
+
+        if ($oldStatus !== $validated['status'] && $eventRequest->user_id && $eventRequest->user) {
+            app(\App\Services\Notifications\NotificationDispatcher::class)->dispatch(
+                $eventRequest->user,
+                'event_status_updated',
+                [
+                    'request_number' => $eventRequest->request_number,
+                    'status' => ucwords(str_replace('_', ' ', (string) $validated['status'])),
+                ],
+                $eventRequest,
+                route('events.confirmation', ['requestNumber' => $eventRequest->request_number], false),
+                "event:{$eventRequest->id}:status:{$validated['status']}"
+            );
+        }
 
         return back()->with('success', "Event request {$eventRequest->request_number} updated.");
     }

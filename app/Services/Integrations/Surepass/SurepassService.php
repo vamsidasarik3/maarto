@@ -43,11 +43,14 @@ class SurepassService
 
         $redirect = $redirectUrl ?: (string) config('integrations.surepass.digilocker_redirect', route('surepass.digilocker.callback'));
         $referenceId = 'MRT-DL-' . strtoupper(Str::random(10));
+        $state = Str::random(40);
+        $sep = str_contains($redirect, '?') ? '&' : '?';
+        $redirectWithState = $redirect . $sep . 'state=' . urlencode($state);
 
         $response = $this->post('/api/v1/digilocker/initialize', [
             'data' => [
                 'signup_flow' => true,
-                'redirect_url' => $redirect,
+                'redirect_url' => $redirectWithState,
                 'doc_types' => array_values($docTypes),
                 'logo_url' => asset('assets/images/brand/maarto-logo.png'),
             ],
@@ -64,7 +67,7 @@ class SurepassService
                 'error_message' => $response['error'],
             ]);
 
-            return ['success' => false, 'record' => $record, 'url' => null, 'client_id' => null, 'error' => $response['error']];
+            return ['success' => false, 'record' => $record, 'url' => null, 'client_id' => null, 'state' => null, 'error' => $response['error']];
         }
 
         $data = $response['data']['data'] ?? $response['data'] ?? [];
@@ -82,11 +85,23 @@ class SurepassService
             'encrypted_response' => $this->minimizeResponse($data),
         ]);
 
+        // Bind session-scoped, expiring, single-use state token to client_id + user_id (if session active)
+        if ($clientId && app()->bound('session.store')) {
+            session()->put("surepass_digilocker_states.{$state}", [
+                'state_hash' => hash('sha256', $state),
+                'client_id' => $clientId,
+                'user_id' => $user?->id,
+                'expires_at' => now()->addMinutes(30)->toIso8601String(),
+                'consumed' => false,
+            ]);
+        }
+
         return [
             'success' => true,
             'record' => $record,
             'url' => $url,
             'client_id' => $clientId,
+            'state' => $state,
             'error' => null,
         ];
     }

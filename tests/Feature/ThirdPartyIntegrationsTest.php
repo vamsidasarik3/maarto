@@ -51,6 +51,9 @@ class ThirdPartyIntegrationsTest extends TestCase
 
     public function test_sms_provider_switching_otp_masking_and_error_handling(): void
     {
+        // Opt in to the real SmsService for this mocked HTTP integration test
+        $this->app->bind(\App\Contracts\SmsGatewayInterface::class, SmsService::class);
+
         config()->set('integrations.sms.provider', 'smslogin');
         config()->set('integrations.sms.smslogin', [
             'base_url' => 'https://www.smslogin.co/api/send.php',

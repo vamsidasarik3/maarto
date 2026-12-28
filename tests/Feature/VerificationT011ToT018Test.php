@@ -6,6 +6,9 @@ use App\Models\Banner;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\HomepageSection;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\OtpCode;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\Service;
@@ -118,6 +121,26 @@ class VerificationT011ToT018Test extends TestCase
             'onboarding_completed_at' => now(),
         ]);
 
+        // R009: product review requires a delivered order containing the product
+        $order = Order::create([
+            'order_number' => 'MRT-T011-REV-1',
+            'user_id' => $customer->id,
+            'subtotal' => $product->price,
+            'total_amount' => $product->price,
+            'payable_amount' => $product->price,
+            'payment_method' => 'cod',
+            'payment_status' => 'paid',
+            'status' => 'delivered',
+        ]);
+        OrderItem::create([
+            'order_id' => $order->id,
+            'product_id' => $product->id,
+            'product_title' => $product->title,
+            'quantity' => 1,
+            'unit_price' => $product->price,
+            'line_total' => $product->price,
+        ]);
+
         // Submit review
         $this->actingAs($customer, 'web')
             ->post(route('reviews.store'), [
@@ -180,16 +203,26 @@ class VerificationT011ToT018Test extends TestCase
 
         $customer = User::factory()->create([
             'email' => 'buyer@maarto.test',
-            'password' => 'BuyerPass123!',
+            'phone' => '+919876588888',
+            'phone_verified_at' => now(),
+            'auth_provider' => 'otp',
+            'password' => null,
             'status' => 'active',
             'email_verified_at' => now(),
             'onboarding_completed_at' => now(),
         ]);
 
-        // Login and verify guest cart merged
-        $this->post(route('login.submit'), [
-            'email' => 'buyer@maarto.test',
-            'password' => 'BuyerPass123!',
+        // Login via Mobile + OTP and verify guest cart merged
+        config()->set('services.sms.demo_otp_enabled', false);
+        config()->set('integrations.sms.otp_length', 6);
+        $this->post(route('login.otp.send'), ['phone' => '+919876588888'])
+            ->assertRedirect(route('login.otp'));
+        $otp = OtpCode::where('phone', '+919876588888')->latest('id')->firstOrFail();
+        $otp->update(['code_hash' => \Illuminate\Support\Facades\Hash::make('654321')]);
+
+        $this->post(route('login.otp.verify'), [
+            'phone' => '+919876588888',
+            'code' => '654321',
         ])->assertRedirect(route('dashboard'));
 
         $this->get(route('cart.index'))

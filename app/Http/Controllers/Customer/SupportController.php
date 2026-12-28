@@ -18,7 +18,13 @@ class SupportController extends Controller
     {
         /** @var User $customer */
         $customer = $request->user('web');
-        $tickets = $customer->supportTickets()->withCount('replies')->paginate(8);
+        $tickets = $customer->supportTickets()
+            ->withCount([
+                'replies',
+                'replies as unread_admin_replies_count' => fn ($q) => $q->where('sender_type', 'admin')->whereNull('read_at'),
+            ])
+            ->latest('updated_at')
+            ->paginate(8);
 
         return view('customer.support.index', compact('customer', 'tickets'));
     }
@@ -67,6 +73,10 @@ class SupportController extends Controller
         abort_if($ticket->user_id !== $customer->id, 403, 'You do not have permission to view this support ticket.');
 
         $ticket->load('replies');
+        $ticket->replies()
+            ->where('sender_type', 'admin')
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
 
         return view('customer.support.show', compact('customer', 'ticket'));
     }

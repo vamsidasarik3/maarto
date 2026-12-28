@@ -91,6 +91,27 @@
             @endcan
 
             @can('payments.refund')
+                @if($payment->status === 'refunded' && $payment->order && (float) $payment->order->wallet_applied > 0 && $payment->order->wallet_status === 'committed')
+                    <div class="card border-warning mb-4">
+                        <div class="card-header bg-warning-subtle fw-semibold">Manual Wallet Restoration Review</div>
+                        <div class="card-body">
+                            <p class="small text-muted mb-2">
+                                This payment is fully refunded, and <strong>&#8377;{{ number_format((float) $payment->order->wallet_applied, 2) }}</strong>
+                                of applied wallet balance is still marked <code>committed</code> (for example after an orphan webhook refund).
+                                Only restore if the refund policy authorizes returning wallet funds.
+                            </p>
+                            <form action="{{ route('admin.payments.restore-wallet', $payment) }}" method="POST" onsubmit="return confirm('Restore the applied wallet balance to this customer?');">
+                                @csrf
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">Authorization Reason <span class="text-danger">*</span></label>
+                                    <input type="text" name="reason" class="form-control form-control-sm" placeholder="Confirmed full cancellation refund..." required>
+                                </div>
+                                <button type="submit" class="btn btn-warning btn-sm w-100">Restore Applied Wallet Balance</button>
+                            </form>
+                        </div>
+                    </div>
+                @endif
+
                 @if($payment->isCaptured() && $payment->refundableAmount() > 0)
                     <div class="card">
                         <div class="card-header">Initiate Refund ({{ strtoupper(config('services.razorpay.mode', 'sandbox')) }} Mode)</div>

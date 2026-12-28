@@ -7,7 +7,7 @@
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
             <div>
                 <h1 class="h4 fw-bold mb-1">My Profile</h1>
-                <p class="small text-muted mb-0">Manage your personal details, avatar photo, and account password.</p>
+                <p class="small text-muted mb-0">Manage your personal details and profile photo.</p>
             </div>
             <div class="d-flex flex-wrap gap-2">
                 <span class="maarto-status-pill maarto-status-pill--teal">Account: {{ $customer->status }}</span>
@@ -19,7 +19,7 @@
     </div>
 
     <div class="row g-4">
-        <div class="col-12 col-xl-7">
+        <div class="col-12">
             <div class="maarto-portal-card fade-up">
                 <h2 class="h6 fw-bold mb-3">Personal Information</h2>
                 <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data">
@@ -95,52 +95,6 @@
                             <i class="fa-solid fa-floppy-disk me-1"></i>Save Profile
                         </button>
                     </div>
-                </form>
-            </div>
-        </div>
-
-        <div class="col-12 col-xl-5" id="passwordSection">
-            <div class="maarto-portal-card fade-up">
-                <h2 class="h6 fw-bold mb-2">{{ $customer->hasPassword() ? 'Change Password' : 'Set Account Password' }}</h2>
-                @if(! $customer->hasPassword())
-                    <p class="small text-muted mb-3">
-                        You signed up with {{ strtoupper($customer->auth_provider ?? 'OTP/Google') }}. Set a password below to also sign in via email and password.
-                    </p>
-                @endif
-                <form action="{{ route('profile.password') }}" method="POST">
-                    @csrf
-                    @if($customer->hasPassword())
-                        <div class="mb-3">
-                            <label for="current_password" class="form-label small fw-semibold">Current Password <span class="text-danger">*</span></label>
-                            <div class="input-group">
-                                <input type="password" name="current_password" id="current_password"
-                                       class="form-control @error('current_password') is-invalid @enderror" required>
-                                <button type="button" class="btn btn-outline-secondary toggle-password" data-target="#current_password" aria-label="Toggle current password">
-                                    <i class="fa-regular fa-eye"></i>
-                                </button>
-                            </div>
-                            @error('current_password')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
-                        </div>
-                    @endif
-                    <div class="mb-3">
-                        <label for="password" class="form-label small fw-semibold">New Password <span class="text-danger">*</span></label>
-                        <div class="input-group">
-                            <input type="password" name="password" id="password"
-                                   class="form-control @error('password') is-invalid @enderror" required>
-                            <button type="button" class="btn btn-outline-secondary toggle-password" data-target="#password" aria-label="Toggle new password">
-                                <i class="fa-regular fa-eye"></i>
-                            </button>
-                        </div>
-                        <div class="form-text">Minimum 8 characters with letters and numbers.</div>
-                        @error('password')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="mb-4">
-                        <label for="password_confirmation" class="form-label small fw-semibold">Confirm Password <span class="text-danger">*</span></label>
-                        <input type="password" name="password_confirmation" id="password_confirmation" class="form-control" required>
-                    </div>
-                    <button type="submit" class="btn btn-brand-teal btn-pill-sm w-100">
-                        <i class="fa-solid fa-key me-1"></i>{{ $customer->hasPassword() ? 'Update Password' : 'Set Password' }}
-                    </button>
                 </form>
             </div>
         </div>

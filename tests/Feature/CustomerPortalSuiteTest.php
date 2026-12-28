@@ -6,6 +6,7 @@ use App\Models\CustomerAddress;
 use App\Models\CustomerEvent;
 use App\Models\CustomerFavourite;
 use App\Models\Order;
+use App\Models\OtpCode;
 use App\Models\Product;
 use App\Models\Referral;
 use App\Models\Service;
@@ -79,7 +80,7 @@ class CustomerPortalSuiteTest extends TestCase
         foreach ($urls as $url) {
             $this->get($url)
                 ->assertStatus(200)
-                ->assertSee('maarto-navbar')
+                ->assertSee('mh-navbar')
                 ->assertSee('maarto-portal-sidebar')
                 ->assertSee('maarto-footer');
         }
@@ -216,17 +217,22 @@ class CustomerPortalSuiteTest extends TestCase
         ])->assertSessionHas('success');
         $this->assertTrue((bool) ($customer->fresh()->notification_preferences['promotions'] ?? false));
 
-        // 8. Registration referral code attribution
+        // 8. Referral code attribution via Mobile + OTP signup
         $this->post(route('logout'));
-        $this->post(route('register.submit'), [
-            'name' => 'Referred Friend',
-            'email' => 'friend@example.com',
+        config()->set('services.sms.demo_otp_enabled', false);
+        config()->set('integrations.sms.otp_length', 6);
+
+        $this->get(route('login', ['ref' => $customer->referral_code]))->assertOk();
+        $this->post(route('login.otp.send'), ['phone' => '+919811199999'])
+            ->assertRedirect(route('login.otp'));
+
+        $otp = OtpCode::where('phone', '+919811199999')->latest('id')->firstOrFail();
+        $otp->update(['code_hash' => \Illuminate\Support\Facades\Hash::make('654321')]);
+
+        $this->post(route('login.otp.verify'), [
             'phone' => '+919811199999',
-            'password' => 'StrongPass123',
-            'password_confirmation' => 'StrongPass123',
-            'referral_code' => $customer->referral_code,
-            'terms' => '1',
-        ])->assertRedirect(route('verification.notice'));
+            'code' => '654321',
+        ])->assertRedirect(route('onboarding.show'));
 
         $this->assertTrue(Referral::where('referrer_id', $customer->id)->whereIn('status', ['pending', 'completed'])->exists());
     }
@@ -246,6 +252,7 @@ class CustomerPortalSuiteTest extends TestCase
             ->assertStatus(200)
             ->assertDontSee('name="name"', false);
 
+        config()->set('integrations.sms.provider', 'log');
         config()->set('services.sms.driver', 'log');
         config()->set('services.sms.demo_otp_enabled', true);
         config()->set('services.sms.demo_otp_code', '1234');

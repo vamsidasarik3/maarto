@@ -12,6 +12,7 @@ use App\Models\Referral;
 use App\Models\StockAdjustment;
 use App\Models\User;
 use App\Models\WalletTransaction;
+use App\Support\DatabaseRetry;
 use App\Services\Commerce\CartService;
 use App\Services\Commerce\PricingService;
 use Illuminate\Http\RedirectResponse;
@@ -125,7 +126,7 @@ class CheckoutController extends Controller
             ? $request->boolean('apply_referral')
             : (bool) $cart->apply_referral;
 
-        $result = DB::transaction(function () use ($customer, $cart, $address, $paymentMethod, $wantWallet, $wantReferral) {
+        $result = DatabaseRetry::transaction(function () use ($customer, $cart, $address, $paymentMethod, $wantWallet, $wantReferral) {
             // Re-fetch locked cart items inside transaction to block duplicate submissions
             $lockedItems = $cart->items()->lockForUpdate()->get();
             if ($lockedItems->isEmpty()) {
@@ -280,18 +281,20 @@ class CheckoutController extends Controller
             }
 
             if ($walletApplied > 0) {
-                WalletTransaction::create([
-                    'user_id' => $customer->id,
-                    'order_id' => $order->id,
-                    'type' => 'debit',
-                    'category' => 'order_payment',
-                    'amount' => $walletApplied,
-                    'description' => $walletStatus === 'reserved'
-                        ? "Wallet hold reserved for Order {$order->order_number}"
-                        : "Wallet payment applied to Order {$order->order_number}",
-                    'reference' => $order->order_number,
-                    'status' => $walletStatus === 'reserved' ? 'reserved' : 'completed',
-                ]);
+                WalletTransaction::createIdempotent(
+                    reference: $order->order_number,
+                    type: 'debit',
+                    category: 'order_payment',
+                    attributes: [
+                        'user_id' => $customer->id,
+                        'order_id' => $order->id,
+                        'amount' => $walletApplied,
+                        'description' => $walletStatus === 'reserved'
+                            ? "Wallet hold reserved for Order {$order->order_number}"
+                            : "Wallet payment applied to Order {$order->order_number}",
+                        'status' => $walletStatus === 'reserved' ? 'reserved' : 'completed',
+                    ]
+                );
             }
 
             $this->cartService->clear($cart);
@@ -301,6 +304,34 @@ class CheckoutController extends Controller
 
         if ($result instanceof RedirectResponse) {
             return $result;
+        }
+
+        // Notify customer post-commit (never inside the retried checkout transaction)
+        $dispatcher = app(\App\Services\Notifications\NotificationDispatcher::class);
+        $dispatcher->dispatch(
+            $customer,
+            'order_placed',
+            [
+                'order_number' => $result->order_number,
+                'amount' => number_format((float) $result->total_amount, 2),
+                'status' => ucfirst((string) $result->status),
+            ],
+            $result,
+            route('orders.show', $result, false),
+            "order:{$result->id}:placed"
+        );
+        if ((float) $result->wallet_applied > 0 && $result->wallet_status === 'committed') {
+            $dispatcher->dispatch(
+                $customer,
+                'wallet_debit',
+                [
+                    'amount' => number_format((float) $result->wallet_applied, 2),
+                    'reference' => 'ORD-' . $result->order_number,
+                ],
+                $result,
+                route('wallet.index', [], false),
+                "wallet_debit:{$result->order_number}"
+            );
         }
 
         if ($result->payment_method === 'razorpay') {

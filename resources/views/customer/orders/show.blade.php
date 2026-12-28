@@ -10,6 +10,14 @@
                 <h1 class="h4 fw-bold mb-0">{{ $order->order_number }}</h1>
             </div>
             <div class="d-flex flex-wrap gap-2">
+                @if(in_array($order->status, ['pending', 'confirmed'], true))
+                    <form action="{{ route('orders.cancel', $order) }}" method="POST" onsubmit="return confirm('Cancel this order?');">
+                        @csrf
+                        <button type="submit" class="btn btn-outline-danger btn-pill-sm">
+                            <i class="fa-solid fa-xmark me-1"></i>Cancel Order
+                        </button>
+                    </form>
+                @endif
                 <a href="{{ route('orders.invoice', $order) }}" class="btn btn-main-yellow btn-pill-sm" target="_blank">
                     <i class="fa-solid fa-file-invoice me-1"></i>View / Print Invoice
                 </a>
@@ -131,6 +139,29 @@
                     Payment Status: <strong class="text-capitalize text-dark">{{ str_replace('_', ' ', $order->payment_status) }}</strong>
                 </div>
             </div>
+
+            @php
+                $orderRefunds = $order->payments->flatMap->refunds;
+            @endphp
+            @if($orderRefunds->isNotEmpty())
+                <div class="maarto-portal-card fade-up mb-4">
+                    <h2 class="h6 fw-bold mb-2">Refund Status</h2>
+                    @foreach($orderRefunds as $ref)
+                        <div class="d-flex justify-content-between align-items-center small py-1 {{ !$loop->last ? 'border-bottom' : '' }}">
+                            <div>
+                                <div class="fw-semibold font-monospace">{{ $ref->gateway_refund_id }}</div>
+                                @if((float) $ref->wallet_restored > 0)
+                                    <div class="text-success">Wallet restored: &#8377;{{ number_format((float) $ref->wallet_restored, 2) }}</div>
+                                @endif
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-bold">&#8377;{{ number_format((float) $ref->amount, 2) }}</div>
+                                <span class="badge text-bg-light border text-capitalize">{{ $ref->status }}</span>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
 
             @if(!empty($order->address_snapshot) || $order->address)
                 <div class="maarto-portal-card fade-up">

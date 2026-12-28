@@ -38,10 +38,13 @@ class CheckoutBenefitsTest extends TestCase
 
     private function makeCustomer(string $email): User
     {
+        static $phoneSeq = 100;
+        $phone = '+9198765' . str_pad((string) ($phoneSeq++), 5, '0', STR_PAD_LEFT);
+
         return User::create([
             'name' => 'Checkout Tester',
             'email' => $email,
-            'phone' => '+919876543210',
+            'phone' => $phone,
             'password' => Hash::make('Secret123!'),
             'status' => 'active',
             'email_verified_at' => now(),

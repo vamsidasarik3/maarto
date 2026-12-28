@@ -39,11 +39,10 @@ class VoiceAssistantCoreTest extends TestCase
         $response->assertOk();
         $response->assertSee('id="maartoVoiceRoot"', false);
         $response->assertSee('id="mvCharacterBtn"', false);
-        $response->assertSee('id="mvCanvasWrap"', false);
+        $response->assertSee('id="mvMascotCanvas"', false);
 
         // Ensure chatbot chrome has been completely removed from the DOM (not CSS-hidden)
         foreach ([
-            'id="mvLauncherBtn"',
             'id="mvPanel"',
             'id="mvMessages"',
             'id="mvComposerForm"',
@@ -71,7 +70,7 @@ class VoiceAssistantCoreTest extends TestCase
             ->assertJsonPath('mode', 'pipeline');
 
         $codes = collect($response->json('languages'))->pluck('code')->all();
-        $this->assertEquals(['auto', 'en-IN', 'hi-IN', 'te-IN'], $codes);
+        $this->assertEquals(['auto', 'en-IN', 'hi-IN', 'te-IN', 'ta-IN'], $codes);
         $this->assertStringNotContainsString('test-secret-gemini-key-12345', $response->getContent());
     }
 

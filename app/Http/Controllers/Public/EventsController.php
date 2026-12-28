@@ -9,6 +9,7 @@ use App\Models\EventPerformer;
 use App\Models\EventRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -94,13 +95,19 @@ class EventsController extends Controller
             ->first();
 
         if ($recentDuplicate) {
+            $request->session()->put("event_confirmations.{$recentDuplicate->request_number}", true);
+
             return redirect()->route('events.confirmation', $recentDuplicate->request_number)
                 ->with('info', 'Your duplicate submission was prevented — showing your existing event enquiry.');
         }
 
-        $eventRequest = DB::transaction(function () use ($validated, $category, $activePerformerIds) {
+        $plainConfirmToken = Str::random(48);
+
+        $eventRequest = DB::transaction(function () use ($validated, $category, $activePerformerIds, $plainConfirmToken) {
             $req = EventRequest::create([
                 'request_number' => 'MRT-EVT-' . strtoupper(Str::random(7)),
+                'confirmation_token_hash' => hash('sha256', $plainConfirmToken),
+                'confirmation_token_expires_at' => now()->addDays(7),
                 'user_id' => auth('web')->id(),
                 'event_category_id' => $category->id,
                 'customer_name' => $validated['customer_name'],
@@ -127,17 +134,61 @@ class EventsController extends Controller
             return $req;
         });
 
-        return redirect()->route('events.confirmation', $eventRequest->request_number)
+        // Authorize immediate access in the submitter's session without leaking tokens for logged-in users
+        $request->session()->put("event_confirmations.{$eventRequest->request_number}", true);
+
+        if ($eventRequest->user_id && ($user = auth('web')->user())) {
+            app(\App\Services\Notifications\NotificationDispatcher::class)->dispatch(
+                $user,
+                'event_request_submitted',
+                [
+                    'request_number' => $eventRequest->request_number,
+                    'status' => 'Received',
+                ],
+                $eventRequest,
+                route('events.confirmation', ['requestNumber' => $eventRequest->request_number], false),
+                "event:{$eventRequest->id}:submitted"
+            );
+        }
+
+        $params = auth('web')->check()
+            ? ['requestNumber' => $eventRequest->request_number]
+            : ['requestNumber' => $eventRequest->request_number, 'token' => $plainConfirmToken];
+
+        return redirect()->route('events.confirmation', $params)
             ->with('success', 'Your event enquiry has been submitted! Our Maarto Events team will contact you shortly.');
     }
 
-    public function confirmation(string $requestNumber): View
+    public function confirmation(Request $request, string $requestNumber): Response
     {
         $eventRequest = EventRequest::query()
             ->with(['category', 'performers'])
             ->where('request_number', $requestNumber)
             ->firstOrFail();
 
-        return view('public.events.confirmation', compact('eventRequest'));
+        $admin = auth('admin')->user();
+        $isAdmin = $admin && method_exists($admin, 'can') && $admin->can('events.view');
+
+        $customer = auth('web')->user();
+        $isOwner = $customer && $eventRequest->user_id !== null && (int) $eventRequest->user_id === (int) $customer->id;
+
+        $tokenParam = $request->query('token');
+        $hasTokenParam = $request->query->has('token') && trim((string) $tokenParam) !== '';
+        $hasValidToken = $eventRequest->hasValidConfirmationToken(is_string($tokenParam) ? $tokenParam : null);
+        $hasSessionGrant = $request->session()->get("event_confirmations.{$eventRequest->request_number}") === true;
+
+        // If an explicit token parameter is supplied, require it to be valid (reject invalid/expired tokens strictly)
+        if ($hasTokenParam && ! $hasValidToken && ! $isAdmin && ! $isOwner) {
+            abort(403, 'Invalid or expired event confirmation token.');
+        }
+
+        if (! $isAdmin && ! $isOwner && ! $hasValidToken && ! $hasSessionGrant) {
+            abort(403, 'You do not have permission to view this event confirmation.');
+        }
+
+        return response()
+            ->view('public.events.confirmation', compact('eventRequest', 'isAdmin', 'isOwner'))
+            ->header('Referrer-Policy', 'no-referrer')
+            ->header('Cache-Control', 'no-store, private');
     }
 }

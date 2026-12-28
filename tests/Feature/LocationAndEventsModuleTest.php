@@ -25,10 +25,13 @@ class LocationAndEventsModuleTest extends TestCase
 
     private function createVerifiedCustomer(string $email = 'loc@example.com'): User
     {
+        static $phoneSeq = 200;
+        $phone = '+9198765' . str_pad((string) ($phoneSeq++), 5, '0', STR_PAD_LEFT);
+
         return User::create([
             'name' => 'Location Tester',
             'email' => $email,
-            'phone' => '+919876543210',
+            'phone' => $phone,
             'password' => bcrypt('Secret123!'),
             'status' => 'active',
             'email_verified_at' => now(),

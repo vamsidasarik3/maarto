@@ -7,11 +7,9 @@ use App\Models\User;
 use App\Services\Auth\OtpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -118,33 +116,5 @@ class ProfileController extends Controller
             : 'Your profile has been updated successfully.';
 
         return back()->with('success', $message);
-    }
-
-    public function updatePassword(Request $request): RedirectResponse
-    {
-        /** @var User $customer */
-        $customer = $request->user('web');
-
-        $rules = [
-            'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
-        ];
-
-        if ($customer->hasPassword()) {
-            $rules['current_password'] = ['required', 'string'];
-        }
-
-        $validated = $request->validate($rules);
-
-        if ($customer->hasPassword() && ! Hash::check($validated['current_password'], $customer->password)) {
-            return back()->withErrors([
-                'current_password' => 'Your current password does not match our records.',
-            ]);
-        }
-
-        $customer->forceFill([
-            'password' => Hash::make($validated['password']),
-        ])->save();
-
-        return back()->with('success', 'Your password has been updated successfully.');
     }
 }

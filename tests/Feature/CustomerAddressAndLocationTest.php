@@ -27,7 +27,7 @@ class CustomerAddressAndLocationTest extends TestCase
                 'name' => 'Aarav Sharma',
                 'default_city' => 'Bengaluru',
             ])
-            ->assertRedirect(route('browse'));
+            ->assertRedirect(route('dashboard'));
 
         $customer->refresh();
         $this->assertSame('Bengaluru', $customer->default_city);

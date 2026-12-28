@@ -11,6 +11,7 @@ use App\Models\ReferralSetting;
 use App\Models\ReferralTree;
 use App\Models\User;
 use App\Models\WalletTransaction;
+use App\Support\DatabaseRetry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -267,13 +268,13 @@ class ReferralService
 
             $reference = 'REF-COMM-' . $commission->id;
 
-            $walletTxn = WalletTransaction::query()->firstOrCreate(
-                ['reference' => $reference],
-                [
+            $walletTxn = WalletTransaction::createIdempotent(
+                reference: $reference,
+                type: 'credit',
+                category: 'referral',
+                attributes: [
                     'user_id' => $beneficiary->id,
                     'order_id' => null,
-                    'type' => 'credit',
-                    'category' => 'referral',
                     'amount' => $amount,
                     'description' => "Level {$level} referral commission from {$referredUser->name}",
                     'status' => 'completed',
@@ -286,6 +287,18 @@ class ReferralService
                 'credited_at' => now(),
             ])->save();
 
+            app(\App\Services\Notifications\NotificationDispatcher::class)->dispatch(
+                $beneficiary,
+                'referral_commission_credited',
+                [
+                    'amount' => number_format((float) $amount, 2),
+                    'reference' => $reference,
+                ],
+                $commission,
+                route('wallet.index', [], false),
+                "ref_comm:{$commission->id}"
+            );
+
             $created++;
         }
 
@@ -294,7 +307,7 @@ class ReferralService
 
     public function reverseCommission(ReferralCommission $commission, AdminUser $admin, string $reason): ReferralCommission
     {
-        return DB::transaction(function () use ($commission, $admin, $reason) {
+        return DatabaseRetry::transaction(function () use ($commission, $admin, $reason) {
             /** @var ReferralCommission $locked */
             $locked = ReferralCommission::query()->where('id', $commission->id)->lockForUpdate()->firstOrFail();
 
@@ -311,13 +324,13 @@ class ReferralService
             }
 
             $revReference = 'REF-REV-' . $locked->id;
-            WalletTransaction::query()->firstOrCreate(
-                ['reference' => $revReference],
-                [
+            WalletTransaction::createIdempotent(
+                reference: $revReference,
+                type: 'debit',
+                category: 'adjustment',
+                attributes: [
                     'user_id' => $beneficiary->id,
                     'order_id' => null,
-                    'type' => 'debit',
-                    'category' => 'adjustment',
                     'amount' => $amount,
                     'description' => "Referral commission reversal (#{$locked->id}): {$reason}",
                     'status' => 'completed',
@@ -330,6 +343,18 @@ class ReferralService
                 'reversal_reason' => $reason,
                 'reversed_by_admin_id' => $admin->id,
             ])->save();
+
+            app(\App\Services\Notifications\NotificationDispatcher::class)->dispatch(
+                $beneficiary,
+                'wallet_debit',
+                [
+                    'amount' => number_format((float) $amount, 2),
+                    'reference' => $revReference,
+                ],
+                $locked,
+                route('wallet.index', [], false),
+                "ref_rev:{$locked->id}"
+            );
 
             return $locked->fresh(['beneficiary', 'referredUser', 'reversedByAdmin']);
         });
@@ -384,37 +409,27 @@ class ReferralService
             return;
         }
 
-        // Skip external mail/SMS; record safe in-app DB notifications only.
-        $now = now();
-        DB::table('notifications')->insert([
+        $dispatcher = app(\App\Services\Notifications\NotificationDispatcher::class);
+
+        $dispatcher->dispatch(
+            $referrer,
+            'referral_registered',
+            ['referred_name' => $newUser->name],
+            $newUser,
+            '/account/referrals',
+            "referral_reg:{$referrer->id}:{$newUser->id}",
             [
-                'id' => (string) Str::uuid(),
-                'type' => 'App\\Notifications\\ReferralSignupNotification',
-                'notifiable_type' => User::class,
-                'notifiable_id' => $referrer->id,
-                'data' => json_encode([
-                    'title' => 'New Referral Registered',
-                    'message' => "{$newUser->name} joined Maarto using your referral code" . ($commissionsCreated > 0 ? ' and your commission has been credited.' : '.'),
-                    'url' => '/account/referrals',
-                ]),
-                'read_at' => null,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ],
-            [
-                'id' => (string) Str::uuid(),
-                'type' => 'App\\Notifications\\ReferralWelcomeNotification',
-                'notifiable_type' => User::class,
-                'notifiable_id' => $newUser->id,
-                'data' => json_encode([
-                    'title' => 'Referral Applied',
-                    'message' => "You registered with {$referrer->name}'s referral invite.",
-                    'url' => '/account/referrals',
-                ]),
-                'read_at' => null,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ],
-        ]);
+                'message' => "{$newUser->name} joined Maarto using your referral code" . ($commissionsCreated > 0 ? ' and your commission has been credited.' : '.'),
+            ]
+        );
+
+        $dispatcher->dispatch(
+            $newUser,
+            'referral_welcome',
+            ['referrer_name' => $referrer->name],
+            $referrer,
+            '/account/referrals',
+            "referral_welcome:{$newUser->id}"
+        );
     }
 }

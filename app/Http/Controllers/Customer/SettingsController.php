@@ -21,6 +21,8 @@ class SettingsController extends Controller
             'bookings' => true,
             'events' => true,
             'promotions' => false,
+            'channel_sms' => true,
+            'channel_push' => true,
         ], $customer->notification_preferences ?? []);
 
         $settings = Setting::query()
@@ -41,6 +43,8 @@ class SettingsController extends Controller
                 'bookings' => $request->boolean('bookings'),
                 'events' => $request->boolean('events'),
                 'promotions' => $request->boolean('promotions'),
+                'channel_sms' => $request->boolean('channel_sms'),
+                'channel_push' => $request->boolean('channel_push'),
             ],
         ])->save();
 

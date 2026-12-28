@@ -287,6 +287,7 @@ class ShiprocketService
             return ['ok' => true, 'status' => 200, 'message' => 'Acknowledged (no matching local order).'];
         }
 
+        $oldStatus = (string) $order->status;
         $mapped = $this->mapOrderStatus($statusLabel, $order->status);
         $order->update([
             'status' => $mapped,
@@ -303,6 +304,32 @@ class ShiprocketService
                 'status_history' => array_slice($history, -30),
                 'delivered_at' => $mapped === 'delivered' ? ($shipment->delivered_at ?? now()) : $shipment->delivered_at,
             ]);
+        }
+
+        if ($order->user_id && $order->user) {
+            $eventType = null;
+            if (str_contains($statusLabel, 'out for delivery')) {
+                $eventType = 'shipment_out_for_delivery';
+            } elseif ($mapped === 'delivered' && $oldStatus !== 'delivered') {
+                $eventType = 'order_delivered';
+            } elseif (in_array($mapped, ['shipped', 'dispatched'], true) && $oldStatus !== $mapped) {
+                $eventType = 'order_dispatched';
+            }
+
+            if ($eventType !== null) {
+                app(\App\Services\Notifications\NotificationDispatcher::class)->dispatch(
+                    $order->user,
+                    $eventType,
+                    [
+                        'order_number' => $order->order_number,
+                        'status' => ucwords(str_replace('_', ' ', $statusLabel !== '' ? $statusLabel : $mapped)),
+                        'courier' => (string) ($payload['courier_name'] ?? $order->shipping_carrier ?? ''),
+                    ],
+                    $order,
+                    route('orders.show', $order, false),
+                    "order:{$order->id}:shiprocket:{$eventType}"
+                );
+            }
         }
 
         $this->logger->record('shiprocket', 'webhook', 'success', 0, 200, $awb ?: $order->order_number);

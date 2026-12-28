@@ -32,6 +32,16 @@
                             <input class="form-check-input" type="checkbox" role="switch" id="prefPromotions" name="promotions" value="1" @checked($preferences['promotions'] ?? false)>
                             <label class="form-check-label small fw-semibold" for="prefPromotions">Promotional Offers &amp; Seasonal Discounts</label>
                         </div>
+                        <hr class="my-1">
+                        <div class="small text-muted fw-semibold">Delivery Channels <span class="fw-normal">(In-app transactional &amp; OTP alerts stay enabled)</span></div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="prefChannelSms" name="channel_sms" value="1" @checked($preferences['channel_sms'] ?? true)>
+                            <label class="form-check-label small fw-semibold" for="prefChannelSms">SMS Notifications</label>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="prefChannelPush" name="channel_push" value="1" @checked($preferences['channel_push'] ?? true)>
+                            <label class="form-check-label small fw-semibold" for="prefChannelPush">Push Notifications (App / Browser)</label>
+                        </div>
                     </div>
                     <button type="submit" class="btn btn-main-yellow btn-pill-sm">
                         <i class="fa-solid fa-floppy-disk me-1"></i>Save Preferences
@@ -44,10 +54,7 @@
             <div class="maarto-portal-card h-100 fade-up d-flex flex-column justify-content-between">
                 <div>
                     <h2 class="h6 fw-bold mb-2">Security &amp; Session</h2>
-                    <p class="small text-muted mb-3">Update your account password anytime or sign out across your current session.</p>
-                    <a href="{{ route('profile.edit') }}#passwordSection" class="btn btn-brand-teal btn-pill-sm mb-3">
-                        <i class="fa-solid fa-key me-1"></i>Change Password
-                    </a>
+                    <p class="small text-muted mb-3">Your account is secured with Mobile Number + OTP verification. Sign out below to end your current session.</p>
                 </div>
                 <div class="pt-3 border-top">
                     <form action="{{ route('logout') }}" method="POST">
@@ -62,7 +69,16 @@
     </div>
 
     <div class="maarto-portal-card fade-up">
-        <h2 class="h6 fw-bold mb-3">Policies &amp; Legal Information</h2>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h6 fw-bold mb-0">Policies &amp; Legal Information</h2>
+            <div class="d-flex flex-wrap gap-2 small">
+                <a href="{{ route('policies.privacy') }}" class="text-decoration-none">Privacy Policy</a>
+                <span class="text-muted">&middot;</span>
+                <a href="{{ route('policies.terms') }}" class="text-decoration-none">Terms &amp; Conditions</a>
+                <span class="text-muted">&middot;</span>
+                <a href="{{ route('policies.refund') }}" class="text-decoration-none">Refund Policy</a>
+            </div>
+        </div>
         <div class="accordion accordion-flush" id="maartoPolicies">
             <div class="accordion-item">
                 <h3 class="accordion-header">

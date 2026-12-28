@@ -110,6 +110,12 @@
             <a href="{{ route('support.index') }}" class="btn btn-light border btn-pill-sm">
                 <i class="fa-regular fa-life-ring me-1"></i>Get Help
             </a>
+            <a href="{{ route('notifications.index') }}" class="btn btn-light border btn-pill-sm">
+                <i class="fa-regular fa-bell me-1"></i>Notifications
+                @if(($unreadNotificationsCount ?? 0) > 0)
+                    <span class="badge rounded-pill ms-1" style="background-color: var(--maarto-action); color: var(--maarto-dark-text);">{{ $unreadNotificationsCount }}</span>
+                @endif
+            </a>
         </div>
     </div>
 

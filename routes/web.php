@@ -19,6 +19,8 @@ use App\Http\Controllers\Admin\EventRequestController as AdminEventRequestContro
 use App\Http\Controllers\Admin\HeroMediaController as AdminHeroMediaController;
 use App\Http\Controllers\Admin\HomepageSectionController as AdminHomepageSectionController;
 use App\Http\Controllers\Admin\IntegrationController as AdminIntegrationController;
+use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
+use App\Http\Controllers\Admin\SupportController as AdminSupportController;
 use App\Http\Controllers\Admin\InventoryController as AdminInventoryController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
@@ -33,10 +35,8 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\WalletTransactionController as AdminWalletTransactionController;
 use App\Http\Controllers\Customer\AddressController as CustomerAddressController;
 use App\Http\Controllers\Customer\Auth\EmailVerificationController as CustomerEmailVerificationController;
-use App\Http\Controllers\Customer\Auth\GoogleAuthController as CustomerGoogleAuthController;
 use App\Http\Controllers\Customer\Auth\LoginController as CustomerLoginController;
 use App\Http\Controllers\Customer\Auth\OtpAuthController as CustomerOtpAuthController;
-use App\Http\Controllers\Customer\Auth\PasswordResetController as CustomerPasswordResetController;
 use App\Http\Controllers\Customer\Auth\RegisterController as CustomerRegisterController;
 use App\Http\Controllers\Customer\DashboardController as CustomerDashboardController;
 use App\Http\Controllers\Customer\EventController as CustomerEventController;
@@ -88,7 +88,9 @@ Route::delete('cart/coupon', [PublicCartController::class, 'removeCoupon'])->nam
 // Public Events Landing, Categories & Enquiry Submission
 Route::get('events', [PublicEventsController::class, 'index'])->name('events.landing');
 Route::post('events/request', [PublicEventsController::class, 'storeRequest'])->name('events.request.store');
-Route::get('events/confirmation/{requestNumber}', [PublicEventsController::class, 'confirmation'])->name('events.confirmation');
+Route::get('events/confirmation/{requestNumber}', [PublicEventsController::class, 'confirmation'])
+    ->middleware('throttle:30,1')
+    ->name('events.confirmation');
 Route::get('events/{slug}', [PublicEventsController::class, 'category'])->name('events.category');
 
 // Public Policy Pages
@@ -103,7 +105,9 @@ Route::post('webhooks/razorpay', [RazorpayWebhookController::class, 'handle'])->
 Route::get('webhooks/whatsapp', [IntegrationWebhookController::class, 'verifyWhatsApp'])->name('webhooks.whatsapp.verify');
 Route::post('webhooks/whatsapp', [IntegrationWebhookController::class, 'handleWhatsApp'])->name('webhooks.whatsapp.handle');
 Route::post('webhooks/delivery-updates', [IntegrationWebhookController::class, 'handleShiprocket'])->name('webhooks.shiprocket');
-Route::match(['get', 'post'], 'digilocker/done', [IntegrationWebhookController::class, 'handleDigiLockerCallback'])->name('surepass.digilocker.callback');
+Route::match(['get', 'post'], 'digilocker/done', [IntegrationWebhookController::class, 'handleDigiLockerCallback'])
+    ->middleware('throttle:15,1')
+    ->name('surepass.digilocker.callback');
 
 // Throttled Google Maps / Places server proxy & signed private file download
 Route::get('api/maps/geocode', [IntegrationApiController::class, 'geocode'])->middleware('throttle:30,1')->name('api.maps.geocode');
@@ -116,13 +120,10 @@ Route::get('files/private/{path}', [IntegrationApiController::class, 'downloadPr
 |--------------------------------------------------------------------------
 */
 Route::middleware('customer.guest')->group(function () {
+    // Unified Mobile + OTP customer authentication (legacy /register redirects cleanly to /login)
     Route::get('register', [CustomerRegisterController::class, 'showRegistrationForm'])->name('register');
-    Route::post('register', [CustomerRegisterController::class, 'register'])
-        ->middleware('throttle:6,1')
-        ->name('register.submit');
 
     Route::get('login', [CustomerLoginController::class, 'showLoginForm'])->name('login');
-    Route::post('login', [CustomerLoginController::class, 'login'])->name('login.submit');
 
     Route::get('login/otp', [CustomerOtpAuthController::class, 'showForm'])->name('login.otp');
     Route::post('login/otp/send', [CustomerOtpAuthController::class, 'send'])
@@ -134,17 +135,6 @@ Route::middleware('customer.guest')->group(function () {
     Route::post('login/otp/resend', [CustomerOtpAuthController::class, 'resend'])
         ->middleware('throttle:6,1')
         ->name('login.otp.resend');
-
-    Route::get('forgot-password', [CustomerPasswordResetController::class, 'showForgotForm'])->name('password.request');
-    Route::post('forgot-password', [CustomerPasswordResetController::class, 'sendResetLink'])
-        ->middleware('throttle:6,1')
-        ->name('password.email');
-
-    Route::get('reset-password/{token}', [CustomerPasswordResetController::class, 'showResetForm'])->name('password.reset');
-    Route::post('reset-password', [CustomerPasswordResetController::class, 'reset'])->name('password.update');
-
-    Route::get('auth/google', [CustomerGoogleAuthController::class, 'redirect'])->name('auth.google');
-    Route::get('auth/google/callback', [CustomerGoogleAuthController::class, 'callback'])->name('auth.google.callback');
 });
 
 /*
@@ -172,7 +162,6 @@ Route::middleware('customer.auth')->group(function () {
         Route::get('dashboard', [CustomerDashboardController::class, 'index'])->name('dashboard');
         Route::get('profile', [CustomerProfileController::class, 'edit'])->name('profile.edit');
         Route::put('profile', [CustomerProfileController::class, 'update'])->name('profile.update');
-        Route::post('profile/password', [CustomerProfileController::class, 'updatePassword'])->name('profile.password');
 
         Route::get('addresses', [CustomerAddressController::class, 'index'])->name('addresses.index');
         Route::post('addresses', [CustomerAddressController::class, 'store'])->name('addresses.store');
@@ -185,10 +174,12 @@ Route::middleware('customer.auth')->group(function () {
         Route::get('my-bookings', [PublicBookingController::class, 'index'])->name('bookings.index');
         Route::get('my-bookings/{booking}', [PublicBookingController::class, 'show'])->name('bookings.show');
         Route::post('my-bookings/{booking}/extra-parts/respond', [PublicBookingController::class, 'respondExtraParts'])->name('bookings.extra-parts.respond');
+        Route::post('my-bookings/{booking}/cancel', [PublicBookingController::class, 'cancel'])->name('bookings.cancel');
 
         Route::get('my-orders', [CustomerOrderController::class, 'index'])->name('orders.index');
         Route::get('my-orders/{order}', [CustomerOrderController::class, 'show'])->name('orders.show');
         Route::get('my-orders/{order}/invoice', [CustomerOrderController::class, 'invoice'])->name('orders.invoice');
+        Route::post('my-orders/{order}/cancel', [CustomerOrderController::class, 'cancel'])->name('orders.cancel');
 
         Route::get('checkout', [PublicCheckoutController::class, 'index'])->name('checkout.index');
         Route::post('checkout/preferences', [PublicCheckoutController::class, 'updatePreferences'])->name('checkout.preferences');
@@ -407,6 +398,38 @@ Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function
             ->name('toggle');
     });
 
+    // Notification Logs & Templates
+    Route::prefix('notifications')->name('notifications.')->group(function () {
+        Route::get('/', [AdminNotificationController::class, 'index'])
+            ->middleware('permission:settings.view,admin')
+            ->name('index');
+        Route::post('{notificationLog}/retry', [AdminNotificationController::class, 'retry'])
+            ->middleware('permission:settings.edit,admin')
+            ->name('retry');
+        Route::get('templates', [AdminNotificationController::class, 'templates'])
+            ->middleware('permission:settings.view,admin')
+            ->name('templates');
+        Route::patch('templates/{template}', [AdminNotificationController::class, 'updateTemplate'])
+            ->middleware('permission:settings.edit,admin')
+            ->name('templates.update');
+    });
+
+    // Support Tickets Management
+    Route::prefix('support')->name('support.')->group(function () {
+        Route::get('/', [AdminSupportController::class, 'index'])
+            ->middleware('permission:customers.view,admin')
+            ->name('index');
+        Route::get('{ticket}', [AdminSupportController::class, 'show'])
+            ->middleware('permission:customers.view,admin')
+            ->name('show');
+        Route::post('{ticket}/reply', [AdminSupportController::class, 'reply'])
+            ->middleware('permission:customers.edit,admin')
+            ->name('reply');
+        Route::patch('{ticket}/status', [AdminSupportController::class, 'updateStatus'])
+            ->middleware('permission:customers.edit,admin')
+            ->name('status');
+    });
+
     // Admin Profile
     Route::prefix('profile')->name('profile.')->group(function () {
         Route::get('/', [ProfileController::class, 'edit'])
@@ -542,6 +565,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function
         Route::get('{payment}', [AdminPaymentController::class, 'show'])->middleware('permission:payments.view,admin')->name('show');
         Route::post('{payment}/reconcile', [AdminPaymentController::class, 'reconcile'])->middleware('permission:payments.reconcile,admin')->name('reconcile');
         Route::post('{payment}/refund', [AdminPaymentController::class, 'refund'])->middleware('permission:payments.refund,admin')->name('refund');
+        Route::post('{payment}/restore-wallet', [AdminPaymentController::class, 'restoreWallet'])->middleware('permission:payments.refund,admin')->name('restore-wallet');
     });
 
     // Events Management

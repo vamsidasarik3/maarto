@@ -118,7 +118,10 @@ class AdminCustomerManagementTest extends TestCase
         $customer = User::create([
             'name' => 'Active Customer',
             'email' => 'active-cust@example.com',
-            'password' => Hash::make('CustPass123'),
+            'phone' => '+919876543299',
+            'phone_verified_at' => now(),
+            'auth_provider' => 'otp',
+            'password' => null,
             'status' => 'active',
             'email_verified_at' => now(),
         ]);
@@ -128,11 +131,10 @@ class AdminCustomerManagementTest extends TestCase
             ->patch(route('admin.customers.status', $customer), ['status' => 'suspended'])
             ->assertRedirect();
 
-        // Customer login rejected
-        $this->post(route('login.submit'), [
-            'email' => 'active-cust@example.com',
-            'password' => 'CustPass123',
-        ])->assertSessionHasErrors('email');
+        // Customer OTP login rejected
+        $this->post(route('login.otp.send'), [
+            'phone' => '+919876543299',
+        ])->assertSessionHasErrors('phone');
         $this->assertGuest('web');
 
         // Even an already-logged-in session is rejected on next request
@@ -197,13 +199,6 @@ class AdminCustomerManagementTest extends TestCase
         $this->actingAs($this->superAdmin, 'admin')
             ->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertViewHas('stats', function (array $stats) {
-                return $stats['total_customers'] === 3
-                    && $stats['active_customers'] === 1
-                    && $stats['inactive_customers'] === 1
-                    && $stats['suspended_customers'] === 1
-                    && $stats['verified_customers'] === 1
-                    && $stats['google_customers'] === 1;
-            });
+            ->assertViewHas('newUsers', 3);
     }
 }

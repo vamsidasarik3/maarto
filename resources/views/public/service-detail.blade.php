@@ -168,8 +168,7 @@
                         @else
                             <p class="small text-muted mb-3">Sign in to select a slot, add-ons, and saved address.</p>
                             <div class="d-grid gap-2">
-                                <a href="{{ route('register') }}" class="btn btn-primary btn-pill-sm">Create Account to Book</a>
-                                <a href="{{ route('login') }}" class="btn btn-outline-primary btn-pill-sm">Customer Sign In</a>
+                                <a href="{{ route('login') }}" class="btn btn-primary btn-pill-sm">Sign In with Mobile OTP</a>
                             </div>
                         @endauth
                     </div>

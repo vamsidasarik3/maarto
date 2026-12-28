@@ -54,20 +54,11 @@
             </div>
         </form>
 
-        @if(filled(config('services.google.client_id')) && filled(config('services.google.client_secret')))
-            <div class="maarto-auth-divider">or</div>
-            <div class="d-grid mb-3">
-                <a href="{{ route('auth.google') }}" class="btn maarto-btn-social">
-                    <i class="fa-brands fa-google text-danger me-2"></i>Continue with Google
-                </a>
-            </div>
-        @endif
-
         <div class="text-center small text-muted mt-3">
-            Have an older email account?
-            <a href="{{ route('login', ['mode' => 'email']) }}" class="text-decoration-none fw-semibold" style="color: var(--maarto-brand);">
-                Sign in with Email
-            </a>
+            By continuing, you agree to our
+            <a href="{{ route('policies.terms') }}" class="text-decoration-none">Terms &amp; Conditions</a>
+            and
+            <a href="{{ route('policies.privacy') }}" class="text-decoration-none">Privacy Policy</a>.
         </div>
     @else
         <div class="alert alert-light border small rounded-3 mb-3 d-flex justify-content-between align-items-center gap-2">

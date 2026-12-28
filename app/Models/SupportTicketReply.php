@@ -13,7 +13,15 @@ class SupportTicketReply extends Model
         'admin_user_id',
         'sender_type',
         'message',
+        'read_at',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'read_at' => 'datetime',
+        ];
+    }
 
     public function ticket(): BelongsTo
     {

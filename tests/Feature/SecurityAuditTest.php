@@ -284,17 +284,13 @@ class SecurityAuditTest extends TestCase
             'status' => 'active',
         ]);
 
-        $expectedAdmins = AdminUser::count();
-        $expectedRoles = Role::where('guard_name', 'admin')->count();
         $expectedCustomers = User::count();
 
         $this->actingAs($this->superAdmin, 'admin')
             ->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertViewHas('stats', function (array $stats) use ($expectedAdmins, $expectedRoles, $expectedCustomers) {
-                return $stats['total_admins'] === $expectedAdmins
-                    && $stats['total_roles'] === $expectedRoles
-                    && $stats['total_customers'] === $expectedCustomers;
-            });
+            ->assertViewHas('newUsers', $expectedCustomers)
+            ->assertViewHas('totalRevenue')
+            ->assertViewHas('recentActivities');
     }
 }

@@ -58,13 +58,25 @@
                                 @endforeach
                             </select>
                         </div>
+                        @php $paymentManagedByLedger = in_array($order->payment_method, ['razorpay', 'wallet'], true); @endphp
                         <div class="mb-2">
                             <label class="form-label small fw-semibold">Payment Status</label>
-                            <select name="payment_status" class="form-select form-select-sm">
-                                @foreach(['pending', 'paid', 'failed', 'refunded'] as $ps)
-                                    <option value="{{ $ps }}" @selected($order->payment_status === $ps)>{{ ucfirst($ps) }}</option>
-                                @endforeach
-                            </select>
+                            @if($paymentManagedByLedger)
+                                <input type="hidden" name="payment_status" value="{{ $order->payment_status }}">
+                                <div class="form-control form-control-sm bg-light text-capitalize">{{ str_replace('_', ' ', $order->payment_status) }}</div>
+                                <div class="form-text small">
+                                    Managed by {{ strtoupper($order->payment_method) }} ledger.
+                                    @if($order->payment_method === 'razorpay')
+                                        <a href="{{ route('admin.payments.index', ['search' => $order->order_number]) }}">Open Payments</a> to reconcile or refund.
+                                    @endif
+                                </div>
+                            @else
+                                <select name="payment_status" class="form-select form-select-sm">
+                                    @foreach(['pending', 'paid', 'failed'] as $ps)
+                                        <option value="{{ $ps }}" @selected($order->payment_status === $ps)>{{ ucfirst($ps) }}</option>
+                                    @endforeach
+                                </select>
+                            @endif
                         </div>
                         <div class="mb-2">
                             <label class="form-label small fw-semibold">Carrier</label>

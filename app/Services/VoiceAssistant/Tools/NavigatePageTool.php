@@ -17,7 +17,6 @@ class NavigatePageTool implements VoiceToolInterface
         'terms' => ['url' => '/terms', 'label' => 'Terms & Conditions'],
         'refund' => ['url' => '/refund-policy', 'label' => 'Refund Policy'],
         'login' => ['url' => '/login', 'label' => 'Customer Login'],
-        'register' => ['url' => '/register', 'label' => 'Register'],
         'bookings' => ['url' => '/my-bookings', 'label' => 'My Bookings', 'auth' => true],
         'orders' => ['url' => '/my-orders', 'label' => 'My Orders', 'auth' => true],
         'wallet' => ['url' => '/my-wallet', 'label' => 'My Wallet', 'auth' => true],

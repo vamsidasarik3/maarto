@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Coupon;
 use App\Models\CustomerAddress;
 use App\Models\Order;
+use App\Models\OtpCode;
 use App\Models\Product;
 use App\Models\StockAdjustment;
 use App\Models\User;
@@ -53,10 +54,13 @@ class CartAndPricingEngineTest extends TestCase
 
     private function makeCustomer(string $email = 'cart@example.com'): User
     {
+        static $phoneSeq = 1;
+        $phone = '+9198765' . str_pad((string) ($phoneSeq++), 5, '0', STR_PAD_LEFT);
+
         return User::create([
             'name' => 'Cart Tester',
             'email' => $email,
-            'phone' => '+919876543210',
+            'phone' => $phone,
             'password' => Hash::make('Secret123!'),
             'status' => 'active',
             'email_verified_at' => now(),
@@ -123,10 +127,17 @@ class CartAndPricingEngineTest extends TestCase
         $this->post(route('cart.add'), ['product_id' => $p1->id, 'quantity' => 2]);
         $this->post(route('cart.add'), ['product_id' => $p2->id, 'quantity' => 1]);
 
-        // Login merges guest cart into user cart
-        $this->post(route('login.submit'), [
-            'email' => $customer->email,
-            'password' => 'Secret123!',
+        // Login via Mobile + OTP merges guest cart into user cart
+        config()->set('services.sms.demo_otp_enabled', false);
+        config()->set('integrations.sms.otp_length', 6);
+        $this->post(route('login.otp.send'), ['phone' => $customer->phone])
+            ->assertRedirect(route('login.otp'));
+        $otp = OtpCode::where('phone', $customer->phone)->latest('id')->firstOrFail();
+        $otp->update(['code_hash' => Hash::make('654321')]);
+
+        $this->post(route('login.otp.verify'), [
+            'phone' => $customer->phone,
+            'code' => '654321',
         ])->assertRedirect(route('dashboard'));
 
         $userCart->refresh();
@@ -170,6 +181,7 @@ class CartAndPricingEngineTest extends TestCase
             'other_charges' => '10.00',
             'delivery_mode' => 'flat_or_threshold',
             'pincode_delivery_rules' => '{"500033": 25}',
+            'payment_cod_enabled' => '1',
         ])->assertSessionHas('success');
 
         $product = $this->makeProduct(['price' => 200.00, 'tax_rate' => 12.00, 'stock_qty' => 5]);

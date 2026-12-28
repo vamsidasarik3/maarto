@@ -15,8 +15,14 @@
                         </div>
                         <div class="small text-uppercase fw-bold text-muted mb-1">Enquiry Request Number</div>
                         <h1 class="h3 fw-bold mb-2">{{ $eventRequest->request_number }}</h1>
+                        @php
+                            $rawPhone = preg_replace('/\D/', '', (string) $eventRequest->mobile_number);
+                            $displayPhone = ($isAdmin ?? false) || ($isOwner ?? false)
+                                ? $eventRequest->mobile_number
+                                : (strlen($rawPhone) > 4 ? str_repeat('•', max(4, strlen($rawPhone) - 4)) . substr($rawPhone, -4) : '••••');
+                        @endphp
                         <p class="small text-muted mb-4">
-                            Thank you, <strong>{{ $eventRequest->customer_name }}</strong>. No payment is required now — our Maarto Events coordinator will call <strong>{{ $eventRequest->mobile_number }}</strong> to confirm performer availability and final pricing.
+                            Thank you, <strong>{{ $eventRequest->customer_name }}</strong>. No payment is required now — our Maarto Events coordinator will call <strong>{{ $displayPhone }}</strong> to confirm performer availability and final pricing.
                         </p>
 
                         <div class="text-start border rounded-4 p-3 p-md-4 mb-4" style="background-color: var(--maarto-pale);">

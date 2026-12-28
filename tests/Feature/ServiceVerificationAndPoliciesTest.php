@@ -25,7 +25,11 @@ class ServiceVerificationAndPoliciesTest extends TestCase
         $this->get('/terms')->assertStatus(200)->assertSee('Terms &amp; Conditions', false);
         $this->get('/refund-policy')->assertStatus(200)->assertSee('Refund &amp; Cancellation Policy', false);
 
+        // /register intentionally redirects (302) to unified OTP /login (preserving optional ref code)
         $this->get('/register')
+            ->assertRedirect(route('login'));
+
+        $this->get(route('login'))
             ->assertStatus(200)
             ->assertSee(route('policies.terms'))
             ->assertSee(route('policies.privacy'));
@@ -131,6 +135,8 @@ class ServiceVerificationAndPoliciesTest extends TestCase
 
     public function test_shiprocket_tracking_sync_works_with_fake_http(): void
     {
+        config()->set('integrations.shiprocket.email', 'demo@shiprocket.local');
+        config()->set('integrations.shiprocket.password', 'secret');
         config()->set('services.shiprocket.email', 'demo@shiprocket.local');
         config()->set('services.shiprocket.password', 'secret');
 

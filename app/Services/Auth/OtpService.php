@@ -258,19 +258,54 @@ class OtpService
             RateLimiter::hit('otp-send:ip:' . sha1($ipAddress), self::SEND_DECAY_SECONDS);
         }
 
+        $deliverySuccess = false;
+        $deliveryError = null;
+        $deliveryStatus = 'failed';
+        $providerName = 'unknown';
+
         if ($this->smsGateway instanceof \App\Services\Integrations\SMS\SmsService) {
-            $this->smsGateway->sendOtp($phone, $plainCode, $purpose);
+            $dispatch = $this->smsGateway->sendOtp($phone, $plainCode, $purpose);
+            $deliverySuccess = (bool) ($dispatch['success'] ?? false);
+            $deliveryError = $dispatch['error'] ?? null;
+            $deliveryStatus = (string) ($dispatch['status'] ?? ($deliverySuccess ? 'sent' : 'failed'));
+            $providerName = (string) ($dispatch['provider'] ?? $this->smsGateway->activeProviderName());
         } else {
-            $this->smsGateway->send(
+            $deliverySuccess = (bool) $this->smsGateway->send(
                 $phone,
                 "Your Maarto verification code is {$plainCode}. It expires in {$expiryMinutes} minutes."
             );
+            $deliveryStatus = $deliverySuccess ? 'sent' : 'failed';
+            $providerName = class_basename($this->smsGateway);
         }
+
+        if (! $deliverySuccess) {
+            // Invalidate the unsent OTP so a failed SMS delivery never leaves a dangling active code.
+            $otp->forceFill(['verified_at' => now()])->save();
+
+            \Illuminate\Support\Facades\Log::warning('OTP SMS delivery failed', [
+                'provider' => $providerName,
+                'purpose' => $purpose,
+                'phone_masked' => $this->maskPhone($phone),
+                'status' => $deliveryStatus,
+                'error' => $deliveryError,
+            ]);
+
+            throw ValidationException::withMessages([
+                'phone' => 'Unable to send OTP. Please try again.',
+            ]);
+        }
+
+        \Illuminate\Support\Facades\Log::info('OTP SMS accepted by provider', [
+            'provider' => $providerName,
+            'purpose' => $purpose,
+            'phone_masked' => $this->maskPhone($phone),
+            'status' => $deliveryStatus,
+        ]);
 
         return $otp;
     }
 
-    public function verify(string $rawPhone, string $code, string $purpose = 'auth', ?string $ipAddress = null): OtpCode
+    public function verify(string $rawPhone, string $code, string $purpose = 'auth', ?string $ipAddress = null, bool $consume = true): OtpCode
     {
         $phone = $this->normalizePhone($rawPhone);
 
@@ -327,7 +362,9 @@ class OtpService
             RateLimiter::clear('otp-verify:ip:' . sha1($ipAddress . '|' . $phone));
         }
 
-        $otp->forceFill(['verified_at' => now()])->save();
+        if ($consume) {
+            $otp->forceFill(['verified_at' => now()])->save();
+        }
 
         return $otp;
     }

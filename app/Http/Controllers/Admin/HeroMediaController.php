@@ -33,6 +33,8 @@ class HeroMediaController extends Controller
             'activeVideo' => $activeVideo,
             'activeImagesCount' => $activeImagesCount,
             'transitionStyles' => HeroMediaSettings::TRANSITION_STYLES,
+            'statSources' => HeroMediaSettings::STAT_SOURCES,
+            'promoPreviewUrl' => HeroMediaSettings::resolvePromoImageUrl($settings['hero_promo_image'] ?? ''),
         ]);
     }
 
@@ -283,14 +285,28 @@ class HeroMediaController extends Controller
 
     public function updateSettings(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
+        $rules = [
             'hero_gallery_max_active' => ['required', 'integer', 'min:1', 'max:12'],
             'hero_gallery_interval_ms' => ['required', 'integer', 'min:2000', 'max:15000'],
             'hero_gallery_transition_ms' => ['required', 'integer', 'min:300', 'max:2500'],
             'hero_gallery_transition_style' => ['required', Rule::in(array_keys(HeroMediaSettings::TRANSITION_STYLES))],
-        ]);
+            'hero_promo_heading_primary' => ['nullable', 'string', 'max:60'],
+            'hero_promo_heading_secondary' => ['nullable', 'string', 'max:60'],
+            'hero_promo_subtitle' => ['nullable', 'string', 'max:160'],
+            'hero_promo_link_url' => ['nullable', 'string', 'max:320'],
+            'hero_promo_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'hero_promo_remove_image' => ['nullable', 'boolean'],
+        ];
+        for ($i = 1; $i <= 5; $i++) {
+            $rules["hero_stat_{$i}_label"] = ['nullable', 'string', 'max:40'];
+            $rules["hero_stat_{$i}_source"] = ['nullable', Rule::in(array_keys(HeroMediaSettings::STAT_SOURCES))];
+            $rules["hero_stat_{$i}_custom_value"] = ['nullable', 'string', 'max:24'];
+            $rules["hero_stat_{$i}_sort_order"] = ['nullable', 'integer', 'min:1', 'max:99'];
+        }
 
-        HeroMediaSettings::update([
+        $validated = $request->validate($rules);
+
+        $payload = [
             'hero_video_enabled' => $request->boolean('hero_video_enabled'),
             'hero_video_autoplay' => $request->boolean('hero_video_autoplay'),
             'hero_video_muted' => $request->boolean('hero_video_muted'),
@@ -300,9 +316,42 @@ class HeroMediaController extends Controller
             'hero_gallery_interval_ms' => (int) $validated['hero_gallery_interval_ms'],
             'hero_gallery_transition_ms' => (int) $validated['hero_gallery_transition_ms'],
             'hero_gallery_transition_style' => $validated['hero_gallery_transition_style'],
-        ]);
+        ];
 
-        $this->activityLog->log('hero_media', 'Updated homepage hero media settings', null, $validated, 'settings_updated');
+        // Promo banner fields (only overwrite when present in form)
+        if ($request->has('hero_promo_heading_primary')) {
+            $payload['hero_promo_enabled'] = $request->boolean('hero_promo_enabled');
+            $payload['hero_promo_heading_primary'] = trim((string) ($validated['hero_promo_heading_primary'] ?? ''));
+            $payload['hero_promo_heading_secondary'] = trim((string) ($validated['hero_promo_heading_secondary'] ?? ''));
+            $payload['hero_promo_subtitle'] = trim((string) ($validated['hero_promo_subtitle'] ?? ''));
+            $payload['hero_promo_link_url'] = $this->sanitizeLinkUrl($validated['hero_promo_link_url'] ?? null) ?? '';
+        }
+
+        $currentSettings = HeroMediaSettings::get();
+        if ($request->boolean('hero_promo_remove_image')) {
+            HeroMediaItem::deleteUploadIfOwned($currentSettings['hero_promo_image'] ?? null);
+            $payload['hero_promo_image'] = '';
+        } elseif ($request->hasFile('hero_promo_image')) {
+            $newPromoPath = $request->file('hero_promo_image')->store('hero-media/promo', 'public');
+            HeroMediaItem::deleteUploadIfOwned($currentSettings['hero_promo_image'] ?? null);
+            $payload['hero_promo_image'] = $newPromoPath;
+        }
+
+        // Statistics strip fields (only overwrite when present in form)
+        if ($request->has('hero_stats_present')) {
+            $payload['hero_stats_enabled'] = $request->boolean('hero_stats_enabled');
+            for ($i = 1; $i <= 5; $i++) {
+                $payload["hero_stat_{$i}_enabled"] = $request->boolean("hero_stat_{$i}_enabled");
+                $payload["hero_stat_{$i}_label"] = trim((string) ($validated["hero_stat_{$i}_label"] ?? ''));
+                $payload["hero_stat_{$i}_source"] = (string) ($validated["hero_stat_{$i}_source"] ?? HeroMediaSettings::DEFAULTS["hero_stat_{$i}_source"]);
+                $payload["hero_stat_{$i}_custom_value"] = trim((string) ($validated["hero_stat_{$i}_custom_value"] ?? ''));
+                $payload["hero_stat_{$i}_sort_order"] = (int) ($validated["hero_stat_{$i}_sort_order"] ?? $i);
+            }
+        }
+
+        HeroMediaSettings::update($payload);
+
+        $this->activityLog->log('hero_media', 'Updated homepage hero media settings', null, ['keys' => array_keys($payload)], 'settings_updated');
 
         return back()->with('success', 'Hero media settings saved. Homepage updated immediately.');
     }

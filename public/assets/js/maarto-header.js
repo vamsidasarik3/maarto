@@ -4,10 +4,12 @@
  * Handles:
  *  - Expandable Search Drawer (smooth toggle, autofocus, Escape/outside close,
  *    live autocomplete powered by existing route('search.autocomplete')).
- *  - Location Selector Popover (detect current location via Geolocation +
- *    Google Geocoder / Nominatim fallback, lazy Google Places Autocomplete when
- *    API key exists, city filtering, persistent save via localStorage + cookie,
- *    live sync into header label and #maartoVoiceRoot[data-city]).
+ *  - Dynamic Location Selection Modal (#mhLocationModal):
+ *      * Never hardcodes a default city.
+ *      * Auto-opens on first visit when no saved location exists.
+ *      * Browser Geolocation -> Google Geocoder -> /api/maps/geocode proxy -> Nominatim fallback.
+ *      * Manual search via Google Places Autocomplete -> /api/maps/autocomplete proxy fallback.
+ *      * Persists city, locality & postal code via localStorage + cookies, syncs header & voice assistant.
  */
 (function (window, document) {
     'use strict';
@@ -18,53 +20,78 @@
     window.__maartoHeaderInit = true;
 
     const CITY_STORAGE_KEY = 'maarto_preferred_city';
+    const META_STORAGE_KEY = 'maarto_preferred_location';
+    const DISMISS_SESSION_KEY = 'maarto_location_modal_dismissed';
     const CITY_COOKIE_NAME = 'maarto_city';
+    const PIN_COOKIE_NAME = 'maarto_pincode';
+
     let searchTimer = null;
+    let placesTimer = null;
     let googlePlacesPromise = null;
     let googleAutocompleteBoundFor = null;
+    let modalInstance = null;
 
     function getHeader() {
         return document.querySelector('[data-maarto-header]');
     }
 
-    function readSavedCity() {
+    function readCookie(name) {
         try {
-            return window.localStorage.getItem(CITY_STORAGE_KEY) || '';
+            const match = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)'));
+            return match ? decodeURIComponent(match[1]) : '';
         } catch (_) {
             return '';
         }
     }
 
-    function persistCity(city) {
+    function readSavedCity() {
+        try {
+            return (window.localStorage.getItem(CITY_STORAGE_KEY) || readCookie(CITY_COOKIE_NAME) || '').trim();
+        } catch (_) {
+            return readCookie(CITY_COOKIE_NAME).trim();
+        }
+    }
+
+    function persistLocation(city, meta = {}) {
         const clean = String(city || '').trim().slice(0, 60);
         if (!clean) return '';
+        const pincode = String(meta.postal_code || '').trim().slice(0, 12);
+        const locality = String(meta.locality || '').trim().slice(0, 80);
+
         try {
             window.localStorage.setItem(CITY_STORAGE_KEY, clean);
+            window.localStorage.setItem(META_STORAGE_KEY, JSON.stringify({ city: clean, locality, postal_code: pincode }));
         } catch (_) {}
         try {
             document.cookie = `${CITY_COOKIE_NAME}=${encodeURIComponent(clean)}; path=/; max-age=2592000; SameSite=Lax`;
+            if (pincode) {
+                document.cookie = `${PIN_COOKIE_NAME}=${encodeURIComponent(pincode)}; path=/; max-age=2592000; SameSite=Lax`;
+            }
         } catch (_) {}
+
         applyCityToUi(clean);
-        document.dispatchEvent(new CustomEvent('maarto:city-changed', { detail: { city: clean } }));
+        document.dispatchEvent(new CustomEvent('maarto:city-changed', {
+            detail: { city: clean, locality, postal_code: pincode },
+        }));
         return clean;
     }
 
     function applyCityToUi(city) {
-        if (!city) return;
+        const clean = String(city || '').trim();
+        const label = clean ? (clean.length > 18 ? clean.slice(0, 17) + '…' : clean) : 'Select Location';
         document.querySelectorAll('[data-mh-city-label]').forEach((el) => {
-            const limit = el.classList.contains('d-xl-none') ? 9 : 14;
-            el.textContent = city.length > limit ? city.slice(0, limit - 1) + '…' : city;
+            el.textContent = label;
         });
         document.querySelectorAll('[data-mh-city-preview]').forEach((el) => {
-            el.textContent = city;
+            el.textContent = clean || 'None yet';
         });
         document.querySelectorAll('[data-mh-city-option]').forEach((btn) => {
-            const match = (btn.getAttribute('data-mh-city-option') || '').toLowerCase() === city.toLowerCase();
+            const match = Boolean(clean) && (btn.getAttribute('data-mh-city-option') || '').toLowerCase() === clean.toLowerCase();
             btn.classList.toggle('is-selected', match);
         });
         const vaRoot = document.getElementById('maartoVoiceRoot');
-        if (vaRoot) {
-            vaRoot.dataset.city = city;
+        if (vaRoot && clean) {
+            vaRoot.dataset.city = clean;
         }
     }
 
@@ -81,11 +108,8 @@
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
 
         if (open) {
-            setLocationOpen(false);
             const input = drawer.querySelector('#globalSearchInput');
-            if (input) {
-                setTimeout(() => input.focus(), 60);
-            }
+            if (input) setTimeout(() => input.focus(), 60);
         } else {
             const results = drawer.querySelector('#globalSearchResults');
             if (results) results.classList.remove('show');
@@ -137,15 +161,50 @@
     }
 
     // ------------------------------------------------------------------
-    // Location Selector & Lazy Google Maps Places Integration
+    // Dynamic Location Selection Modal (Google Maps / Places + Fallbacks)
     // ------------------------------------------------------------------
+    function getModal() {
+        const el = document.getElementById('mhLocationModal');
+        if (!el) return null;
+        if (!modalInstance && window.bootstrap && window.bootstrap.Modal) {
+            modalInstance = window.bootstrap.Modal.getOrCreateInstance(el);
+        }
+        return modalInstance;
+    }
+
+    function openLocationModal() {
+        setSearchOpen(false);
+        setLocationStatus('');
+        const modal = getModal();
+        if (modal) {
+            modal.show();
+            ensureGoogleAutocomplete();
+            const input = document.getElementById('mhLocationSearchInput');
+            if (input) setTimeout(() => input.focus(), 200);
+        }
+    }
+
+    function closeLocationModal() {
+        const modal = getModal();
+        if (modal) modal.hide();
+        hidePlacesSuggestions();
+    }
+
     function setLocationStatus(msg, tone = '') {
-        const el = document.querySelector('[data-mh-location-status]');
-        if (!el) return;
-        el.textContent = msg || '';
-        el.classList.remove('is-error', 'is-ok');
-        if (tone === 'error') el.classList.add('is-error');
-        if (tone === 'ok') el.classList.add('is-ok');
+        document.querySelectorAll('[data-mh-location-status]').forEach((el) => {
+            el.textContent = msg || '';
+            el.classList.remove('is-error', 'is-ok');
+            if (tone === 'error') el.classList.add('is-error');
+            if (tone === 'ok') el.classList.add('is-ok');
+        });
+    }
+
+    function hidePlacesSuggestions() {
+        const box = document.getElementById('mhPlacesSuggestions');
+        if (box) {
+            box.hidden = true;
+            box.innerHTML = '';
+        }
     }
 
     function loadGooglePlaces(apiKey) {
@@ -173,18 +232,22 @@
         return googlePlacesPromise;
     }
 
-    function extractCityFromComponents(components) {
+    function extractAddressMeta(components) {
         let city = '';
-        let sublocality = '';
+        let locality = '';
+        let postal_code = '';
         (components || []).forEach((c) => {
             const types = c.types || [];
             if (types.includes('locality')) city = c.long_name;
             else if (!city && types.includes('administrative_area_level_2')) city = c.long_name;
-            if (!sublocality && (types.includes('sublocality_level_1') || types.includes('sublocality'))) {
-                sublocality = c.long_name;
+            if (!locality && (types.includes('sublocality_level_1') || types.includes('sublocality'))) {
+                locality = c.long_name;
+            }
+            if (!postal_code && types.includes('postal_code')) {
+                postal_code = c.long_name;
             }
         });
-        return city || sublocality || '';
+        return { city: city || locality || '', locality, postal_code };
     }
 
     async function ensureGoogleAutocomplete() {
@@ -199,96 +262,111 @@
         googleAutocompleteBoundFor = input;
 
         const ac = new window.google.maps.places.Autocomplete(input, {
-            types: ['(cities)'],
+            types: ['geocode'],
             componentRestrictions: { country: 'in' },
             fields: ['address_components', 'name', 'formatted_address'],
         });
         ac.addListener('place_changed', () => {
             const place = ac.getPlace();
             if (!place) return;
-            const city = extractCityFromComponents(place.address_components) || place.name || '';
-            if (city) {
-                input.value = city;
-                persistCity(city);
-                setLocationStatus(`Location updated to ${city}.`, 'ok');
+            const meta = extractAddressMeta(place.address_components);
+            const chosen = meta.city || place.name || '';
+            if (chosen) {
+                input.value = chosen;
+                persistLocation(chosen, meta);
+                setLocationStatus(`Location saved: ${chosen}`, 'ok');
+                setTimeout(closeLocationModal, 360);
             }
         });
     }
 
-    function setLocationOpen(open) {
-        const pop = document.getElementById('mhLocationPopover');
-        const toggle = document.getElementById('mhLocationToggle');
-        if (!pop || !toggle) return;
-
-        pop.hidden = !open;
-        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-
-        if (open) {
-            setSearchOpen(false);
-            setLocationStatus('');
-            ensureGoogleAutocomplete();
-            const input = pop.querySelector('[data-mh-location-input]');
-            if (input) setTimeout(() => input.focus(), 60);
-        }
-    }
-
-    async function reverseGeocodeCity(lat, lng) {
+    async function reverseGeocode(lat, lng) {
         const header = getHeader();
         const apiKey = header ? (header.dataset.googleMapsKey || '').trim() : '';
+        const geocodeUrl = header ? (header.dataset.geocodeUrl || '').trim() : '';
 
+        // 1. Google Maps JS Geocoder (when browser key configured)
         if (apiKey) {
             const loaded = await loadGooglePlaces(apiKey);
             if (loaded && window.google && window.google.maps && window.google.maps.Geocoder) {
                 const geocoder = new window.google.maps.Geocoder();
-                const city = await new Promise((resolve) => {
+                const meta = await new Promise((resolve) => {
                     geocoder.geocode({ location: { lat, lng } }, (results, status) => {
                         if (status === 'OK' && results && results[0]) {
-                            resolve(extractCityFromComponents(results[0].address_components));
+                            resolve(extractAddressMeta(results[0].address_components));
                         } else {
-                            resolve('');
+                            resolve(null);
                         }
                     });
                 });
-                if (city) return city;
+                if (meta && meta.city) return meta;
             }
         }
 
-        // Open fallback when Google Maps key is absent or unavailable
+        // 2. Existing Laravel Google Maps server proxy (/api/maps/geocode)
+        if (geocodeUrl) {
+            try {
+                const res = await fetch(`${geocodeUrl}?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`, {
+                    headers: { Accept: 'application/json' },
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const addr = data && (data.address || data.data || data);
+                    const city = (addr && (addr.city || addr.locality)) || '';
+                    if (city) {
+                        return {
+                            city,
+                            locality: (addr && addr.locality) || '',
+                            postal_code: (addr && addr.postal_code) || '',
+                        };
+                    }
+                }
+            } catch (_) {}
+        }
+
+        // 3. Open fallback when Google Maps key is unavailable
         try {
             const res = await fetch(
                 `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`,
                 { headers: { Accept: 'application/json' } }
             );
-            if (!res.ok) return '';
+            if (!res.ok) return null;
             const data = await res.json();
             const addr = data && data.address ? data.address : {};
-            return addr.city || addr.town || addr.village || addr.state_district || addr.county || '';
+            const city = addr.city || addr.town || addr.village || addr.state_district || addr.county || '';
+            if (!city) return null;
+            return {
+                city,
+                locality: addr.suburb || addr.neighbourhood || '',
+                postal_code: addr.postcode || '',
+            };
         } catch (_) {
-            return '';
+            return null;
         }
     }
 
     function detectCurrentLocation() {
         if (!navigator.geolocation) {
-            setLocationStatus('Geolocation is unavailable in this browser. Pick a city below.', 'error');
+            setLocationStatus('Geolocation is unavailable in this browser. Search or pick a city below.', 'error');
             return;
         }
         setLocationStatus('Detecting your current location...');
         navigator.geolocation.getCurrentPosition(
             async (pos) => {
-                const city = await reverseGeocodeCity(pos.coords.latitude, pos.coords.longitude);
-                if (city) {
+                const meta = await reverseGeocode(pos.coords.latitude, pos.coords.longitude);
+                if (meta && meta.city) {
                     const input = document.getElementById('mhLocationSearchInput');
-                    if (input) input.value = city;
-                    persistCity(city);
-                    setLocationStatus(`Location detected: ${city}`, 'ok');
+                    if (input) input.value = meta.city;
+                    persistLocation(meta.city, meta);
+                    setLocationStatus(`Location detected: ${meta.city}${meta.postal_code ? ' (' + meta.postal_code + ')' : ''}`, 'ok');
+                    setTimeout(closeLocationModal, 520);
                 } else {
-                    setLocationStatus('Could not resolve city name. Please choose a city below.', 'error');
+                    setLocationStatus('Could not resolve your city name. Please search or select manually.', 'error');
                 }
             },
             (err) => {
                 const msg = err && err.code === 1
-                    ? 'Location permission denied. Please choose your city below.'
+                    ? 'Location permission denied. Please search or select your city manually.'
                     : 'Unable to detect location right now. Please select manually.';
                 setLocationStatus(msg, 'error');
             },
@@ -296,8 +374,46 @@
         );
     }
 
+    async function fetchServerPlacesSuggestions(query) {
+        const header = getHeader();
+        const placesUrl = header ? (header.dataset.placesUrl || '').trim() : '';
+        const box = document.getElementById('mhPlacesSuggestions');
+        if (!placesUrl || !box || (header && (header.dataset.googleMapsKey || '').trim() && googleAutocompleteBoundFor)) {
+            return;
+        }
+
+        try {
+            const res = await fetch(`${placesUrl}?q=${encodeURIComponent(query)}`, {
+                headers: { Accept: 'application/json' },
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            const preds = (data && (data.predictions || data.results)) || [];
+            if (!preds.length) {
+                hidePlacesSuggestions();
+                return;
+            }
+            box.innerHTML = '';
+            preds.slice(0, 6).forEach((p) => {
+                const text = p.description || p.label || p.name || '';
+                if (!text) return;
+                const cityPart = (p.structured_formatting && p.structured_formatting.main_text) || text.split(',')[0].trim();
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'mh-places-item';
+                btn.setAttribute('data-mh-place-pick', cityPart);
+                btn.innerHTML = `<i class="fa-solid fa-location-dot" aria-hidden="true"></i><span></span>`;
+                btn.querySelector('span').textContent = text;
+                box.appendChild(btn);
+            });
+            box.hidden = false;
+        } catch (_) {
+            hidePlacesSuggestions();
+        }
+    }
+
     // ------------------------------------------------------------------
-    // Event Delegation (works cleanly across full loads & voice soft-nav)
+    // Event Delegation
     // ------------------------------------------------------------------
     document.addEventListener('click', (e) => {
         const searchToggle = e.target.closest('[data-mh-search-toggle]');
@@ -312,10 +428,8 @@
             return;
         }
 
-        const locToggle = e.target.closest('[data-mh-location-toggle]');
-        if (locToggle) {
-            const pop = document.getElementById('mhLocationPopover');
-            setLocationOpen(Boolean(pop && pop.hidden));
+        if (e.target.closest('[data-mh-location-toggle]')) {
+            openLocationModal();
             return;
         }
 
@@ -324,12 +438,12 @@
             if (collapse && window.bootstrap && window.bootstrap.Collapse) {
                 window.bootstrap.Collapse.getOrCreateInstance(collapse).hide();
             }
-            setLocationOpen(true);
+            openLocationModal();
             return;
         }
 
-        if (e.target.closest('[data-mh-location-close]')) {
-            setLocationOpen(false);
+        if (e.target.closest('[data-mh-location-dismiss]')) {
+            try { window.sessionStorage.setItem(DISMISS_SESSION_KEY, '1'); } catch (_) {}
             return;
         }
 
@@ -338,36 +452,46 @@
             return;
         }
 
-        const cityChip = e.target.closest('[data-mh-city-option]');
-        if (cityChip) {
-            const city = cityChip.getAttribute('data-mh-city-option');
+        const placePick = e.target.closest('[data-mh-place-pick]');
+        if (placePick) {
+            const city = placePick.getAttribute('data-mh-place-pick') || '';
             if (city) {
-                persistCity(city);
                 const input = document.getElementById('mhLocationSearchInput');
                 if (input) input.value = city;
-                setLocationStatus(`Saved location: ${city}`, 'ok');
-                setTimeout(() => setLocationOpen(false), 320);
+                persistLocation(city);
+                hidePlacesSuggestions();
+                setLocationStatus(`Location saved: ${city}`, 'ok');
+                setTimeout(closeLocationModal, 360);
             }
             return;
         }
 
-        // Close open search/location drawers when clicking outside
+        const cityChip = e.target.closest('[data-mh-city-option]');
+        if (cityChip) {
+            const city = cityChip.getAttribute('data-mh-city-option');
+            if (city) {
+                persistLocation(city);
+                const input = document.getElementById('mhLocationSearchInput');
+                if (input) input.value = city;
+                hidePlacesSuggestions();
+                setLocationStatus(`Saved location: ${city}`, 'ok');
+                setTimeout(closeLocationModal, 320);
+            }
+            return;
+        }
+
         if (!e.target.closest('#mhSearchDrawer, [data-mh-search-toggle]')) {
             const drawer = document.getElementById('mhSearchDrawer');
             if (drawer && drawer.classList.contains('is-open')) {
                 setSearchOpen(false);
             }
         }
-        if (!e.target.closest('#mhLocationPopover, [data-mh-location-toggle], [data-mh-location-toggle-mobile], .pac-container')) {
-            const pop = document.getElementById('mhLocationPopover');
-            if (pop && !pop.hidden) {
-                setLocationOpen(false);
-            }
+        if (!e.target.closest('#mhPlacesSuggestions, #mhLocationSearchInput')) {
+            hidePlacesSuggestions();
         }
     });
 
     document.addEventListener('input', (e) => {
-        // Expandable header search autocomplete
         if (e.target.id === 'globalSearchInput') {
             const input = e.target;
             const resultsBox = document.getElementById('globalSearchResults');
@@ -396,13 +520,19 @@
             return;
         }
 
-        // Filter popular city chips while typing in location selector
         if (e.target.matches('[data-mh-location-input]')) {
-            const q = e.target.value.trim().toLowerCase();
+            const q = e.target.value.trim();
+            const qLower = q.toLowerCase();
             document.querySelectorAll('[data-mh-city-option]').forEach((chip) => {
                 const name = (chip.getAttribute('data-mh-city-option') || '').toLowerCase();
-                chip.style.display = (!q || name.includes(q)) ? '' : 'none';
+                chip.style.display = (!qLower || name.includes(qLower)) ? '' : 'none';
             });
+            clearTimeout(placesTimer);
+            if (q.length >= 2) {
+                placesTimer = setTimeout(() => fetchServerPlacesSuggestions(q), 260);
+            } else {
+                hidePlacesSuggestions();
+            }
         }
     });
 
@@ -412,27 +542,46 @@
             const input = e.target.querySelector('[data-mh-location-input]');
             const val = input ? input.value.trim() : '';
             if (!val) {
-                setLocationStatus('Please enter or select a city first.', 'error');
+                setLocationStatus('Please enter or select your city, area, or PIN code.', 'error');
                 return;
             }
-            persistCity(val);
+            const pinMatch = val.match(/\b(\d{6})\b/);
+            persistLocation(val, { postal_code: pinMatch ? pinMatch[1] : '' });
+            hidePlacesSuggestions();
             setLocationStatus(`Saved location: ${val}`, 'ok');
-            setTimeout(() => setLocationOpen(false), 320);
+            setTimeout(closeLocationModal, 320);
         }
     });
 
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             setSearchOpen(false);
-            setLocationOpen(false);
+            hidePlacesSuggestions();
         }
     });
 
-    // Apply saved city preference on initial load
     document.addEventListener('DOMContentLoaded', () => {
-        const saved = readSavedCity();
-        if (saved) {
-            applyCityToUi(saved);
+        const header = getHeader();
+        const serverCity = header ? (header.dataset.defaultCity || '').trim() : '';
+        const localCity = readSavedCity();
+        const effectiveCity = serverCity || localCity;
+
+        if (effectiveCity) {
+            applyCityToUi(effectiveCity);
+            // Sync local cookie if user had localStorage only
+            if (!serverCity && localCity && !readCookie(CITY_COOKIE_NAME)) {
+                try {
+                    document.cookie = `${CITY_COOKIE_NAME}=${encodeURIComponent(localCity)}; path=/; max-age=2592000; SameSite=Lax`;
+                } catch (_) {}
+            }
+            return;
+        }
+
+        // No saved location exists anywhere -> prompt user softly on first visit
+        let dismissed = false;
+        try { dismissed = window.sessionStorage.getItem(DISMISS_SESSION_KEY) === '1'; } catch (_) {}
+        if (!dismissed && document.getElementById('mhLocationModal')) {
+            setTimeout(openLocationModal, 450);
         }
     });
 })(window, document);

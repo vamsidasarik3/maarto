@@ -1,14 +1,7 @@
 /**
- * Maarto Homepage Hero — Orchestrated Flagship Video + Focus/Defocus Gallery
- *
- * Motion Choreography (GSAP):
- *  - Single clean page-load reveal: frosted bezel lifts smoothly, video & gallery
- *    unveil cleanly with zero permanent blur or clipping, then temporary styles clear.
- *  - Synced gallery progress bars (scaleX 0 -> 1) matching admin interval_ms.
- *  - Pause/Play video & gallery controls (WCAG 2.2.2 compliant) + Prev/Next arrows.
- *  - Subtle fine-pointer desktop bezel perspective tilt (gsap.quickTo, zero touch tilt).
- *  - Gentle ScrollTrigger departure parallax when scrolling past the hero.
- *  - Strict prefers-reduced-motion & visibilitychange pause/resume compliance.
+ * Maarto Homepage Hero — Video Controls + Animated Statistics Counter
+ * Clean, lightweight vanilla JS (zero extra libraries).
+ * Respects prefers-reduced-motion & admin autoplay settings.
  */
 (function (window, document) {
     'use strict';
@@ -17,356 +10,211 @@
         return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     }
 
-    function initHeroEntrance(shell, videoCard, galleryCard) {
-        if (!shell || prefersReducedMotion() || typeof window.gsap === 'undefined') {
-            return;
-        }
-        const g = window.gsap;
-        const tl = g.timeline({
-            defaults: { ease: 'power3.out', overwrite: 'auto' },
-            onComplete: () => {
-                // Clean up temporary GPU/clip properties once settled
-                if (videoCard) g.set(videoCard, { clearProps: 'clipPath,transform' });
-                if (galleryCard) g.set(galleryCard, { clearProps: 'clipPath,filter,transform' });
-            },
-        });
-
-        tl.fromTo(
-            shell,
-            { y: 18, scale: 0.985, opacity: 0.01 },
-            { y: 0, scale: 1, opacity: 1, duration: 0.72 }
-        );
-
-        if (videoCard) {
-            tl.fromTo(
-                videoCard,
-                { clipPath: 'inset(0% 0% 6% 0% round 20px 8px 8px 20px)' },
-                { clipPath: 'inset(0% 0% 0% 0% round 20px 8px 8px 20px)', duration: 0.68 },
-                0.08
-            );
-        }
-
-        if (galleryCard) {
-            tl.fromTo(
-                galleryCard,
-                { opacity: 0.6, scale: 1.03, filter: 'blur(6px)' },
-                { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.75 },
-                0.16
-            );
-        }
-    }
-
-    function initSubtlePointerTilt(shell) {
-        const isFine = Boolean(window.matchMedia && window.matchMedia('(pointer: fine)').matches);
-        if (!shell || !isFine || prefersReducedMotion() || typeof window.gsap === 'undefined') {
-            return;
-        }
-        const g = window.gsap;
-        const rotX = g.quickTo(shell, 'rotationX', { duration: 0.55, ease: 'power3.out' });
-        const rotY = g.quickTo(shell, 'rotationY', { duration: 0.55, ease: 'power3.out' });
-
-        shell.addEventListener('pointermove', (e) => {
-            const rect = shell.getBoundingClientRect();
-            const nx = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
-            const ny = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
-            rotY(nx * 1.15);
-            rotX(-ny * 0.95);
-        }, { passive: true });
-
-        shell.addEventListener('pointerleave', () => {
-            rotX(0);
-            rotY(0);
-        });
-    }
-
-    function initHeroScrollParallax(shell) {
-        if (!shell || prefersReducedMotion() || typeof window.gsap === 'undefined' || typeof window.ScrollTrigger === 'undefined') {
-            return;
-        }
-        const hero = shell.closest('.mhv-hero-section');
-        if (!hero) return;
-        window.gsap.to(shell, {
-            y: 28,
-            ease: 'none',
-            scrollTrigger: {
-                trigger: hero,
-                start: 'top top',
-                end: 'bottom top',
-                scrub: 0.65,
-            },
-        });
+    function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return '0:00';
+        const total = Math.floor(sec);
+        const mins = Math.floor(total / 60);
+        const rem = total % 60;
+        return mins + ':' + (rem < 10 ? '0' : '') + rem;
     }
 
     function initHeroVideo() {
         const video = document.getElementById('mhvHeroVideo');
-        const videoCard = video ? video.closest('.mhv-video-card') : null;
-        const muteBtn = document.getElementById('mhvMuteToggle');
-        const playBtn = document.getElementById('mhvPlayToggle');
         if (!video) return;
+
+        const card = video.closest('.mhv-video-card');
+        const centerPlayBtn = document.getElementById('mhvCenterPlay');
+        const playBtn = document.getElementById('mhvPlayToggle');
+        const muteBtn = document.getElementById('mhvMuteToggle');
+        const fullBtn = document.getElementById('mhvFullscreenToggle');
+        const timeEl = document.getElementById('mhvTimeLabel');
+        const seekEl = document.getElementById('mhvSeekBar');
 
         const wantAutoplay = video.dataset.autoplay !== '0';
         const wantMuted = video.dataset.muted !== '0';
         video.muted = wantMuted;
         video.playsInline = true;
 
-        const syncPlayUi = (isPlaying) => {
-            if (videoCard) videoCard.classList.toggle('is-paused', !isPlaying);
+        function setPlayIcons(isPlaying) {
+            if (card) card.classList.toggle('is-paused', !isPlaying);
             if (playBtn) {
-                const icon = playBtn.querySelector('i');
-                if (icon) icon.className = isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play';
                 playBtn.setAttribute('aria-label', isPlaying ? 'Pause video' : 'Play video');
                 playBtn.setAttribute('title', isPlaying ? 'Pause' : 'Play');
+                playBtn.innerHTML = isPlaying
+                    ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>'
+                    : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l15 8-15 8V4z"/></svg>';
             }
-        };
+        }
+
+        function setMuteIcon() {
+            if (!muteBtn) return;
+            const muted = video.muted || video.volume === 0;
+            muteBtn.setAttribute('aria-label', muted ? 'Unmute video' : 'Mute video');
+            muteBtn.setAttribute('title', muted ? 'Unmute' : 'Mute');
+            muteBtn.innerHTML = muted
+                ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5zm9.59 4.59L19.17 8.17 16.59 10.76 14 8.17l-1.41 1.41L15.17 12l-2.58 2.59L14 16l2.59-2.59L19.17 16l1.42-1.41L18 12l2.59-2.41z"/></svg>'
+                : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5zm4.54 3.46a5 5 0 0 1 0 7.07l-1.41-1.41a3 3 0 0 0 0-4.24l1.41-1.42zm2.83-2.83a9 9 0 0 1 0 12.73l-1.41-1.41a7 7 0 0 0 0-9.9l1.41-1.42z"/></svg>';
+        }
+
+        function updateProgress() {
+            const cur = video.currentTime || 0;
+            const dur = video.duration || 0;
+            if (timeEl) {
+                timeEl.textContent = formatTime(cur) + ' / ' + formatTime(dur);
+            }
+            if (seekEl) {
+                const pct = dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
+                seekEl.value = pct.toFixed(2);
+                seekEl.style.setProperty('--mhv-progress', pct.toFixed(2) + '%');
+            }
+        }
+
+        function togglePlay() {
+            if (video.paused || video.ended) {
+                video.play().catch(() => setPlayIcons(false));
+            } else {
+                video.pause();
+            }
+        }
+
+        setPlayIcons(false);
+        setMuteIcon();
+        updateProgress();
 
         if (!prefersReducedMotion() && wantAutoplay) {
             const p = video.play();
             if (p && typeof p.then === 'function') {
-                p.then(() => syncPlayUi(true)).catch(() => syncPlayUi(false));
+                p.then(() => setPlayIcons(true)).catch(() => setPlayIcons(false));
             }
-        } else {
-            syncPlayUi(false);
         }
 
-        video.addEventListener('play', () => syncPlayUi(true));
-        video.addEventListener('pause', () => syncPlayUi(false));
+        video.addEventListener('loadedmetadata', updateProgress);
+        video.addEventListener('durationchange', updateProgress);
+        video.addEventListener('timeupdate', updateProgress);
+        video.addEventListener('play', () => setPlayIcons(true));
+        video.addEventListener('pause', () => setPlayIcons(false));
+        video.addEventListener('ended', () => {
+            if (!video.loop) setPlayIcons(false);
+            updateProgress();
+        });
+        video.addEventListener('volumechange', setMuteIcon);
+        video.addEventListener('click', togglePlay);
 
-        if (playBtn) {
-            playBtn.addEventListener('click', () => {
-                if (video.paused) {
-                    video.play().catch(() => {});
-                } else {
-                    video.pause();
-                }
-            });
-        }
+        if (centerPlayBtn) centerPlayBtn.addEventListener('click', togglePlay);
+        if (playBtn) playBtn.addEventListener('click', togglePlay);
 
         if (muteBtn) {
             muteBtn.addEventListener('click', () => {
                 video.muted = !video.muted;
-                const icon = muteBtn.querySelector('i');
-                if (icon) icon.className = video.muted ? 'fa-solid fa-volume-xmark' : 'fa-solid fa-volume-high';
-                muteBtn.setAttribute('aria-label', video.muted ? 'Unmute video' : 'Mute video');
-                muteBtn.setAttribute('title', video.muted ? 'Unmute' : 'Mute');
+                setMuteIcon();
                 if (!video.muted && video.paused) {
                     video.play().catch(() => {});
                 }
             });
         }
-    }
 
-    function initHeroGallery() {
-        const gallery = document.getElementById('mhvGallery');
-        if (!gallery) return;
-
-        const slides = Array.from(gallery.querySelectorAll('.mhv-slide'));
-        const dots = Array.from(gallery.querySelectorAll('.mhv-gallery-dot'));
-        const prevBtn = gallery.querySelector('[data-mhv-prev]');
-        const nextBtn = gallery.querySelector('[data-mhv-next]');
-        if (slides.length <= 1) return;
-
-        const slideDurationMs = Math.max(2000, parseInt(gallery.dataset.intervalMs || '4600', 10));
-        const transitionSec = Math.max(0.3, Math.min(2.5, parseInt(gallery.dataset.transitionMs || '1050', 10) / 1000));
-        const style = String(gallery.dataset.style || 'focus_blur');
-
-        const reduced = prefersReducedMotion();
-        const hasGsap = typeof window.gsap !== 'undefined';
-
-        let currentIndex = 0;
-        let hovered = false;
-        let hidden = Boolean(document.hidden);
-        let activeZoomTween = null;
-        let activeProgressTween = null;
-        let fallbackTimer = null;
-
-        function animateProgress(index) {
-            dots.forEach((dot, i) => {
-                const fill = dot.querySelector('.mhv-gallery-dot-fill');
-                const active = i === index;
-                dot.classList.toggle('is-active', active);
-                dot.classList.toggle('is-complete', i < index);
-                dot.setAttribute('aria-current', active ? 'true' : 'false');
-                if (fill && hasGsap) {
-                    window.gsap.killTweensOf(fill);
-                    window.gsap.set(fill, { scaleX: i < index ? 1 : 0 });
+        if (seekEl) {
+            seekEl.addEventListener('input', () => {
+                const dur = video.duration || 0;
+                const pct = parseFloat(seekEl.value) || 0;
+                seekEl.style.setProperty('--mhv-progress', pct + '%');
+                if (dur > 0) {
+                    video.currentTime = (pct / 100) * dur;
                 }
             });
-
-            if (activeProgressTween) {
-                try { activeProgressTween.kill(); } catch (_) {}
-                activeProgressTween = null;
-            }
-            clearTimeout(fallbackTimer);
-
-            if (reduced || hovered || hidden) return;
-
-            const activeFill = dots[index] ? dots[index].querySelector('.mhv-gallery-dot-fill') : null;
-            if (activeFill && hasGsap) {
-                activeProgressTween = window.gsap.fromTo(
-                    activeFill,
-                    { scaleX: 0 },
-                    {
-                        scaleX: 1,
-                        duration: slideDurationMs / 1000,
-                        ease: 'none',
-                        onComplete: () => goToSlide(currentIndex + 1),
-                    }
-                );
-            } else {
-                fallbackTimer = setTimeout(() => goToSlide(currentIndex + 1), slideDurationMs);
-            }
         }
 
-        function startAmbientZoom(slideEl) {
-            if (reduced || !hasGsap) return;
-            const img = slideEl.querySelector('.mhv-slide-img');
-            if (!img) return;
-            if (activeZoomTween) {
-                try { activeZoomTween.kill(); } catch (_) {}
-            }
-            activeZoomTween = window.gsap.fromTo(
-                img,
-                { scale: 1.0, y: 0 },
-                { scale: 1.075, y: -8, duration: slideDurationMs / 1000 + 0.8, ease: 'none', overwrite: 'auto' }
-            );
-        }
-
-        function goToSlide(nextIndex) {
-            const target = (nextIndex + slides.length) % slides.length;
-            if (target === currentIndex) {
-                animateProgress(currentIndex);
-                return;
-            }
-
-            const prevSlide = slides[currentIndex];
-            const nextSlide = slides[target];
-            currentIndex = target;
-
-            if (reduced || !hasGsap) {
-                prevSlide.classList.remove('is-active');
-                nextSlide.classList.add('is-active');
-                animateProgress(currentIndex);
-                return;
-            }
-
-            const g = window.gsap;
-            prevSlide.style.zIndex = '1';
-            nextSlide.style.zIndex = '2';
-            nextSlide.style.visibility = 'visible';
-            nextSlide.classList.add('is-active');
-
-            if (style === 'slide_fade') {
-                g.fromTo(nextSlide, { opacity: 0, x: 34, scale: 1, filter: 'none' }, { opacity: 1, x: 0, duration: transitionSec, ease: 'power2.out', overwrite: 'auto' });
-                g.to(prevSlide, {
-                    opacity: 0,
-                    x: -26,
-                    duration: transitionSec * 0.9,
-                    ease: 'power2.inOut',
-                    overwrite: 'auto',
-                    onComplete: () => { prevSlide.classList.remove('is-active'); prevSlide.style.visibility = 'hidden'; prevSlide.style.transform = ''; },
-                });
-            } else if (style === 'fade_zoom') {
-                g.fromTo(nextSlide, { opacity: 0, scale: 1.08, x: 0, filter: 'none' }, { opacity: 1, scale: 1, duration: transitionSec, ease: 'power2.out', overwrite: 'auto' });
-                g.to(prevSlide, {
-                    opacity: 0,
-                    scale: 0.96,
-                    duration: transitionSec * 0.9,
-                    ease: 'power2.inOut',
-                    overwrite: 'auto',
-                    onComplete: () => { prevSlide.classList.remove('is-active'); prevSlide.style.visibility = 'hidden'; },
-                });
-            } else {
-                // Default: smooth focus / defocus blur
-                g.fromTo(nextSlide, { opacity: 0, scale: 1.06, x: 0, filter: 'blur(9px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: transitionSec, ease: 'power2.out', overwrite: 'auto' });
-                g.to(prevSlide, {
-                    opacity: 0,
-                    scale: 1.09,
-                    filter: 'blur(8px)',
-                    duration: transitionSec * 0.92,
-                    ease: 'power2.inOut',
-                    overwrite: 'auto',
-                    onComplete: () => { prevSlide.classList.remove('is-active'); prevSlide.style.visibility = 'hidden'; },
-                });
-            }
-
-            startAmbientZoom(nextSlide);
-            animateProgress(currentIndex);
-        }
-
-        slides.forEach((s, i) => {
-            if (i === 0) {
-                s.classList.add('is-active');
-                s.style.opacity = '1';
-                s.style.visibility = 'visible';
-                s.style.filter = 'blur(0px)';
-            } else {
-                s.classList.remove('is-active');
-                s.style.opacity = '0';
-                s.style.visibility = 'hidden';
-            }
-        });
-        startAmbientZoom(slides[0]);
-        animateProgress(0);
-
-        dots.forEach((dot, i) => {
-            dot.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                goToSlide(i);
-            });
-        });
-
-        if (prevBtn) {
-            prevBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                goToSlide(currentIndex - 1);
+        if (fullBtn && card) {
+            fullBtn.addEventListener('click', () => {
+                if (document.fullscreenElement) {
+                    document.exitFullscreen?.();
+                } else if (card.requestFullscreen) {
+                    card.requestFullscreen().catch(() => {});
+                } else if (video.webkitEnterFullscreen) {
+                    video.webkitEnterFullscreen();
+                }
             });
         }
-        if (nextBtn) {
-            nextBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                goToSlide(currentIndex + 1);
-            });
-        }
-
-        gallery.addEventListener('mouseenter', () => {
-            hovered = true;
-            if (activeProgressTween) activeProgressTween.pause();
-            if (activeZoomTween) activeZoomTween.pause();
-            clearTimeout(fallbackTimer);
-        });
-        gallery.addEventListener('mouseleave', () => {
-            hovered = false;
-            if (activeProgressTween) activeProgressTween.resume();
-            else animateProgress(currentIndex);
-            if (activeZoomTween) activeZoomTween.resume();
-        });
-
-        document.addEventListener('visibilitychange', () => {
-            hidden = Boolean(document.hidden);
-            if (hidden) {
-                if (activeProgressTween) activeProgressTween.pause();
-                if (activeZoomTween) activeZoomTween.pause();
-                clearTimeout(fallbackTimer);
-            } else {
-                if (activeProgressTween) activeProgressTween.resume();
-                else animateProgress(currentIndex);
-                if (activeZoomTween) activeZoomTween.resume();
-            }
-        });
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-        const shell = document.getElementById('mhvShell');
-        const videoCard = document.querySelector('.mhv-video-card');
-        const galleryCard = document.getElementById('mhvGallery');
+    function initStatsCounters() {
+        const strip = document.getElementById('mhvStatsStrip');
+        if (!strip) return;
 
-        initHeroEntrance(shell, videoCard, galleryCard);
-        initSubtlePointerTilt(shell);
-        initHeroScrollParallax(shell);
+        const counters = Array.from(strip.querySelectorAll('[data-stat-counter]'));
+        if (!counters.length) return;
+
+        const setFinal = (el) => {
+            el.textContent = el.dataset.display || ((el.dataset.prefix || '') + el.dataset.target + (el.dataset.suffix || ''));
+        };
+
+        if (prefersReducedMotion() || typeof window.IntersectionObserver === 'undefined') {
+            counters.forEach(setFinal);
+            return;
+        }
+
+        let animated = false;
+        const duration = 1700; // ~1.7s smooth ease-out
+
+        function runAnimation() {
+            if (animated) return;
+            animated = true;
+            const start = performance.now();
+
+            function easeOutCubic(t) {
+                return 1 - Math.pow(1 - t, 3);
+            }
+
+            function tick(now) {
+                const progress = Math.min(1, (now - start) / duration);
+                const eased = easeOutCubic(progress);
+
+                counters.forEach((el) => {
+                    const target = parseFloat(el.dataset.target || '0');
+                    const prefix = el.dataset.prefix || '';
+                    const suffix = el.dataset.suffix || '';
+                    const isDecimal = !Number.isInteger(target);
+
+                    if (progress >= 1) {
+                        setFinal(el);
+                    } else {
+                        const val = target * eased;
+                        const formatted = isDecimal
+                            ? val.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+                            : Math.round(val).toLocaleString();
+                        el.textContent = prefix + formatted + suffix;
+                    }
+                });
+
+                if (progress < 1) {
+                    requestAnimationFrame(tick);
+                }
+            }
+
+            requestAnimationFrame(tick);
+        }
+
+        const observer = new window.IntersectionObserver(
+            (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    runAnimation();
+                    observer.disconnect();
+                }
+            },
+            { threshold: 0.2 }
+        );
+
+        observer.observe(strip);
+    }
+
+    function boot() {
         initHeroVideo();
-        initHeroGallery();
-    });
+        initStatsCounters();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+    } else {
+        boot();
+    }
 })(window, document);

@@ -1,105 +1,53 @@
 /* ==========================================================================
-   Maarto Homepage Hero — Unified Flagship 70/30 Glass-Bezel Showcase Stage
-   Strict Brand Palette: #FB7F2D (Orange) | #D95F14 (Ember) | #109E1C (Green)
+   Maarto Homepage Hero — Split Layout + Reference Statistics Strip
+   Brand Palette: Orange #FB7F2D | Green #109E1C | Surface #FFFFFF
    Scoped strictly to the homepage hero section.
    ========================================================================== */
 
-/* Uniform solid #FB7F30 header + hero background (no gradients, overlays, or shading) */
-body.is-homepage .maarto-hero-wrap,
-body.is-homepage .maarto-hero-wrap.maarto-hero-wrap--green,
-body.is-homepage .maarto-hero-wrap.maarto-hero-wrap--rich {
-    background-color: #FB7F30;
-    background-image: none;
+body.is-homepage {
+    background-color: #FFFFFF;
 }
 
-body.is-homepage .maarto-hero-wrap::before,
-body.is-homepage .maarto-hero-wrap::after,
-body.is-homepage .maarto-hero-grid-dots,
-body.is-homepage .maarto-hero-blob,
-body.is-homepage .maarto-hero-blob--a,
-body.is-homepage .maarto-hero-blob--b,
-body.is-homepage .maarto-hero-blob--c {
-    display: none !important;
-    background: none !important;
+.mhv-outer-wrap {
+    width: 100%;
+    background-color: #FFFFFF;
+    padding: 0;
+    margin: 0;
 }
 
-body.is-homepage .maarto-hero-bg-layer {
-    background-color: #FB7F30;
-    background-image: none;
+.mhv-hero-card {
+    width: 100%;
+    background-color: #FFFFFF;
+    border-radius: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
 }
 
-.mhv-hero-section {
-    position: relative;
-    padding: 0.7rem 0 2.75rem;
-    z-index: 3;
-    background-color: #FB7F30;
-    background-image: none;
-}
-
-/* Soft subtle stage architectural grid behind bezel (ultra restrained) */
-.mhv-stage-aura {
-    position: relative;
-    perspective: 1400px;
-}
-
-/* Unified frosted glassmorphic console bezel hugging both 70% video & 30% gallery */
-.mhv-shell {
-    position: relative;
-    padding: 6px;
-    border-radius: 26px;
-    background: linear-gradient(
-        145deg,
-        rgba(255, 255, 255, 0.42) 0%,
-        rgba(255, 255, 255, 0.18) 52%,
-        rgba(255, 255, 255, 0.30) 100%
-    );
-    border: 1px solid rgba(255, 255, 255, 0.48);
-    box-shadow:
-        0 30px 70px -18px rgba(122, 42, 0, 0.42),
-        0 10px 26px -8px rgba(15, 23, 42, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.65);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    transform-style: preserve-3d;
-}
-
-/* Subtle warm glow underneath the unified showcase bezel */
-.mhv-shell::after {
-    content: "";
-    position: absolute;
-    left: 6%;
-    right: 6%;
-    bottom: -18px;
-    height: 28px;
-    border-radius: 50%;
-    background: radial-gradient(ellipse at center, rgba(122, 42, 0, 0.36) 0%, transparent 72%);
-    pointer-events: none;
-    z-index: -1;
-}
-
-/* Tight 5px precision seam between 70% video & 30% rotating gallery */
-.mhv-grid {
+/* 73% Video / 27% Promotional Banner Split — Full Width, Straight Layout */
+.mhv-split-grid {
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
-    gap: 5px;
+    grid-template-columns: minmax(0, 73fr) minmax(0, 27fr);
+    gap: 0;
     align-items: stretch;
-    border-radius: 20px;
-    overflow: hidden;
+    width: 100%;
 }
 
-.mhv-grid--single {
+.mhv-split-grid--single {
     grid-template-columns: minmax(0, 1fr);
 }
 
 /* --------------------------------------------------------------------------
-   LEFT (70%): Cinematic Unobstructed Continuous Video Stage
+   LEFT (73%): Promotional Video Player with Centered Play Button & Controls
    -------------------------------------------------------------------------- */
 .mhv-video-card {
     position: relative;
     min-width: 0;
     width: 100%;
-    height: 468px;
-    border-radius: 20px 8px 8px 20px;
+    aspect-ratio: 16 / 9;
+    max-height: clamp(340px, 39vw, 600px);
+    min-height: 320px;
+    border-radius: 0;
     overflow: hidden;
     background-color: #141110;
     isolation: isolate;
@@ -114,403 +62,436 @@ body.is-homepage .maarto-hero-bg-layer {
     object-position: center;
     display: block;
     background-color: #141110;
+    cursor: pointer;
 }
 
-/* Very subtle edge vignette so white bezel meets video cleanly */
-.mhv-video-card::after {
-    content: "";
+/* Centered White Circular Play Button with Orange Triangle (Shown When Paused) */
+.mhv-center-play-btn {
     position: absolute;
-    inset: 0;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 -48px 60px -36px rgba(15, 23, 42, 0.28);
-    border-radius: inherit;
-    pointer-events: none;
-    z-index: 2;
-}
-
-/* Compact glass control bar (Pause/Play + Mute/Unmute) */
-.mhv-video-controls {
-    position: absolute;
-    top: 14px;
-    right: 14px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(1);
     z-index: 4;
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    border: 0;
+    background-color: rgba(255, 255, 255, 0.96);
+    color: #FB7F2D;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 4px;
-    border-radius: 999px;
-    background: rgba(20, 17, 16, 0.42);
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.28);
+    transition: opacity 0.22s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.22s ease;
 }
 
-.mhv-video-ctrl-btn {
+.mhv-center-play-btn svg {
+    width: 30px;
+    height: 30px;
+    margin-left: 4px;
+    display: block;
+}
+
+.mhv-center-play-btn:hover {
+    transform: translate(-50%, -50%) scale(1.07);
+    background-color: #FFFFFF;
+}
+
+.mhv-video-card:not(.is-paused) .mhv-center-play-btn {
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, -50%) scale(0.9);
+    pointer-events: none;
+}
+
+/* Sleek Bottom Control Bar (Play/Pause, Time, Progress Bar, Volume, Fullscreen) */
+.mhv-controls-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    padding: 26px 18px 14px;
+    background: linear-gradient(to top, rgba(12, 10, 9, 0.82) 0%, rgba(12, 10, 9, 0.36) 55%, rgba(12, 10, 9, 0) 100%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #FFFFFF;
+}
+
+.mhv-ctrl-btn {
     width: 30px;
     height: 30px;
     border-radius: 50%;
     border: 0;
     background: transparent;
     color: #FFFFFF;
-    font-size: 0.78rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    padding: 0;
     cursor: pointer;
-    transition: background-color 0.18s ease, transform 0.15s ease;
+    flex-shrink: 0;
+    transition: background-color 0.16s ease, transform 0.15s ease;
 }
 
-.mhv-video-ctrl-btn:hover {
-    background-color: var(--maarto-orange, #FB7F2D);
+.mhv-ctrl-btn:hover {
+    background-color: rgba(255, 255, 255, 0.18);
     transform: scale(1.06);
 }
 
-.mhv-video-ctrl-btn:focus-visible {
-    outline: 2px solid #FFFFFF;
-    outline-offset: 2px;
+.mhv-ctrl-btn svg {
+    width: 18px;
+    height: 18px;
+    display: block;
 }
 
-/* Subtle bottom-left live ambient indicator dot (zero marketing text!) */
-.mhv-live-dot-pill {
-    position: absolute;
-    left: 14px;
-    bottom: 14px;
-    z-index: 4;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 5px 11px 5px 8px;
-    border-radius: 999px;
-    background: rgba(20, 17, 16, 0.48);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+.mhv-time-label {
+    font-family: var(--maarto-font-sans, 'Nunito Sans', sans-serif);
+    font-size: 0.78rem;
+    font-weight: 600;
     color: rgba(255, 255, 255, 0.94);
-    font-size: 0.74rem;
-    font-weight: 700;
-    letter-spacing: 0.01em;
-    pointer-events: none;
-}
-
-.mhv-live-pulse {
-    position: relative;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background-color: #2BE03B;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
     flex-shrink: 0;
 }
 
-.mhv-live-pulse::after {
-    content: "";
-    position: absolute;
-    inset: -3px;
+.mhv-progress-wrap {
+    flex: 1 1 auto;
+    min-width: 60px;
+    display: flex;
+    align-items: center;
+}
+
+.mhv-seek-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(
+        to right,
+        #FFFFFF 0%,
+        #FFFFFF var(--mhv-progress, 0%),
+        rgba(255, 255, 255, 0.35) var(--mhv-progress, 0%),
+        rgba(255, 255, 255, 0.35) 100%
+    );
+    outline: none;
+    cursor: pointer;
+}
+
+.mhv-seek-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
-    border: 1.5px solid #2BE03B;
-    opacity: 0;
-    animation: mhvPulseRing 2.2s ease-out infinite;
+    background: #FFFFFF;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    cursor: pointer;
 }
 
-.mhv-video-card.is-paused .mhv-live-pulse {
-    background-color: rgba(255, 255, 255, 0.55);
-}
-
-.mhv-video-card.is-paused .mhv-live-pulse::after {
-    animation: none;
+.mhv-seek-range::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: 0;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    cursor: pointer;
 }
 
 /* --------------------------------------------------------------------------
-   RIGHT (30%): Focus / Defocus Animated Rotating Image Gallery
+   RIGHT (27%): Maarto Services Promotional Banner
    -------------------------------------------------------------------------- */
-.mhv-gallery-card {
+.mhv-promo-card {
     position: relative;
     min-width: 0;
-    width: 100%;
-    height: 468px;
-    border-radius: 8px 20px 20px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background-color: #FFFFFF;
+    border-radius: 0;
     overflow: hidden;
-    background-color: #141110;
+    text-decoration: none;
+    border: 0;
+    border-left: 1px solid rgba(15, 23, 42, 0.06);
+    transition: background-color 0.22s ease;
     isolation: isolate;
 }
 
-.mhv-gallery-stage {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
+.mhv-promo-card:hover {
+    background-color: #FFFCFA;
 }
 
-.mhv-slide {
+/* Subtle soft peach/orange corner shapes matching reference */
+.mhv-promo-card::before {
+    content: "";
     position: absolute;
-    inset: 0;
-    margin: 0;
-    opacity: 0;
-    visibility: hidden;
-    text-decoration: none;
-    display: block;
-}
-
-.mhv-slide.is-active {
-    opacity: 1;
-    visibility: visible;
-    z-index: 2;
-}
-
-.mhv-slide-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 22%;
-    display: block;
-    transform-origin: center center;
-}
-
-.mhv-slide-scrim {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-        180deg,
-        rgba(20, 17, 16, 0.04) 0%,
-        rgba(20, 17, 16, 0.0) 40%,
-        rgba(20, 17, 16, 0.84) 100%
-    );
+    left: -58px;
+    bottom: -24px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: rgba(251, 127, 45, 0.08);
     pointer-events: none;
+    z-index: 0;
 }
 
-.mhv-slide-caption {
+.mhv-promo-card::after {
+    content: "";
     position: absolute;
-    left: 16px;
-    right: 16px;
-    bottom: 34px;
+    right: -46px;
+    bottom: -44px;
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    background: rgba(251, 127, 45, 0.26);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.mhv-promo-head {
+    position: relative;
     z-index: 2;
-    color: #FFFFFF;
+    padding: 1.55rem 1.35rem 0.25rem;
 }
 
-.mhv-slide-tag {
-    display: inline-block;
-    padding: 0.2rem 0.65rem;
-    border-radius: 999px;
-    background-color: var(--maarto-orange, #FB7F2D);
-    color: #FFFFFF;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.01em;
-    margin-bottom: 0.38rem;
-    box-shadow: 0 4px 12px rgba(251, 127, 45, 0.36);
-}
-
-.mhv-slide-tag--green {
-    background-color: var(--maarto-green, #109E1C);
-    box-shadow: 0 4px 12px rgba(16, 158, 28, 0.36);
-}
-
-.mhv-slide-title {
-    display: block;
+.mhv-promo-heading {
+    margin: 0;
     font-family: var(--maarto-font-heading, 'Nunito Sans', sans-serif);
-    font-size: 1.08rem;
+    font-size: clamp(1.85rem, 2.6vw, 2.55rem);
     font-weight: 800;
-    line-height: 1.2;
-    color: #FFFFFF;
-    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.42);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
 }
 
-.mhv-slide-meta {
+.mhv-promo-heading-primary {
     display: block;
-    font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.88);
-    margin-top: 0.16rem;
+    color: #FB7F2D;
+}
+
+.mhv-promo-heading-secondary {
+    display: block;
+    color: #18181B;
+}
+
+.mhv-promo-underline {
+    display: block;
+    width: 44px;
+    height: 4px;
+    border-radius: 999px;
+    background-color: #FB7F2D;
+    margin-top: 0.7rem;
+}
+
+.mhv-promo-subtitle {
+    margin: 0.55rem 0 0;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #4B5563;
     line-height: 1.35;
 }
 
-/* Hover-revealed minimal Prev / Next arrows */
-.mhv-gallery-nav {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 6;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.32);
-    background: rgba(20, 17, 16, 0.44);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    color: #FFFFFF;
-    font-size: 0.74rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    opacity: 0;
-    transition: opacity 0.2s ease, background-color 0.18s ease, transform 0.18s ease;
-}
-
-.mhv-gallery-card:hover .mhv-gallery-nav,
-.mhv-gallery-card:focus-within .mhv-gallery-nav {
-    opacity: 1;
-}
-
-.mhv-gallery-nav:hover {
-    background-color: var(--maarto-orange, #FB7F2D);
-    border-color: var(--maarto-orange, #FB7F2D);
-    transform: translateY(-50%) scale(1.06);
-}
-
-.mhv-gallery-nav--prev { left: 10px; }
-.mhv-gallery-nav--next { right: 10px; }
-
-/* Animated Linear Progress Bars (syncs with exact GSAP rotation duration) */
-.mhv-gallery-dots {
-    position: absolute;
-    left: 16px;
-    right: 16px;
-    bottom: 14px;
-    z-index: 5;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.mhv-gallery-dot {
-    flex: 1 1 0;
-    height: 3.5px;
-    border-radius: 999px;
-    border: 0;
-    padding: 0;
-    background-color: rgba(255, 255, 255, 0.32);
-    cursor: pointer;
-    overflow: hidden;
+.mhv-promo-media {
     position: relative;
+    z-index: 1;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0.25rem 0.25rem 0;
+    min-height: 220px;
 }
 
-.mhv-gallery-dot-fill {
-    position: absolute;
-    inset: 0;
-    background-color: var(--maarto-orange, #FB7F2D);
-    transform-origin: left center;
-    transform: scaleX(0);
-    border-radius: inherit;
-}
-
-.mhv-gallery-dot.is-complete .mhv-gallery-dot-fill {
-    transform: scaleX(1);
-    background-color: rgba(255, 255, 255, 0.85);
-}
-
-/* Soft edge frame inside gallery matching video */
-.mhv-gallery-card::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-    border-radius: inherit;
-    pointer-events: none;
-    z-index: 3;
-}
-
-/* Crisp subtle scroll cue pulse ring */
-@keyframes mhvPulseRing {
-    0% { transform: scale(0.9); opacity: 0.78; }
-    100% { transform: scale(2.1); opacity: 0; }
-}
-
-/* Balanced breathing room below hero */
-body.is-homepage #services.maarto-section {
-    padding-top: 3.6rem !important;
+.mhv-promo-img {
+    width: 100%;
+    max-height: clamp(240px, 28vw, 410px);
+    height: auto;
+    object-fit: contain;
+    object-position: bottom center;
+    display: block;
+    mix-blend-mode: multiply;
 }
 
 /* --------------------------------------------------------------------------
-   Responsive Breakpoints (Desktop 70/30 -> Tablet 60/40 -> Mobile Stack)
+   Statistics Strip Below Hero (#FB7F2D Full-Width Straight Edges)
+   -------------------------------------------------------------------------- */
+.mhv-stats-strip {
+    width: 100%;
+    margin: 0;
+    background-color: #FB7F2D;
+    border-radius: 0;
+    padding: 1.5rem clamp(16px, 3vw, 48px);
+    box-shadow: none;
+}
+
+.mhv-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--mhv-stat-count, 5), minmax(0, 1fr));
+    align-items: center;
+}
+
+.mhv-stat-item {
+    position: relative;
+    text-align: center;
+    padding: 0.35rem 0.75rem;
+    color: #FFFFFF;
+}
+
+.mhv-stat-item:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 18%;
+    bottom: 18%;
+    width: 1px;
+    background-color: rgba(255, 255, 255, 0.48);
+}
+
+.mhv-stat-value {
+    font-family: var(--maarto-font-heading, 'Nunito Sans', sans-serif);
+    font-size: clamp(1.55rem, 2.3vw, 2.15rem);
+    font-weight: 800;
+    line-height: 1.1;
+    color: #FFFFFF;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.mhv-stat-label {
+    margin-top: 0.28rem;
+    font-family: var(--maarto-font-sans, 'Nunito Sans', sans-serif);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.96);
+    line-height: 1.25;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Breakpoints (Tablet & Mobile, Zero Horizontal Scroll)
    -------------------------------------------------------------------------- */
 @media (max-width: 1199.98px) {
-    .mhv-video-card,
-    .mhv-gallery-card {
-        height: 410px;
+    .mhv-split-grid {
+        grid-template-columns: minmax(0, 70fr) minmax(0, 30fr);
+    }
+
+    .mhv-promo-heading {
+        font-size: clamp(1.55rem, 2.4vw, 2.1rem);
+    }
+
+    .mhv-promo-img {
+        max-height: 275px;
     }
 }
 
 @media (max-width: 991.98px) {
-    .mhv-hero-section {
-        padding: 0.6rem 0 2.15rem;
+    .mhv-split-grid {
+        grid-template-columns: minmax(0, 64fr) minmax(0, 36fr);
     }
 
-    .mhv-shell {
-        padding: 5px;
-        border-radius: 22px;
+    .mhv-video-card {
+        min-height: 260px;
     }
 
-    .mhv-grid {
-        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-        gap: 4px;
-        border-radius: 17px;
+    .mhv-promo-head {
+        padding: 1.15rem 1rem 0.2rem;
     }
 
-    .mhv-video-card,
-    .mhv-gallery-card {
-        height: 315px;
+    .mhv-stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        row-gap: 1rem;
     }
 
-    .mhv-video-card { border-radius: 17px 7px 7px 17px; }
-    .mhv-gallery-card { border-radius: 7px 17px 17px 7px; }
-
-    .mhv-gallery-nav {
+    .mhv-stat-item:not(:last-child)::after {
         display: none;
     }
 }
 
 @media (max-width: 767.98px) {
-    .mhv-hero-section {
-        padding: 0.55rem 0 1.8rem;
+    .mhv-outer-wrap {
+        padding-bottom: 0;
     }
 
-    .mhv-shell {
-        padding: 4px;
-        border-radius: 20px;
+    .mhv-hero-card {
+        border-radius: 0;
+        border: 0;
+        box-shadow: none;
+        padding: 0;
     }
 
-    .mhv-grid {
+    .mhv-split-grid {
         grid-template-columns: minmax(0, 1fr);
-        gap: 4px;
-        border-radius: 16px;
+        gap: 0;
     }
 
     .mhv-video-card {
-        height: auto;
-        aspect-ratio: 16 / 9;
-        border-radius: 16px 16px 6px 6px;
+        min-height: 210px;
+        border-radius: 0;
     }
 
-    .mhv-gallery-card {
-        height: auto;
-        aspect-ratio: 16 / 10;
-        border-radius: 6px 6px 16px 16px;
+    .mhv-center-play-btn {
+        width: 62px;
+        height: 62px;
     }
 
-    .mhv-slide-caption {
-        bottom: 30px;
+    .mhv-center-play-btn svg {
+        width: 24px;
+        height: 24px;
     }
 
-    .mhv-live-dot-pill {
-        left: 10px;
-        bottom: 10px;
-        font-size: 0.7rem;
-        padding: 4px 9px 4px 7px;
+    .mhv-promo-card {
+        flex-direction: row;
+        align-items: center;
+        padding: 0.25rem 0.75rem 0 1rem;
+        border-left: 0;
+        border-top: 1px solid rgba(15, 23, 42, 0.06);
     }
 
-    .mhv-video-controls {
-        top: 10px;
-        right: 10px;
+    .mhv-promo-head {
+        padding: 0.85rem 0.5rem 0.85rem 0;
+        flex: 0 0 46%;
+    }
+
+    .mhv-promo-heading {
+        font-size: 1.55rem;
+    }
+
+    .mhv-promo-media {
+        flex: 1 1 54%;
+        min-height: 165px;
+        padding: 0;
+    }
+
+    .mhv-promo-img {
+        max-height: 185px;
+    }
+
+    .mhv-stats-strip {
+        margin: 0;
+        border-radius: 0;
+        padding: 1.25rem 0.75rem;
+    }
+
+    .mhv-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: 0.85rem;
+    }
+
+    .mhv-stat-value {
+        font-size: 1.45rem;
+    }
+
+    .mhv-stat-label {
+        font-size: 0.82rem;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .mhv-live-pulse::after {
-        animation: none !important;
-    }
-
-    .mhv-slide,
-    .mhv-slide-img {
-        transition: opacity 0.3s ease !important;
-        filter: none !important;
-        transform: none !important;
+    .mhv-center-play-btn,
+    .mhv-promo-card,
+    .mhv-ctrl-btn {
+        transition: none !important;
     }
 }

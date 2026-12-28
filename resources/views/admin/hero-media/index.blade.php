@@ -463,12 +463,13 @@
         {{-- TAB 3: MEDIA SETTINGS                                             --}}
         {{-- ================================================================= --}}
         <div class="tab-pane fade" id="tab-settings" role="tabpanel">
-            <div class="card" style="max-width: 740px;">
-                <div class="card-header fw-semibold"><i class="fa-solid fa-sliders me-1"></i>Hero Playback &amp; Animation Settings</div>
+            <div class="card" style="max-width: 920px;">
+                <div class="card-header fw-semibold"><i class="fa-solid fa-sliders me-1"></i>Hero Playback, Promotional Banner &amp; Statistics Settings</div>
                 <div class="card-body">
-                    <form action="{{ route('admin.hero-media.settings.update') }}" method="POST">
+                    <form action="{{ route('admin.hero-media.settings.update') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         @method('PUT')
+                        <input type="hidden" name="hero_stats_present" value="1">
                         <div class="row g-3">
                             <div class="col-12 col-md-6">
                                 <div class="fw-semibold small mb-2">Hero Video Controls</div>
@@ -491,7 +492,7 @@
                             </div>
 
                             <div class="col-12 col-md-6">
-                                <div class="fw-semibold small mb-2">Image Gallery Controls</div>
+                                <div class="fw-semibold small mb-2">Gallery / Secondary Image Settings</div>
                                 <div class="form-check form-switch mb-3">
                                     <input class="form-check-input" type="checkbox" name="hero_gallery_enabled" value="1" id="s_gal_en" @checked($settings['hero_gallery_enabled'])>
                                     <label class="form-check-label small" for="s_gal_en">Enable Image Gallery</label>
@@ -516,6 +517,112 @@
                                         @endforeach
                                     </select>
                                 </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        {{-- Right Promotional Banner --}}
+                        <div class="row g-3 align-items-start">
+                            <div class="col-12 col-md-8">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <div class="fw-semibold small"><i class="fa-solid fa-bullhorn me-1 text-warning"></i>Right Promotional Banner (Hero Split Panel)</div>
+                                    <div class="form-check form-switch mb-0">
+                                        <input class="form-check-input" type="checkbox" name="hero_promo_enabled" value="1" id="s_promo_en" @checked($settings['hero_promo_enabled'])>
+                                        <label class="form-check-label small" for="s_promo_en">Enabled</label>
+                                    </div>
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <label class="form-label small fw-medium">Heading Line 1 (Orange)</label>
+                                        <input type="text" name="hero_promo_heading_primary" value="{{ $settings['hero_promo_heading_primary'] }}" maxlength="60" class="form-control form-control-sm" placeholder="Maarto">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small fw-medium">Heading Line 2 (Dark)</label>
+                                        <input type="text" name="hero_promo_heading_secondary" value="{{ $settings['hero_promo_heading_secondary'] }}" maxlength="60" class="form-control form-control-sm" placeholder="Services">
+                                    </div>
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label small fw-medium">Optional Subtitle</label>
+                                        <input type="text" name="hero_promo_subtitle" value="{{ $settings['hero_promo_subtitle'] }}" maxlength="160" class="form-control form-control-sm" placeholder="Leave blank for clean minimal look">
+                                    </div>
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label small fw-medium">Banner Link URL</label>
+                                        <input type="text" name="hero_promo_link_url" value="{{ $settings['hero_promo_link_url'] }}" maxlength="320" class="form-control form-control-sm" placeholder="/browse?type=services">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-medium">Upload Promotional Image (JPG/PNG/WebP, max 5MB)</label>
+                                        <input type="file" name="hero_promo_image" accept="image/jpeg,image/png,image/webp" class="form-control form-control-sm">
+                                        <div class="form-text small">Leave empty to keep the current image (defaults to bundled Maarto technician uniform image).</div>
+                                        @if(! empty($settings['hero_promo_image']))
+                                            <div class="form-check mt-1">
+                                                <input class="form-check-input" type="checkbox" name="hero_promo_remove_image" value="1" id="s_promo_rm">
+                                                <label class="form-check-label small text-danger" for="s_promo_rm">Reset to default bundled technician image</label>
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <div class="border rounded-3 p-2 bg-light text-center">
+                                    <div class="small text-muted mb-1 fw-medium">Current Banner Preview</div>
+                                    <img src="{{ $promoPreviewUrl }}" alt="Promo Banner Preview" class="img-fluid rounded-2 bg-white" style="max-height: 170px; object-fit: contain;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        {{-- Statistics Strip --}}
+                        <div>
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <div>
+                                    <div class="fw-semibold small"><i class="fa-solid fa-chart-simple me-1 text-success"></i>Homepage Statistics Strip</div>
+                                    <div class="text-muted" style="font-size: 0.78rem;">Uses live database counts by default. Choose "Custom Value" only when you want to enter a verified business metric.</div>
+                                </div>
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" name="hero_stats_enabled" value="1" id="s_stats_en" @checked($settings['hero_stats_enabled'])>
+                                    <label class="form-check-label small" for="s_stats_en">Show Strip</label>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle mb-0">
+                                    <thead>
+                                        <tr class="small text-muted">
+                                            <th style="width: 56px;">Show</th>
+                                            <th style="width: 72px;">Order</th>
+                                            <th>Label</th>
+                                            <th>Data Source</th>
+                                            <th style="width: 140px;">Custom Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for($i = 1; $i <= 5; $i++)
+                                            <tr>
+                                                <td>
+                                                    <div class="form-check form-switch mb-0">
+                                                        <input class="form-check-input" type="checkbox" name="hero_stat_{{ $i }}_enabled" value="1" @checked($settings["hero_stat_{$i}_enabled"]) aria-label="Show stat {{ $i }}">
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <input type="number" name="hero_stat_{{ $i }}_sort_order" value="{{ $settings["hero_stat_{$i}_sort_order"] ?? $i }}" min="1" max="99" class="form-control form-control-sm" aria-label="Display order for stat {{ $i }}">
+                                                </td>
+                                                <td>
+                                                    <input type="text" name="hero_stat_{{ $i }}_label" value="{{ $settings["hero_stat_{$i}_label"] }}" maxlength="40" class="form-control form-control-sm" placeholder="Metric label">
+                                                </td>
+                                                <td>
+                                                    <select name="hero_stat_{{ $i }}_source" class="form-select form-select-sm">
+                                                        @foreach($statSources as $srcKey => $srcLabel)
+                                                            <option value="{{ $srcKey }}" @selected($settings["hero_stat_{$i}_source"] === $srcKey)>{{ $srcLabel }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <input type="text" name="hero_stat_{{ $i }}_custom_value" value="{{ $settings["hero_stat_{$i}_custom_value"] }}" maxlength="24" class="form-control form-control-sm" placeholder="If Custom">
+                                                </td>
+                                            </tr>
+                                        @endfor
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
 

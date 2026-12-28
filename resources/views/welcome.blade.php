@@ -11,157 +11,172 @@
         $videoMuted = (bool) ($hmSettings['hero_video_muted'] ?? true);
         $videoLoop = (bool) ($hmSettings['hero_video_loop'] ?? true);
 
-        $galleryItems = ($heroGalleryImages ?? collect())->filter(fn ($i) => ! empty($i->media_url))->values();
         $showVideo = (bool) ($hmSettings['hero_video_enabled'] ?? true) && ! empty($activeVideoUrl);
-        $showGallery = (bool) ($hmSettings['hero_gallery_enabled'] ?? true) && $galleryItems->isNotEmpty();
-
-        $gridModifier = match (true) {
-            $showVideo && $showGallery => '',
-            $showVideo && ! $showGallery => 'mhv-grid--single',
-            ! $showVideo && $showGallery => 'mhv-grid--single',
-            default => 'mhv-grid--single',
-        };
+        $showPromo = (bool) ($hmSettings['hero_promo_enabled'] ?? true);
+        $promoHeadingPrimary = trim((string) ($hmSettings['hero_promo_heading_primary'] ?? 'Maarto'));
+        $promoHeadingSecondary = trim((string) ($hmSettings['hero_promo_heading_secondary'] ?? 'Services'));
+        $promoSubtitle = trim((string) ($hmSettings['hero_promo_subtitle'] ?? ''));
+        $promoLinkUrl = trim((string) ($hmSettings['hero_promo_link_url'] ?? '')) ?: route('browse', ['type' => 'services']);
+        $promoImgUrl = $heroPromoImageUrl ?? \App\Services\HeroMediaSettings::resolvePromoImageUrl();
+        $statsStrip = $heroStatsStrip ?? [];
+        $splitModifier = ($showVideo && $showPromo) ? '' : 'mhv-split-grid--single';
     @endphp
     <div class="maarto-scroll-progress" aria-hidden="true">
         <span class="maarto-scroll-progress-bar gsap-scroll-progress"></span>
     </div>
-    <div class="maarto-hero-wrap maarto-hero-wrap--green maarto-hero-wrap--rich">
-        @include('public.partials.header')
 
-        {{-- 1. Database-Driven 70/30 Video + Animated Image Gallery Hero --}}
-        <section class="mhv-hero-section gsap-hero" aria-label="Maarto Featured Showcase">
-            <div class="maarto-hero-bg-layer" aria-hidden="true">
-                <span class="maarto-hero-grid-dots"></span>
-                <span class="maarto-hero-blob maarto-hero-blob--a gsap-hero-blob"></span>
-                <span class="maarto-hero-blob maarto-hero-blob--b gsap-hero-blob"></span>
+    @include('public.partials.header')
 
-                <div class="maarto-hero-wave">
-                    <svg viewBox="0 0 1440 84" fill="none" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M0 36C240 88 490 86 760 44C1030 2 1260 10 1440 42V84H0V36Z" fill="#FFFFFF"/>
-                    </svg>
-                </div>
-            </div>
+    <div class="mhv-outer-wrap">
+        <div class="container-fluid mh-frame-outer">
+            {{-- Split Hero Card (73% Video | 27% Maarto Services Promo) --}}
+            <section class="mhv-hero-card" aria-label="Maarto Featured Showcase">
+                <h1 class="visually-hidden">{{ $heroBanner?->title ?? config('app.name', 'Maarto') . ' — Home Services, Products & Events' }}</h1>
 
-            <div class="container maarto-container position-relative" style="z-index: 4;">
-                <div class="mhv-stage-aura">
-                    <div class="mhv-shell" id="mhvShell">
-                        <div class="mhv-grid {{ $gridModifier }}">
-                            @if($showVideo)
-                                {{-- LEFT (70%): Database-Driven Hero Video --}}
-                                <div class="mhv-video-card">
-                                    <video id="mhvHeroVideo"
-                                           class="mhv-video-el"
-                                           data-autoplay="{{ $videoAutoplay ? '1' : '0' }}"
-                                           data-muted="{{ $videoMuted ? '1' : '0' }}"
-                                           @if($videoAutoplay) autoplay @endif
-                                           @if($videoLoop) loop @endif
-                                           @if($videoMuted) muted @endif
-                                           playsinline
-                                           preload="metadata"
-                                           @if($activePosterUrl) poster="{{ $activePosterUrl }}" @endif
-                                           aria-label="{{ $heroVideo->title ?? 'Maarto hero video' }}">
-                                        <source src="{{ $activeVideoUrl }}" type="{{ $heroVideo->mime_type ?: 'video/mp4' }}">
-                                        @if($activePosterUrl)
-                                            <img src="{{ $activePosterUrl }}" alt="{{ $heroVideo->title ?? 'Maarto showcase' }}" class="mhv-video-el">
-                                        @endif
-                                    </video>
+                <div class="mhv-split-grid {{ $splitModifier }}">
+                    @if($showVideo)
+                        {{-- LEFT (~73%): Promotional Video with Centered Play & Full Controls --}}
+                        <div class="mhv-video-card is-paused">
+                            <video id="mhvHeroVideo"
+                                   class="mhv-video-el"
+                                   data-autoplay="{{ $videoAutoplay ? '1' : '0' }}"
+                                   data-muted="{{ $videoMuted ? '1' : '0' }}"
+                                   @if($videoAutoplay) autoplay @endif
+                                   @if($videoLoop) loop @endif
+                                   @if($videoMuted) muted @endif
+                                   playsinline
+                                   preload="metadata"
+                                   @if($activePosterUrl) poster="{{ $activePosterUrl }}" @endif
+                                   aria-label="{{ $heroVideo->title ?? 'Maarto hero video' }}">
+                                <source src="{{ $activeVideoUrl }}" type="{{ $heroVideo->mime_type ?: 'video/mp4' }}">
+                                @if($activePosterUrl)
+                                    <img src="{{ $activePosterUrl }}" alt="{{ $heroVideo->title ?? 'Maarto showcase' }}" class="mhv-video-el">
+                                @endif
+                            </video>
 
-                                    <span class="mhv-live-dot-pill" aria-hidden="true">
-                                        <span class="mhv-live-pulse"></span>
-                                        <span>Maarto Showcase</span>
-                                    </span>
+                            {{-- Centered Play Button (visible when paused) --}}
+                            <button type="button"
+                                    class="mhv-center-play-btn"
+                                    id="mhvCenterPlay"
+                                    aria-label="Play promotional video"
+                                    title="Play video">
+                                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M6 4l15 8-15 8V4z"/>
+                                </svg>
+                            </button>
 
-                                    <div class="mhv-video-controls">
-                                        <button type="button"
-                                                class="mhv-video-ctrl-btn"
-                                                id="mhvPlayToggle"
-                                                aria-label="Pause video"
-                                                title="Pause">
-                                            <i class="fa-solid fa-pause" aria-hidden="true"></i>
-                                        </button>
-                                        <button type="button"
-                                                class="mhv-video-ctrl-btn"
-                                                id="mhvMuteToggle"
-                                                aria-label="{{ $videoMuted ? 'Unmute video' : 'Mute video' }}"
-                                                title="{{ $videoMuted ? 'Unmute' : 'Mute' }}">
-                                            <i class="fa-solid {{ $videoMuted ? 'fa-volume-xmark' : 'fa-volume-high' }}" aria-hidden="true"></i>
-                                        </button>
-                                    </div>
+                            {{-- Bottom Video Control Bar --}}
+                            <div class="mhv-controls-bar" role="group" aria-label="Video controls">
+                                <button type="button"
+                                        class="mhv-ctrl-btn"
+                                        id="mhvPlayToggle"
+                                        aria-label="Play video"
+                                        title="Play">
+                                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                        <path d="M6 4l15 8-15 8V4z"/>
+                                    </svg>
+                                </button>
+
+                                <span class="mhv-time-label" id="mhvTimeLabel">0:00 / 0:00</span>
+
+                                <div class="mhv-progress-wrap">
+                                    <input type="range"
+                                           id="mhvSeekBar"
+                                           class="mhv-seek-range"
+                                           min="0"
+                                           max="100"
+                                           step="0.1"
+                                           value="0"
+                                           aria-label="Seek video">
                                 </div>
-                            @elseif(! $showGallery)
-                                {{-- Graceful Fallback when both video & gallery are disabled or empty --}}
-                                <div class="mhv-video-card d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #109E1C 0%, #0C7F16 100%);">
-                                    @if($heroBanner?->image_url)
-                                        <img src="{{ $heroBanner->image_url }}" alt="{{ $heroBanner->title ?? 'Maarto Home Services' }}" class="mhv-video-el">
-                                    @else
-                                        <div class="text-center text-white p-4">
-                                            <i class="fa-solid fa-house-circle-check fs-1 mb-2 opacity-75"></i>
-                                            <div class="h4 fw-bold mb-1">Welcome to Maarto</div>
-                                            <div class="small opacity-90">Trusted home services, genuine products, and live events.</div>
-                                        </div>
-                                    @endif
-                                </div>
-                            @endif
 
-                            @if($showGallery)
-                                {{-- RIGHT (30%): Database-Driven Rotating Gallery --}}
-                                <div class="mhv-gallery-card"
-                                     id="mhvGallery"
-                                     data-interval-ms="{{ (int) ($hmSettings['hero_gallery_interval_ms'] ?? 4600) }}"
-                                     data-transition-ms="{{ (int) ($hmSettings['hero_gallery_transition_ms'] ?? 1050) }}"
-                                     data-style="{{ $hmSettings['hero_gallery_transition_style'] ?? 'focus_blur' }}"
-                                     aria-label="Featured Maarto solutions">
-                                    <div class="mhv-gallery-stage">
-                                        @foreach($galleryItems as $idx => $slide)
-                                            <a href="{{ $slide->link_url ?: route('browse') }}"
-                                               class="mhv-slide {{ $idx === 0 ? 'is-active' : '' }}"
-                                               data-slide-index="{{ $idx }}">
-                                                <img src="{{ $slide->media_url }}"
-                                                     alt="{{ $slide->title }}"
-                                                     class="mhv-slide-img"
-                                                     loading="{{ $idx === 0 ? 'eager' : 'lazy' }}"
-                                                     decoding="async">
-                                                <span class="mhv-slide-scrim" aria-hidden="true"></span>
-                                                <span class="mhv-slide-caption">
-                                                    @if($slide->tag)
-                                                        <span class="mhv-slide-tag {{ $slide->tag_color === 'green' ? 'mhv-slide-tag--green' : '' }}">{{ $slide->tag }}</span>
-                                                    @endif
-                                                    <span class="mhv-slide-title">{{ $slide->title }}</span>
-                                                    @if($slide->subtitle)
-                                                        <span class="mhv-slide-meta">{{ $slide->subtitle }}</span>
-                                                    @endif
-                                                </span>
-                                            </a>
-                                        @endforeach
-                                    </div>
+                                <button type="button"
+                                        class="mhv-ctrl-btn"
+                                        id="mhvMuteToggle"
+                                        aria-label="{{ $videoMuted ? 'Unmute video' : 'Mute video' }}"
+                                        title="{{ $videoMuted ? 'Unmute' : 'Mute' }}">
+                                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                        <path d="M11 5L6 9H2v6h4l5 4V5zm9.59 4.59L19.17 8.17 16.59 10.76 14 8.17l-1.41 1.41L15.17 12l-2.58 2.59L14 16l2.59-2.59L19.17 16l1.42-1.41L18 12l2.59-2.41z"/>
+                                    </svg>
+                                </button>
 
-                                    @if($galleryItems->count() > 1)
-                                        <button type="button" class="mhv-gallery-nav mhv-gallery-nav--prev" data-mhv-prev aria-label="Previous slide">
-                                            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
-                                        </button>
-                                        <button type="button" class="mhv-gallery-nav mhv-gallery-nav--next" data-mhv-next aria-label="Next slide">
-                                            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-                                        </button>
-                                        <div class="mhv-gallery-dots" role="tablist" aria-label="Gallery slides">
-                                            @foreach($galleryItems as $idx => $slide)
-                                                <button type="button"
-                                                        class="mhv-gallery-dot {{ $idx === 0 ? 'is-active' : '' }}"
-                                                        aria-label="Show slide {{ $idx + 1 }}: {{ $slide->title }}"
-                                                        aria-current="{{ $idx === 0 ? 'true' : 'false' }}">
-                                                    <span class="mhv-gallery-dot-fill"></span>
-                                                </button>
-                                            @endforeach
-                                        </div>
-                                    @endif
+                                <button type="button"
+                                        class="mhv-ctrl-btn"
+                                        id="mhvFullscreenToggle"
+                                        aria-label="Fullscreen"
+                                        title="Fullscreen">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    @elseif(! $showPromo)
+                        {{-- Graceful fallback when both video & promo banner are disabled --}}
+                        <div class="mhv-video-card d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #FB7F2D 0%, #E56A1B 100%);">
+                            @if($heroBanner?->image_url)
+                                <img src="{{ $heroBanner->image_url }}" alt="{{ $heroBanner->title ?? 'Maarto Home Services' }}" class="mhv-video-el">
+                            @else
+                                <div class="text-center text-white p-4">
+                                    <div class="h4 fw-bold mb-1">Welcome to Maarto</div>
+                                    <div class="small opacity-90">Trusted home services, genuine products, and live events.</div>
                                 </div>
                             @endif
                         </div>
-                    </div>
-                </div>
+                    @endif
 
-                <h1 class="visually-hidden">{{ $heroBanner?->title ?? config('app.name', 'Maarto') . ' — Home Services, Products & Events' }}</h1>
-            </div>
-        </section>
+                    @if($showPromo)
+                        {{-- RIGHT (~27%): Dynamic Admin-Managed Maarto Services Promotional Banner --}}
+                        <a href="{{ $promoLinkUrl }}" class="mhv-promo-card" aria-label="{{ trim($promoHeadingPrimary . ' ' . $promoHeadingSecondary) }}">
+                            <div class="mhv-promo-head">
+                                <h2 class="mhv-promo-heading">
+                                    @if($promoHeadingPrimary !== '')
+                                        <span class="mhv-promo-heading-primary">{{ $promoHeadingPrimary }}</span>
+                                    @endif
+                                    @if($promoHeadingSecondary !== '')
+                                        <span class="mhv-promo-heading-secondary">{{ $promoHeadingSecondary }}</span>
+                                    @endif
+                                </h2>
+                                <span class="mhv-promo-underline" aria-hidden="true"></span>
+                                @if($promoSubtitle !== '')
+                                    <p class="mhv-promo-subtitle">{{ $promoSubtitle }}</p>
+                                @endif
+                            </div>
+
+                            <div class="mhv-promo-media">
+                                <img src="{{ $promoImgUrl }}"
+                                     alt="{{ trim($promoHeadingPrimary . ' ' . $promoHeadingSecondary) }}"
+                                     class="mhv-promo-img"
+                                     loading="eager"
+                                     decoding="async">
+                            </div>
+                        </a>
+                    @endif
+                </div>
+            </section>
+
+            {{-- Full-Width Orange Statistics Strip (Database-Backed / Admin Configurable, Animated Count-Up) --}}
+            @if(! empty($statsStrip))
+                <section class="mhv-stats-strip" id="mhvStatsStrip" aria-label="Maarto Platform Statistics">
+                    <div class="mhv-stats-grid" style="--mhv-stat-count: {{ count($statsStrip) }};">
+                        @foreach($statsStrip as $metric)
+                            <div class="mhv-stat-item">
+                                <div class="mhv-stat-value"
+                                     @if($metric['target'] !== null)
+                                         data-stat-counter
+                                         data-target="{{ $metric['target'] }}"
+                                         data-prefix="{{ $metric['prefix'] ?? '' }}"
+                                         data-suffix="{{ $metric['suffix'] ?? '' }}"
+                                         data-display="{{ $metric['value'] }}"
+                                     @endif
+                                >{{ $metric['target'] !== null ? (($metric['prefix'] ?? '') . '0' . ($metric['suffix'] ?? '')) : $metric['value'] }}</div>
+                                <div class="mhv-stat-label">{{ $metric['label'] }}</div>
+                            </div>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+        </div>
     </div>
 @endsection
 

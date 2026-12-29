@@ -227,8 +227,10 @@ class ReferralProgrammeTest extends TestCase
         $this->actingAs($a, 'web');
         $res = $this->get('/account/referrals');
         $res->assertStatus(200);
-        $res->assertSee('Privacy B');
-        // Private email & phone of downline member must NOT be leaked on customer referral dashboard
+        // Consolidated customer referral view must hide downline/tree/level breakdown and member PII
+        $res->assertDontSee('Level 1');
+        $res->assertDontSee('Total Downline');
+        $res->assertDontSee('My Referral Network Tree');
         $res->assertDontSee('privacyb@example.com');
         $res->assertDontSee('9800000062');
 

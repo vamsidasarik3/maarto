@@ -158,6 +158,11 @@ class CheckoutController extends Controller
             // Lock wallet transactions for this customer before balance verification
             WalletTransaction::where('user_id', $customer->id)->lockForUpdate()->get();
 
+            // Lock coupon row (when applied) to prevent concurrent usage_limit / per_user_limit races
+            if (! empty($cart->coupon_code)) {
+                Coupon::where('code', $cart->coupon_code)->lockForUpdate()->first();
+            }
+
             $pricing = $this->pricingService->calculate(
                 $cart,
                 $address->postal_code,
@@ -264,13 +269,17 @@ class CheckoutController extends Controller
                 ]);
             }
 
-            if ($pricing['applied_coupon']) {
-                CouponUsage::create([
-                    'coupon_id' => $pricing['applied_coupon']->id,
-                    'user_id' => $customer->id,
-                    'order_id' => $order->id,
-                    'discount_amount' => $pricing['coupon_discount'],
-                ]);
+            // Consume coupon usage immediately for COD/Wallet orders.
+            // For Razorpay orders, CouponUsage is recorded strictly upon payment capture so failed payments never burn coupon limits.
+            if ($pricing['applied_coupon'] && $paymentMethod !== 'razorpay') {
+                CouponUsage::firstOrCreate(
+                    ['order_id' => $order->id],
+                    [
+                        'coupon_id' => $pricing['applied_coupon']->id,
+                        'user_id' => $customer->id,
+                        'discount_amount' => $pricing['coupon_discount'],
+                    ]
+                );
             }
 
             if ($lockedReferral) {

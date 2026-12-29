@@ -70,7 +70,7 @@ class HeroMediaController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        $this->activityLog->log('hero_media', "Uploaded hero video '{$item->title}'", $item, ['size' => $item->formatted_size], 'created');
+        $this->activityLog->log('hero_media', "Uploaded hero video '{$item->title}'", $item, ['size' => $item->formatted_size], null, 'created');
 
         return redirect()->route('admin.hero-media.index')->with('success', "Hero video '{$item->title}' uploaded successfully.");
     }
@@ -117,7 +117,7 @@ class HeroMediaController extends Controller
             HeroMediaItem::deleteUploadIfOwned($oldPosterPath);
         }
 
-        $this->activityLog->log('hero_media', "Updated hero video '{$heroMedia->title}'", $heroMedia, [], 'updated');
+        $this->activityLog->log('hero_media', "Updated hero video '{$heroMedia->title}'", $heroMedia, [], null, 'updated');
 
         return redirect()->route('admin.hero-media.index')->with('success', "Hero video '{$heroMedia->title}' updated.");
     }
@@ -182,7 +182,7 @@ class HeroMediaController extends Controller
             }
         });
 
-        $this->activityLog->log('hero_media', "Uploaded {$uploaded} hero gallery image(s)", null, ['count' => $uploaded], 'created');
+        $this->activityLog->log('hero_media', "Uploaded {$uploaded} hero gallery image(s)", null, ['count' => $uploaded], null, 'created');
 
         $message = "{$uploaded} hero image(s) uploaded successfully.";
         if ($keptInactive > 0) {
@@ -239,7 +239,7 @@ class HeroMediaController extends Controller
             HeroMediaItem::deleteUploadIfOwned($oldPath);
         }
 
-        $this->activityLog->log('hero_media', "Updated hero image '{$heroMedia->title}'", $heroMedia, [], 'updated');
+        $this->activityLog->log('hero_media', "Updated hero image '{$heroMedia->title}'", $heroMedia, [], null, 'updated');
 
         return redirect()->route('admin.hero-media.index')->with('success', "Hero image '{$heroMedia->title}' updated.");
     }
@@ -264,6 +264,7 @@ class HeroMediaController extends Controller
             ($newState ? 'Enabled' : 'Disabled') . " hero {$heroMedia->media_type} '{$heroMedia->title}'",
             $heroMedia,
             [],
+            null,
             $newState ? 'enabled' : 'disabled'
         );
 
@@ -278,7 +279,7 @@ class HeroMediaController extends Controller
         $heroMedia->deleteStoredFiles();
         $heroMedia->delete();
 
-        $this->activityLog->log('hero_media', "Deleted hero {$type} '{$title}'", null, ['type' => $type], 'deleted');
+        $this->activityLog->log('hero_media', "Deleted hero {$type} '{$title}'", null, ['type' => $type], null, 'deleted');
 
         return back()->with('success', "Hero {$type} '{$title}' deleted.");
     }
@@ -351,7 +352,7 @@ class HeroMediaController extends Controller
 
         HeroMediaSettings::update($payload);
 
-        $this->activityLog->log('hero_media', 'Updated homepage hero media settings', null, ['keys' => array_keys($payload)], 'settings_updated');
+        $this->activityLog->log('hero_media', 'Updated homepage hero media settings', null, ['keys' => array_keys($payload)], null, 'settings_updated');
 
         return back()->with('success', 'Hero media settings saved. Homepage updated immediately.');
     }

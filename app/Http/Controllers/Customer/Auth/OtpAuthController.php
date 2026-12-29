@@ -42,7 +42,8 @@ class OtpAuthController extends Controller
             ? $this->otpService->getRemainingCooldownSeconds($pendingPhone, 'auth')
             : 0;
         $isDemoOtp = $this->otpService->isDemoOtpActive();
-        $demoCode = $isDemoOtp ? (string) config('services.sms.demo_otp_code') : null;
+        $isStaticOtp = $this->otpService->isStaticOtpActive();
+        $demoCode = $this->otpService->staticOtpCode();
 
         return view('customer.auth.otp', [
             'countryCodes' => OtpService::COUNTRY_CODES,
@@ -53,6 +54,7 @@ class OtpAuthController extends Controller
             'cooldownRemaining' => $cooldownRemaining,
             'referralCode' => $capturedRef,
             'isDemoOtp' => $isDemoOtp,
+            'isStaticOtp' => $isStaticOtp,
             'demoOtpCode' => $demoCode,
             'otpDigits' => $isDemoOtp && $demoCode ? strlen($demoCode) : $this->otpService->otpLength(),
         ]);
@@ -98,9 +100,11 @@ class OtpAuthController extends Controller
             'otp_pending_name' => trim((string) ($validated['name'] ?? '')),
         ]);
 
-        $successMsg = $this->otpService->isDemoOtpActive()
-            ? 'Verification code sent. Demo OTP mode is active.'
-            : 'OTP sent successfully. Please check your mobile.';
+        $successMsg = $this->otpService->isStaticOtpActive()
+            ? 'Testing mode is active. Enter the static verification code shown below to continue.'
+            : ($this->otpService->isDemoOtpActive()
+                ? 'Verification code sent. Demo OTP mode is active.'
+                : 'OTP sent successfully. Please check your mobile.');
 
         return redirect()->route('login.otp')->with('success', $successMsg);
     }

@@ -146,14 +146,50 @@ class OtpService
         return $prefix . str_repeat('•', min($hiddenCount, 6)) . $last4;
     }
 
-    public function isDemoOtpActive(): bool
+    public function isStaticOtpActive(): bool
     {
+        $mode = strtolower(trim((string) config('services.sms.otp_delivery_mode', 'sms')));
+        $code = trim((string) config('services.sms.static_otp', ''));
+
+        // Strictly forbid static OTP in production regardless of env configuration
+        if (app()->environment('production')) {
+            return false;
+        }
+
+        return $mode === 'static' && $code !== '' && ctype_digit($code);
+    }
+
+    public function staticOtpCode(): ?string
+    {
+        if ($this->isStaticOtpActive()) {
+            return trim((string) config('services.sms.static_otp'));
+        }
+
+        if ($this->isLegacyDemoOtpActive()) {
+            return trim((string) config('services.sms.demo_otp_code'));
+        }
+
+        return null;
+    }
+
+    private function isLegacyDemoOtpActive(): bool
+    {
+        $mode = strtolower(trim((string) config('services.sms.otp_delivery_mode', 'sms')));
+        if ($mode === 'sms' && config('services.sms.otp_delivery_mode') !== null) {
+            return false;
+        }
+
         $activeSms = strtolower((string) config('integrations.sms.provider', config('services.sms.driver', 'log')));
 
         return config('services.sms.demo_otp_enabled') === true
             && $activeSms === 'log'
             && ! app()->environment('production')
             && filled(config('services.sms.demo_otp_code'));
+    }
+
+    public function isDemoOtpActive(): bool
+    {
+        return $this->isStaticOtpActive() || $this->isLegacyDemoOtpActive();
     }
 
     public function expirySeconds(): int
@@ -240,7 +276,7 @@ class OtpService
         $expiryMinutes = (int) max(1, ceil($expirySeconds / 60));
 
         $plainCode = $this->isDemoOtpActive()
-            ? (string) config('services.sms.demo_otp_code')
+            ? (string) $this->staticOtpCode()
             : (string) random_int($min, $max);
 
         $otp = OtpCode::create([
@@ -256,6 +292,17 @@ class OtpService
         RateLimiter::hit($phoneKey, self::SEND_DECAY_SECONDS);
         if ($ipAddress) {
             RateLimiter::hit('otp-send:ip:' . sha1($ipAddress), self::SEND_DECAY_SECONDS);
+        }
+
+        // Temporary static testing mode: never call SMSLOGIN, FAST2SMS, or any external SMS API.
+        if ($this->isStaticOtpActive()) {
+            \Illuminate\Support\Facades\Log::info('OTP generated in static testing mode (SMS API skipped)', [
+                'purpose' => $purpose,
+                'phone_masked' => $this->maskPhone($phone),
+                'mode' => 'static',
+            ]);
+
+            return $otp;
         }
 
         $deliverySuccess = false;

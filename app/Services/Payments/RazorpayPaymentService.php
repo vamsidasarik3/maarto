@@ -798,6 +798,21 @@ class RazorpayPaymentService
             'status' => $order->status === 'pending' ? 'confirmed' : $order->status,
         ]);
 
+        // Record coupon usage strictly once payment is captured (prevents failed payments from burning usage limits)
+        if (! empty($order->coupon_code) && (float) $order->discount_amount > 0 && $order->user_id) {
+            $coupon = \App\Models\Coupon::where('code', $order->coupon_code)->lockForUpdate()->first();
+            if ($coupon) {
+                \App\Models\CouponUsage::firstOrCreate(
+                    ['order_id' => $order->id],
+                    [
+                        'coupon_id' => $coupon->id,
+                        'user_id' => $order->user_id,
+                        'discount_amount' => $order->discount_amount,
+                    ]
+                );
+            }
+        }
+
         if ($order->user_id && $order->user) {
             app(\App\Services\Notifications\NotificationDispatcher::class)->dispatch(
                 $order->user,

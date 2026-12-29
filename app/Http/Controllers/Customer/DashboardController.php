@@ -23,9 +23,13 @@ class DashboardController extends Controller
             ->whereIn('status', ['pending', 'contacted', 'discussion_in_progress', 'quotation_shared', 'awaiting_confirmation'])
             ->count();
         $walletBalance = $customer->walletBalance();
-        $referralEarnings = (float) $customer->referrals()
+        $creditedReferralEarnings = (float) \App\Models\ReferralCommission::where('beneficiary_user_id', $customer->id)
+            ->where('status', 'credited')
+            ->sum('commission_amount');
+        $legacyReferralEarnings = (float) $customer->referrals()
             ->where('status', 'completed')
             ->sum('reward_amount');
+        $referralEarnings = $creditedReferralEarnings > 0 ? $creditedReferralEarnings : $legacyReferralEarnings;
         $unreadNotificationsCount = $customer->unreadNotifications()->count();
         $addressesCount = $customer->addresses()->count();
 

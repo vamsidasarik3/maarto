@@ -75,12 +75,30 @@ class CouponController extends Controller
         return redirect()->route('admin.coupons.index')->with('success', 'Coupon deleted.');
     }
 
+    public function usages(Coupon $coupon): View
+    {
+        $usages = $coupon->usages()
+            ->with(['user:id,name,phone,email', 'order:id,order_number,status,payment_status,total_amount'])
+            ->latest()
+            ->paginate(20);
+
+        $totalDiscountGiven = (float) $coupon->usages()->sum('discount_amount');
+
+        return view('admin.coupons.usages', compact('coupon', 'usages', 'totalDiscountGiven'));
+    }
+
     private function validateCoupon(Request $request, ?int $ignoreId = null): array
     {
+        $type = (string) $request->input('type', 'percent');
+        $valueRules = ['required', 'numeric', 'min:0.01'];
+        if ($type === 'percent') {
+            $valueRules[] = 'max:100';
+        }
+
         return $request->validate([
             'code' => ['required', 'string', 'max:50', Rule::unique('coupons', 'code')->ignore($ignoreId)],
             'type' => ['required', 'in:percent,fixed'],
-            'value' => ['required', 'numeric', 'min:0.01'],
+            'value' => $valueRules,
             'min_order_amount' => ['nullable', 'numeric', 'min:0'],
             'max_discount_amount' => ['nullable', 'numeric', 'min:0'],
             'starts_at' => ['nullable', 'date'],
@@ -91,6 +109,8 @@ class CouponController extends Controller
             'applicable_category_ids.*' => ['integer', 'exists:categories,id'],
             'applicable_product_ids' => ['nullable', 'array'],
             'applicable_product_ids.*' => ['integer', 'exists:products,id'],
+        ], [
+            'value.max' => 'Percentage discount cannot exceed 100%.',
         ]);
     }
 }

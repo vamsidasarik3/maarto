@@ -47,11 +47,13 @@ class BannerController extends Controller
             ? $request->file('image')->store('banners', 'public')
             : null;
 
+        $safeCtaUrl = $this->sanitizeCtaUrl($validated['cta_url'] ?? null);
+
         $banner = Banner::create([
             'title' => $validated['title'],
             'subtitle' => $validated['subtitle'] ?? null,
             'cta_text' => $validated['cta_text'] ?? null,
-            'cta_url' => $validated['cta_url'] ?? null,
+            'cta_url' => $safeCtaUrl,
             'placement' => $validated['placement'],
             'sort_order' => (int) ($validated['sort_order'] ?? 0),
             'image' => $imagePath,
@@ -96,7 +98,7 @@ class BannerController extends Controller
             'title' => $validated['title'],
             'subtitle' => $validated['subtitle'] ?? null,
             'cta_text' => $validated['cta_text'] ?? null,
-            'cta_url' => $validated['cta_url'] ?? null,
+            'cta_url' => $this->sanitizeCtaUrl($validated['cta_url'] ?? null),
             'placement' => $validated['placement'],
             'sort_order' => (int) ($validated['sort_order'] ?? 0),
             'is_active' => $request->boolean('is_active'),
@@ -112,9 +114,27 @@ class BannerController extends Controller
     public function destroy(Banner $banner): RedirectResponse
     {
         $title = $banner->title;
+        if ($banner->image && Storage::disk('public')->exists($banner->image)) {
+            Storage::disk('public')->delete($banner->image);
+        }
         $banner->delete();
         $this->activityLog->log('banners', "Deleted banner {$title}", $banner, [], null, 'deleted');
 
         return redirect()->route('admin.banners.index')->with('success', 'Banner deleted.');
+    }
+
+    private function sanitizeCtaUrl(?string $url): ?string
+    {
+        $clean = trim((string) $url);
+        if ($clean === '') {
+            return null;
+        }
+        if (str_starts_with($clean, '/') && ! str_starts_with($clean, '//')) {
+            return $clean;
+        }
+        if (preg_match('/^https?:\/\//i', $clean)) {
+            return $clean;
+        }
+        return null;
     }
 }

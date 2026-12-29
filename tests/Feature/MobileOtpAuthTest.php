@@ -25,6 +25,7 @@ class MobileOtpAuthTest extends TestCase
     {
         parent::setUp();
 
+        config()->set('services.sms.otp_delivery_mode', 'sms');
         config()->set('services.sms.demo_otp_enabled', false);
         config()->set('integrations.sms.otp_length', 6);
         config()->set('integrations.sms.otp_expiry', 300);

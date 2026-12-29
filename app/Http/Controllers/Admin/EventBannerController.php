@@ -70,6 +70,11 @@ class EventBannerController extends Controller
 
     public function destroy(EventBanner $banner): RedirectResponse
     {
+        foreach ([$banner->image, $banner->mobile_image] as $path) {
+            if ($path && Storage::disk('public')->exists($path)) {
+                Storage::disk('public')->delete($path);
+            }
+        }
         $banner->delete();
 
         return redirect()->route('admin.events.banners.index')->with('success', 'Event banner deleted.');
@@ -77,7 +82,7 @@ class EventBannerController extends Controller
 
     private function validateBanner(Request $request): array
     {
-        return $request->validate([
+        $validated = $request->validate([
             'title' => ['required', 'string', 'max:180'],
             'subtitle' => ['nullable', 'string', 'max:320'],
             'button_text' => ['nullable', 'string', 'max:80'],
@@ -88,5 +93,14 @@ class EventBannerController extends Controller
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
             'mobile_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
+
+        if (! empty($validated['button_link'])) {
+            $cleanLink = trim((string) $validated['button_link']);
+            $isSafe = (str_starts_with($cleanLink, '/') && ! str_starts_with($cleanLink, '//'))
+                || (bool) preg_match('/^https?:\/\//i', $cleanLink);
+            $validated['button_link'] = $isSafe ? $cleanLink : null;
+        }
+
+        return $validated;
     }
 }

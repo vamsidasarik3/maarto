@@ -94,6 +94,11 @@ class OrderController extends Controller
 
             $locked->update($updates);
 
+            // Release coupon usage when an unpaid/pending order is cancelled so it doesn't waste customer limits
+            if ($locked->payment_status !== 'paid') {
+                \App\Models\CouponUsage::where('order_id', $locked->id)->delete();
+            }
+
             return true;
         });
 

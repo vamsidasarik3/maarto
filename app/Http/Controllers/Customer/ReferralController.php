@@ -5,19 +5,12 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Models\ReferralCommission;
 use App\Models\ReferralRelationship;
-use App\Models\ReferralSetting;
-use App\Models\ReferralTree;
 use App\Models\User;
-use App\Services\ReferralService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ReferralController extends Controller
 {
-    public function __construct(private readonly ReferralService $referralService)
-    {
-    }
-
     public function index(Request $request): View
     {
         /** @var User $customer */
@@ -27,69 +20,45 @@ class ReferralController extends Controller
         $whatsappMessage = "Book verified home services on Maarto! Use my invite link to get started: {$referralLink}";
         $whatsappUrl = 'https://wa.me/?text=' . rawurlencode($whatsappMessage);
 
-        $settings = ReferralSetting::current();
-
-        $totalReferrals = $customer->referrals()->count();
-        $completedReferrals = $customer->referrals()->where('status', 'completed')->count();
-
-        $level1Count = ReferralTree::where('ancestor_id', $customer->id)->where('depth', 1)->count();
-        $level2Count = ReferralTree::where('ancestor_id', $customer->id)->where('depth', 2)->count();
-        $level3Count = ReferralTree::where('ancestor_id', $customer->id)->where('depth', 3)->count();
-        $totalDownline = ReferralTree::where('ancestor_id', $customer->id)->count();
-        $totalDirectReferrals = max($level1Count, ReferralRelationship::where('referrer_user_id', $customer->id)->count());
-
-        $creditedCommission = (float) ReferralCommission::where('beneficiary_user_id', $customer->id)
+        // Consolidated customer-facing totals ONLY (no level breakdown, tree, or percentages exposed)
+        $creditedEarnings = (float) ReferralCommission::where('beneficiary_user_id', $customer->id)
             ->where('status', 'credited')
             ->sum('commission_amount');
-        $pendingCommission = (float) ReferralCommission::where('beneficiary_user_id', $customer->id)
-            ->whereIn('status', ['pending', 'eligible'])
-            ->sum('commission_amount');
-        $legacyEarnings = (float) $customer->referrals()->where('status', 'completed')->sum('reward_amount');
-        $eligibleEarnings = $creditedCommission > 0 ? $creditedCommission : $legacyEarnings;
-        $walletBalance = $customer->walletBalance();
+        $legacyEarnings = (float) $customer->referrals()
+            ->where('status', 'completed')
+            ->sum('reward_amount');
+        $totalReferralEarnings = $creditedEarnings > 0 ? $creditedEarnings : $legacyEarnings;
 
-        $treeData = $this->referralService->buildTreeForUser($customer, $settings->maximum_levels);
+        $directRelationshipCount = ReferralRelationship::where('referrer_user_id', $customer->id)->count();
+        $completedLegacyCount = $customer->referrals()->where('status', 'completed')->count();
+        $totalSuccessfulReferrals = max($directRelationshipCount, $completedLegacyCount);
+
+        $availableWalletBalance = $customer->walletBalance();
 
         $statusFilter = (string) $request->query('status', '');
-        $levelFilter = $request->query('level');
 
-        $commissionsQuery = ReferralCommission::query()
-            ->with(['referredUser:id,name', 'walletTransaction:id,reference'])
+        $transactionsQuery = ReferralCommission::query()
+            ->select(['id', 'commission_amount', 'status', 'wallet_transaction_id', 'credited_at', 'created_at'])
+            ->with(['walletTransaction:id,reference'])
             ->where('beneficiary_user_id', $customer->id)
             ->latest();
 
         if ($statusFilter !== '' && in_array($statusFilter, ['pending', 'eligible', 'credited', 'reversed', 'cancelled'], true)) {
-            $commissionsQuery->where('status', $statusFilter);
-        }
-        if (is_numeric($levelFilter) && (int) $levelFilter >= 1) {
-            $commissionsQuery->where('level', (int) $levelFilter);
+            $transactionsQuery->where('status', $statusFilter);
         }
 
-        $commissions = $commissionsQuery->paginate(10, ['*'], 'comm_page')->withQueryString();
-        $referrals = $customer->referrals()->with('referred:id,name,created_at')->paginate(10)->withQueryString();
+        $referralTransactions = $transactionsQuery->paginate(10, ['*'], 'txn_page')->withQueryString();
 
         return view('customer.referrals', compact(
             'customer',
             'referralCode',
             'referralLink',
             'whatsappUrl',
-            'settings',
-            'totalReferrals',
-            'completedReferrals',
-            'totalDirectReferrals',
-            'level1Count',
-            'level2Count',
-            'level3Count',
-            'totalDownline',
-            'creditedCommission',
-            'pendingCommission',
-            'eligibleEarnings',
-            'walletBalance',
-            'treeData',
-            'commissions',
-            'statusFilter',
-            'levelFilter',
-            'referrals'
+            'totalReferralEarnings',
+            'totalSuccessfulReferrals',
+            'availableWalletBalance',
+            'referralTransactions',
+            'statusFilter'
         ));
     }
 }

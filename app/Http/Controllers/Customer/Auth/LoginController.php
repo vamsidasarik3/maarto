@@ -20,7 +20,8 @@ class LoginController extends Controller
             ? $otpService->getRemainingCooldownSeconds($pendingPhone, 'auth')
             : 0;
         $isDemoOtp = $otpService->isDemoOtpActive();
-        $demoCode = $isDemoOtp ? (string) config('services.sms.demo_otp_code') : null;
+        $isStaticOtp = $otpService->isStaticOtpActive();
+        $demoCode = $otpService->staticOtpCode();
 
         return view('customer.auth.otp', [
             'countryCodes' => OtpService::COUNTRY_CODES,
@@ -31,6 +32,7 @@ class LoginController extends Controller
             'cooldownRemaining' => $cooldownRemaining,
             'referralCode' => $capturedRef,
             'isDemoOtp' => $isDemoOtp,
+            'isStaticOtp' => $isStaticOtp,
             'demoOtpCode' => $demoCode,
             'otpDigits' => $isDemoOtp && $demoCode ? strlen($demoCode) : $otpService->otpLength(),
         ]);

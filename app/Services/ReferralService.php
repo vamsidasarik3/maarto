@@ -276,7 +276,7 @@ class ReferralService
                     'user_id' => $beneficiary->id,
                     'order_id' => null,
                     'amount' => $amount,
-                    'description' => "Level {$level} referral commission from {$referredUser->name}",
+                    'description' => 'Referral reward credited',
                     'status' => 'completed',
                 ]
             );

@@ -37,6 +37,14 @@ class WalletController extends Controller
         }
         $transactions = $query->paginate(12)->withQueryString();
 
+        // Hide internal multi-level descriptions from customer-facing wallet view while preserving DB audit records
+        $transactions->getCollection()->transform(function ($txn) {
+            if ($txn->category === 'referral' && preg_match('/\blevel\s*\d+/i', (string) $txn->description)) {
+                $txn->description = 'Referral reward credited';
+            }
+            return $txn;
+        });
+
         return view('customer.wallet', compact(
             'customer',
             'walletBalance',

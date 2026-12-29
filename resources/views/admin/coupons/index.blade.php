@@ -38,7 +38,11 @@
                                 @endif
                             </td>
                             <td class="small">₹{{ number_format((float) $coupon->min_order_amount, 2) }}</td>
-                            <td class="small">{{ $coupon->usages_count }} / {{ $coupon->usage_limit ?? '∞' }}</td>
+                            <td class="small">
+                                <a href="{{ route('admin.coupons.usages', $coupon) }}" class="text-decoration-none fw-semibold">
+                                    {{ $coupon->usages_count }} / {{ $coupon->usage_limit ?? '∞' }}
+                                </a>
+                            </td>
                             <td class="small text-muted">
                                 {{ $coupon->starts_at?->format('d M Y') ?? 'Now' }} – {{ $coupon->expires_at?->format('d M Y') ?? 'No Expiry' }}
                             </td>
@@ -48,6 +52,7 @@
                                 </span>
                             </td>
                             <td class="text-end">
+                                <a href="{{ route('admin.coupons.usages', $coupon) }}" class="btn btn-outline-secondary btn-sm">Usages</a>
                                 @can('coupons.manage')
                                     <a href="{{ route('admin.coupons.edit', $coupon) }}" class="btn btn-outline-primary btn-sm">Edit</a>
                                     <form action="{{ route('admin.coupons.destroy', $coupon) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete or deactivate this coupon?');">

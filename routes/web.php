@@ -549,6 +549,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function
 
     Route::prefix('coupons')->name('coupons.')->group(function () {
         Route::get('/', [AdminCouponController::class, 'index'])->middleware('permission:coupons.view,admin')->name('index');
+        Route::get('{coupon}/usages', [AdminCouponController::class, 'usages'])->middleware('permission:coupons.view,admin')->name('usages');
         Route::get('create', [AdminCouponController::class, 'create'])->middleware('permission:coupons.manage,admin')->name('create');
         Route::post('/', [AdminCouponController::class, 'store'])->middleware('permission:coupons.manage,admin')->name('store');
         Route::get('{coupon}/edit', [AdminCouponController::class, 'edit'])->middleware('permission:coupons.manage,admin')->name('edit');

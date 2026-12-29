@@ -58,6 +58,8 @@ return [
 
     'sms' => [
         'driver' => env('SMS_DRIVER', 'log'),
+        'otp_delivery_mode' => strtolower(trim((string) env('OTP_DELIVERY_MODE', 'sms'))),
+        'static_otp' => (string) env('STATIC_OTP', ''),
         'demo_otp_enabled' => (bool) env('SMS_DEMO_OTP_ENABLED', false),
         'demo_otp_code' => env('SMS_DEMO_OTP_CODE', '1234'),
     ],

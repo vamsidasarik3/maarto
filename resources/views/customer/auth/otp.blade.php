@@ -72,8 +72,13 @@
         </div>
 
         @if(!empty($isDemoOtp) && !empty($demoOtpCode))
-            <div class="alert alert-warning small rounded-3 py-2 mb-3">
-                <i class="fa-solid fa-flask me-1"></i><strong>Demo Mode:</strong> Use verification code <strong>{{ $demoOtpCode }}</strong> while live SMS is in development mode.
+            <div class="alert alert-warning small rounded-3 py-2 mb-3" role="status">
+                <i class="fa-solid fa-flask me-1"></i>
+                @if(!empty($isStaticOtp))
+                    <strong>Testing Mode Active:</strong> SMS delivery is temporarily disabled. Use static OTP <strong>{{ $demoOtpCode }}</strong> to sign in.
+                @else
+                    <strong>Demo Mode:</strong> Use verification code <strong>{{ $demoOtpCode }}</strong> while live SMS is in development mode.
+                @endif
             </div>
         @endif
 
